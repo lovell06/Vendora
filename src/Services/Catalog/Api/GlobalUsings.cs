@@ -30,8 +30,4 @@ global using Vendora.Services.Catalog.Api.Products.Restore;
 global using Vendora.Services.Catalog.Api.Products.Update;
 global using Vendora.Services.Catalog.Application;
 global using Vendora.Services.Catalog.Application.IntegrationEvents;
-global using Vendora.Services.Catalog.Infrastructure.Authentication;
-global using Vendora.Services.Catalog.Infrastructure.Clients;
 global using Vendora.Services.Catalog.Infrastructure.Persistence;
-global using Vendora.Services.Catalog.Infrastructure.Queries;
-global using Vendora.Services.Catalog.Infrastructure.Repositories;

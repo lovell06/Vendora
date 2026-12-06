@@ -13,5 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Infrastructure\Vendora.Services.Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Messaging.RabbitMq\Vendora.BuildingBlocks.Messaging.RabbitMq.csproj" />
   </ItemGroup>
 </Project>

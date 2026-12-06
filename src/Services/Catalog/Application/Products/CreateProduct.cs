@@ -38,7 +38,7 @@ public static class CreateProduct
     public sealed class Handler(
         IProductRepository productRepository,
         ICategoryRepository categoryRepository,
-        IOutboxRepository outboxRepository,
+        IIntegrationEventOutbox integrationEventOutbox,
         IObjectStorage objectStorage,
         IUnitOfWork unitOfWork,
         ILogger<Handler> logger,
@@ -186,7 +186,7 @@ public static class CreateProduct
 
                     foreach (var productVariant in product.Variants)
                     {
-                        outboxRepository.Add(new ProductVariantAddedEvent
+                        integrationEventOutbox.Add(new ProductVariantAddedEvent
                         {
                             Id = Guid.CreateVersion7(),
                             OccurredAt = utcNow,

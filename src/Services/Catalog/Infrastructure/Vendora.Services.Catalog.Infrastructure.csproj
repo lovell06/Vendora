@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Application\Vendora.Services.Catalog.Application.csproj" />
+    <ProjectReference Include="..\..\..\Contracts\Vendora.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Messaging.EfCore\Vendora.BuildingBlocks.Messaging.EfCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

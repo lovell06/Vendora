@@ -1,50 +1,9 @@
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
-using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi;
-using Vendora.Services.Catalog.Api.ExceptionHandlers;
-using Vendora.Services.Catalog.Infrastructure.Storage;
+using Vendora.Services.Catalog.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
-
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<ApplicationDbContext>();
-
-builder.Services.AddOpenApi(options =>
-{
-    options.AddDocumentTransformer((document, _, _) =>
-    {
-        document.Servers = [new OpenApiServer { Url = "/" }];
-        return Task.CompletedTask;
-    });
-
-    options.CreateSchemaReferenceId = info => info.Type.DeclaringType is { } parent
-        ? parent.Name + info.Type.Name
-        : OpenApiOptions.CreateDefaultSchemaReferenceId(info);
-});
-
-builder.Services.Configure<RouteOptions>(options =>
-{
-    options.LowercaseUrls = true;
-});
-
-builder.Services
-    .AddTimeProvider()
-    .AddApplicationHandlers();
-
-builder.Services
-    .AddCurrentUserService()
-    .AddServiceClients(builder.Configuration)
-    .AddPersistenceServices(builder.Configuration)
-    .AddQueryServices()
-    .AddStorageServices(builder.Configuration)
-    .AddRepositoryServices()
-    .AddEventTypeRegistry();
-
-builder.Services
-    .AddJwtBearerAuthentication(builder.Configuration)
-    .AddApplicationAuthorization();
 
 builder.Logging.AddSimpleConsole(options =>
 {
@@ -52,9 +11,10 @@ builder.Logging.AddSimpleConsole(options =>
     options.TimestampFormat = "[yyyy-MM-dd HH:mm:ss] ";
 });
 
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<ConflictExceptionHandler>();
-builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
+builder.Services
+    .AddApplicationLayer()
+    .AddInfrastructureLayer(builder.Configuration)
+    .AddApiLayer(builder.Configuration);
 
 var app = builder.Build();
 

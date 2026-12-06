@@ -1,10 +1,44 @@
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.OpenApi;
+using Vendora.Services.Catalog.Api.ExceptionHandlers;
+
 namespace Vendora.Services.Catalog.Api;
 
 public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddJwtBearerAuthentication(IConfiguration configuration)
+        public IServiceCollection AddApiLayer(IConfiguration configuration)
+        {
+            services.AddJwtBearerAuthentication(configuration);
+            services.AddApplicationAuthorization();
+
+            services.AddProblemDetails();
+            services.AddExceptionHandler<ConflictExceptionHandler>();
+            services.AddExceptionHandler<UnhandledExceptionHandler>();
+
+            services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
+
+            services.AddOpenApi(options =>
+            {
+                options.AddDocumentTransformer((document, _, _) =>
+                {
+                    document.Servers = [new OpenApiServer { Url = "/" }];
+                    return Task.CompletedTask;
+                });
+
+                options.CreateSchemaReferenceId = info => info.Type.DeclaringType is { } parent
+                    ? parent.Name + info.Type.Name
+                    : OpenApiOptions.CreateDefaultSchemaReferenceId(info);
+            });
+
+            services.AddHealthChecks()
+                .AddDbContextCheck<ApplicationDbContext>();
+
+            return services;
+        }
+
+        internal IServiceCollection AddJwtBearerAuthentication(IConfiguration configuration)
         {
             services.AddAuthentication(options =>
             {
@@ -66,7 +100,7 @@ public static class DependencyInjection
             return services;
         }
 
-        public IServiceCollection AddApplicationAuthorization()
+        internal IServiceCollection AddApplicationAuthorization()
         {
             services.AddAuthorization(options =>
             {
@@ -91,8 +125,8 @@ public static class DependencyInjection
             services.AddSingleton<IEventTypeRegistry>(_ =>
             {
                 var registry = new EventTypeRegistry();
-                registry.Add("catalog.product.created", typeof(ProductCreatedEvent));
-                registry.Add("catalog.product-variant.added", typeof(ProductVariantAddedEvent));
+                registry.Map("catalog.product.created", typeof(ProductCreatedEvent));
+                registry.Map("catalog.product-variant.added", typeof(ProductVariantAddedEvent));
 
                 return registry;
             });

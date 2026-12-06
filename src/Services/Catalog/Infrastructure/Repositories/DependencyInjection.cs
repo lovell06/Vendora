@@ -8,7 +8,6 @@ public static class DependencyInjection
         {
             services.AddScoped<ICategoryRepository, EfCoreCategoryRepository>();
             services.AddScoped<IProductRepository, EfCoreProductRepository>();
-            services.AddScoped<IOutboxRepository, EfCoreOutboxRepository>();
         
             return services;
         }
