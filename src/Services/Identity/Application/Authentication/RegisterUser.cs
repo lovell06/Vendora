@@ -10,7 +10,7 @@ public static class RegisterUser
 
     public class Handler(
         IUserRepository userRepository,
-        IOutboxRepository outboxRepository,
+        IIntegrationEventOutbox integrationEventOutbox,
         IUnitOfWork unitOfWork,
         IPasswordHashProvider passwordHashProvider,
         ILogger<Handler> logger,
@@ -98,7 +98,7 @@ public static class RegisterUser
 
             userRepository.Add(user);
 
-            outboxRepository.Add(new UserRegisteredEvent(
+            integrationEventOutbox.Add(new UserRegisteredEvent(
                 Id: Guid.CreateVersion7(),
                 OccurredAt: utcNow,
                 UserId: user.Id,

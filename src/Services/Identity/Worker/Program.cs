@@ -1,4 +1,4 @@
-using Vendora.BuildingBlocks.Messaging;
+using Vendora.Services.Identity.Infrastructure;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
@@ -10,29 +10,9 @@ builder.Logging.AddSimpleConsole(options =>
 });
 
 builder.Services
-    .AddTimeProvider()
-    .AddPersistenceServices(builder.Configuration)
-    .AddRepositoryServices()
-    .AddRedisConnection(builder.Configuration);
-
-builder.Services
-    .AddSmtpOptions()
-    .AddWebOptions()
-    .AddEmailSender()
-    .AddEmailVerificationTokenProvider();
-
-builder.Services
-    .AddIntegrationEventHandlers()
-    .AddIntegrationEventDispatcher();
-
-builder.Services
-    .AddEventTypeRegistry()
-    .AddRabbitMqOptions()
-    .AddRabbitMqConsumerOptions()
-    .AddRabbitMqEventBus()
-    .AddRabbitMqConsumer();
-
-builder.Services.AddOutboxMessageWorker();
+    .AddApplicationLayer()
+    .AddInfrastructureLayer(builder.Configuration)
+    .AddWorkerLayer(builder.Configuration);
 
 var host = builder.Build();
 host.Run();

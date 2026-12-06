@@ -9,11 +9,13 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /project/
 
+COPY --parents src/Contracts/**/*.csproj .
 COPY --parents src/BuildingBlocks/**/*.csproj .
 COPY --parents src/Services/Identity/**/*.csproj .
 
 RUN dotnet restore src/Services/Identity/Worker/
 
+COPY --parents src/Contracts/ .
 COPY --parents src/BuildingBlocks/ .
 COPY --parents src/Services/Identity/ .
 

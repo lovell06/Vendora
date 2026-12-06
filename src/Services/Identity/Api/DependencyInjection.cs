@@ -1,8 +1,7 @@
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.IdentityModel.JsonWebTokens;
-using Vendora.BuildingBlocks.Messaging.Abstractions;
-using Vendora.BuildingBlocks.Messaging.TypeRegistry;
 using Vendora.Services.Identity.Api.Constants;
-using Vendora.Services.Identity.Application.IntegrationEvents;
+using Vendora.Services.Identity.Api.ExceptionHandlers;
 
 namespace Vendora.Services.Identity.Api;
 
@@ -10,7 +9,29 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddJwtBearerAuthentication(IConfiguration configuration)
+        public IServiceCollection AddApiLayer(IConfiguration configuration)
+        {
+            services.AddJwtBearerAuthentication(configuration);
+            services.AddApplicationAuthorization();
+
+            services.AddProblemDetails();
+            services.AddExceptionHandler<ConflictExceptionHandler>();
+            services.AddExceptionHandler<UnhandledExceptionHandler>();
+
+            services.AddOpenApi(options =>
+            {
+                options.CreateSchemaReferenceId = info => info.Type.DeclaringType is { } parent
+                    ? parent.Name + info.Type.Name
+                    : OpenApiOptions.CreateDefaultSchemaReferenceId(info);
+            });
+
+            services.AddHealthChecks()
+                .AddDbContextCheck<ApplicationDbContext>();
+
+            return services;
+        }
+
+        internal IServiceCollection AddJwtBearerAuthentication(IConfiguration configuration)
         {
             services.Configure<RouteOptions>(options =>
             {
@@ -68,7 +89,7 @@ public static class DependencyInjection
             return services;
         }
 
-        public IServiceCollection AddApplicationAuthorization()
+        internal IServiceCollection AddApplicationAuthorization()
         {
             services.AddAuthorization(options =>
             {
@@ -78,19 +99,6 @@ public static class DependencyInjection
                     policy.RequireRole(RoleNames.Admin);
                 });
             });
-            return services;
-        }
-
-        public IServiceCollection AddEventTypeRegistry()
-        {
-            services.AddSingleton<IEventTypeRegistry>(_ =>
-            {
-                var registry = new EventTypeRegistry();
-                registry.Add("identity.user.registered", typeof(UserRegisteredEvent));
-
-                return registry;
-            });
-            
             return services;
         }
     }

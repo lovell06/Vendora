@@ -1,35 +1,9 @@
-using Microsoft.AspNetCore.OpenApi;
-using Vendora.Services.Identity.Api.ExceptionHandlers;
+using Vendora.Services.Identity.Api;
+using Vendora.Services.Identity.Application;
+using Vendora.Services.Identity.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
-
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<ApplicationDbContext>();
-
-builder.Services.AddOpenApi(options =>
-{
-    options.CreateSchemaReferenceId = info => info.Type.DeclaringType is { } parent
-        ? parent.Name + info.Type.Name
-        : OpenApiOptions.CreateDefaultSchemaReferenceId(info);
-});
-
-builder.Services
-    .AddTimeProvider()
-    .AddApplicationHandlers();
-
-builder.Services
-    .AddAuthenticationServices()
-    .AddEmailServices()
-    .AddInfrastructureOptions()
-    .AddPersistenceServices(builder.Configuration)
-    .AddRedisConnection(builder.Configuration)
-    .AddRepositoryServices()
-    .AddEventTypeRegistry();
-
-builder.Services
-    .AddJwtBearerAuthentication(builder.Configuration)
-    .AddApplicationAuthorization();
 
 builder.Logging.AddSimpleConsole(options =>
 {
@@ -37,9 +11,10 @@ builder.Logging.AddSimpleConsole(options =>
     options.TimestampFormat = "[yyyy-MM-dd HH:mm:ss] ";
 });
 
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<ConflictExceptionHandler>();
-builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
+builder.Services
+    .AddApplicationLayer()
+    .AddInfrastructureLayer(builder.Configuration)
+    .AddApiLayer(builder.Configuration);
 
 var app = builder.Build();
 

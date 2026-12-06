@@ -8,6 +8,7 @@ public static class DependencyInjection
         {
             services.AddSmtpOptions();
             services.AddJwtOptions();
+            services.AddWebOptions();
 
             return services;
         }
