@@ -33,12 +33,13 @@ namespace Vendora.Services.Catalog.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    type = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    type = table.Column<string>(type: "text", nullable: false),
                     payload = table.Column<string>(type: "text", nullable: false),
-                    retry_count = table.Column<int>(type: "integer", nullable: false),
-                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    occurred_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    attempts = table.Column<int>(type: "integer", nullable: false),
                     processed_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    error = table.Column<string>(type: "text", nullable: true)
+                    next_attempt_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    last_error = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -74,6 +75,31 @@ namespace Vendora.Services.Catalog.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "product_images",
+                columns: table => new
+                {
+                    id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    product_id = table.Column<long>(type: "bigint", nullable: false),
+                    object_key = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    content_type = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
+                    size_bytes = table.Column<long>(type: "bigint", nullable: false),
+                    is_primary = table.Column<bool>(type: "boolean", nullable: false),
+                    sort_order = table.Column<int>(type: "integer", nullable: false),
+                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_product_images", x => x.id);
+                    table.ForeignKey(
+                        name: "FK_product_images_products_product_id",
+                        column: x => x.product_id,
+                        principalTable: "products",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "product_variants",
                 columns: table => new
                 {
@@ -98,10 +124,75 @@ namespace Vendora.Services.Catalog.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "product_variant_images",
+                columns: table => new
+                {
+                    id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    product_image_id = table.Column<long>(type: "bigint", nullable: false),
+                    product_variant_id = table.Column<long>(type: "bigint", nullable: false),
+                    is_primary = table.Column<bool>(type: "boolean", nullable: false),
+                    sort_order = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_product_variant_images", x => x.id);
+                    table.ForeignKey(
+                        name: "FK_product_variant_images_product_images_product_image_id",
+                        column: x => x.product_image_id,
+                        principalTable: "product_images",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_product_variant_images_product_variants_product_variant_id",
+                        column: x => x.product_variant_id,
+                        principalTable: "product_variants",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.CreateIndex(
-                name: "IX_outbox_messages_created_at_id",
+                name: "IX_outbox_messages_occurred_at_id",
                 table: "outbox_messages",
-                columns: new[] { "created_at", "id" });
+                columns: new[] { "occurred_at", "id" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_product_images_product_id_sort_order",
+                table: "product_images",
+                columns: new[] { "product_id", "sort_order" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ux_product_images_primary",
+                table: "product_images",
+                column: "product_id",
+                unique: true,
+                filter: "is_primary = TRUE");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_product_variant_images_product_image_id",
+                table: "product_variant_images",
+                column: "product_image_id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_product_variant_images_product_variant_id_product_image_id",
+                table: "product_variant_images",
+                columns: new[] { "product_variant_id", "product_image_id" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_product_variant_images_product_variant_id_sort_order",
+                table: "product_variant_images",
+                columns: new[] { "product_variant_id", "sort_order" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ux_product_variant_images_primary",
+                table: "product_variant_images",
+                column: "product_variant_id",
+                unique: true,
+                filter: "is_primary = TRUE");
 
             migrationBuilder.CreateIndex(
                 name: "IX_product_variants_product_id",
@@ -132,6 +223,12 @@ namespace Vendora.Services.Catalog.Infrastructure.Persistence.Migrations
         {
             migrationBuilder.DropTable(
                 name: "outbox_messages");
+
+            migrationBuilder.DropTable(
+                name: "product_variant_images");
+
+            migrationBuilder.DropTable(
+                name: "product_images");
 
             migrationBuilder.DropTable(
                 name: "product_variants");

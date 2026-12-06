@@ -23,7 +23,8 @@ namespace Vendora.Services.Ordering.Infrastructure.Persistence.Migrations
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     paid_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    currency = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false)
+                    currency = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
+                    xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -35,13 +36,13 @@ namespace Vendora.Services.Ordering.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    type = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    payload = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    attempt_count = table.Column<int>(type: "integer", nullable: false),
-                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    type = table.Column<string>(type: "text", nullable: false),
+                    payload = table.Column<string>(type: "text", nullable: false),
+                    occurred_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    attempts = table.Column<int>(type: "integer", nullable: false),
                     processed_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    NextAttemptAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    last_error = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                    next_attempt_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    last_error = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -82,13 +83,12 @@ namespace Vendora.Services.Ordering.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_order_items_sku",
                 table: "order_items",
-                column: "sku",
-                unique: true);
+                column: "sku");
 
             migrationBuilder.CreateIndex(
-                name: "IX_outbox_messages_created_at_id",
+                name: "IX_outbox_messages_occurred_at_id",
                 table: "outbox_messages",
-                columns: new[] { "created_at", "id" });
+                columns: new[] { "occurred_at", "id" });
         }
 
         /// <inheritdoc />
