@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Contracts/">
+    <Project Path="src/Contracts/Vendora.Contracts.csproj" />
+  </Folder>
   <Folder Name="/Services/" />
   <Folder Name="/Services/Cart/">
     <Project Path="src/Services/Cart/Api/Vendora.Services.Cart.Api.csproj" />
@@ -32,6 +35,8 @@
     <Project Path="src/BuildingBlocks/Cqrs/Vendora.BuildingBlocks.Cqrs.csproj" />
     <Project Path="src/BuildingBlocks/Results/Vendora.BuildingBlocks.Results.csproj" />
     <Project Path="src/BuildingBlocks/Messaging/Vendora.BuildingBlocks.Messaging.csproj" />
+    <Project Path="src/BuildingBlocks/Messaging.RabbitMq/Vendora.BuildingBlocks.Messaging.RabbitMq.csproj" />
+    <Project Path="src/BuildingBlocks/Messaging.EfCore/Vendora.BuildingBlocks.Messaging.EfCore.csproj" />
   </Folder>
   <Folder Name="/Services/Ordering/">
     <Project Path="src/Services/Ordering/Api/Vendora.Services.Ordering.Api.csproj" />

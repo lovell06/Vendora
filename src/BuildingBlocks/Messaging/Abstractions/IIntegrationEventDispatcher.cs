@@ -4,6 +4,6 @@ public interface IIntegrationEventDispatcher
 {
     Task DispatchAsync(
         string eventName,
-        ReadOnlyMemory<byte> body,
+        string payload,
         CancellationToken ct);
 }

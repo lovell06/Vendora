@@ -9,13 +9,13 @@ public sealed class EventTypeRegistry : IEventTypeRegistry
 
     public string this[Type clrType] => _typeToName[clrType];
 
-    public void Add(string name, Type type)
+    public void Map(string name, Type type)
     {
         _nameToType.Add(name, type);
         _typeToName.Add(type, name);
     }
 
-    public void Add(Type type, string name)
+    public void Map(Type type, string name)
     {
         _nameToType.Add(name, type);
         _typeToName.Add(type, name);

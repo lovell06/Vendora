@@ -6,7 +6,7 @@ public sealed class IntegrationEventDispatcher(
 {
     public async Task DispatchAsync(
         string eventName, 
-        ReadOnlyMemory<byte> body, 
+        string payload, 
         CancellationToken ct)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(eventName);
@@ -20,10 +20,7 @@ public sealed class IntegrationEventDispatcher(
                 $"{clrType.FullName} must be a class implement {nameof(IIntegrationEvent)}");
         }
 
-        var message = JsonSerializer.Deserialize<IntegrationMessage>(body.Span)
-                      ?? throw new JsonException("Cannot deserialize integration message.");
-
-        var @event = JsonSerializer.Deserialize(message.Payload, clrType)
+        var @event = JsonSerializer.Deserialize(payload, clrType)
                      ?? throw new JsonException($"Cannot deserialize event: \'{eventName}\'.");
 
         var handlers = provider.GetServices(

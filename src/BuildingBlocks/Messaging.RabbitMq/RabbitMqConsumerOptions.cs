@@ -4,7 +4,6 @@ public sealed class RabbitMqConsumerOptions
 {
     public const string SectionName = "RabbitMqConsumer";
 
-    public required string QueueName { get; init; }
-    public string[] BindingKeys { get; init; } = [];
+    public string QueueName { get; set; } = null!;
     public ushort PrefetchCount { get; init; } = 1;
 }
