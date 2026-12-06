@@ -1,3 +1,6 @@
+using Vendora.BuildingBlocks.Messaging.EfCore;
+using Vendora.BuildingBlocks.Messaging.RabbitMq;
+using Vendora.Contracts.Messaging;
 using Vendora.Services.Inventory.Worker.EventHandlers;
 
 namespace Vendora.Services.Inventory.Worker;
@@ -6,31 +9,22 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddIntegrationEventHandlers()
+        public IServiceCollection AddWorkerLayer()
         {
-            services.AddTransient<
-                IIntegrationEventHandler<ProductVariantAddedEvent>, 
-                InitializeOnProductCreatedHandler>();
+            services
+                .AddIntegrationEventHandlers()
+                .AddIntegrationEventDispatcher();
 
-            services.AddTransient<
-                IIntegrationEventHandler<OrderCancelledEvent>,
-                ReleaseStockOnOrderCancelledHandler>();
+            services
+                .AddInboxMessageWriter<ApplicationDbContext>()
+                .AddInboxMessageProcessor<ApplicationDbContext>()
+                .AddInboxMessageCleaner<ApplicationDbContext>();
+
+            services
+                .AddRabbitMqMessageConsumer(
+                    options => options.QueueName = QueueNames.Inventory,
+                    options => options.Exchange = Exchanges.Events);
             
-            return services;
-        }
-
-        public IServiceCollection AddEventTypeRegistry()
-        {
-            services.AddSingleton<IEventTypeRegistry>(_ =>
-            {
-                var registry = new EventTypeRegistry();
-                // registry.Add("catalog.product.created", typeof(ProductCreatedEvent));
-                registry.Add("catalog.product-variant.added", typeof(ProductVariantAddedEvent));
-                registry.Add("ordering.order.cancelled", typeof(OrderCancelledEvent));
-
-                return registry;
-            });
-
             return services;
         }
     }

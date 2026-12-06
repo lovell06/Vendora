@@ -1,3 +1,5 @@
+using Vendora.Services.Inventory.Infrastructure;
+
 var builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddKeyPerFile("/run/secrets/", optional: true);
 
@@ -8,24 +10,9 @@ builder.Logging.AddSimpleConsole(options =>
 });
 
 builder.Services
-    .AddTimeProvider()
-    .AddApplicationHandlers();
-
-builder.Services
-    .AddPersistenceServices(builder.Configuration)
-    .AddQueryServices()
-    .AddRepositoryServices();
-
-builder.Services
-    .AddIntegrationEventHandlers()
-    .AddIntegrationEventDispatcher();
-
-builder.Services.AddEventTypeRegistry();
-
-builder.Services
-    .AddRabbitMqOptions()
-    .AddRabbitMqConsumerOptions()
-    .AddRabbitMqConsumer();
+    .AddApplicationLayer()
+    .AddInfrastructureLayer(builder.Configuration)
+    .AddWorkerLayer();
 
 var host = builder.Build();
 host.Run();

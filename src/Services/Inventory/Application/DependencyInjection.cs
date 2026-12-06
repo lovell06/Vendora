@@ -4,7 +4,14 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddApplicationHandlers()
+        public IServiceCollection AddApplicationLayer()
+        {
+            services.AddMediatRHandlers();
+            services.AddTimeProvider();
+            
+            return services;
+        }
+        internal IServiceCollection AddMediatRHandlers()
         {
             services.AddMediatR(configuration =>
             {
@@ -14,7 +21,7 @@ public static class DependencyInjection
             return services;
         }
 
-        public IServiceCollection AddTimeProvider()
+        internal IServiceCollection AddTimeProvider()
         {
             return services.AddSingleton(TimeProvider.System);
         }

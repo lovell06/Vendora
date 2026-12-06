@@ -4,15 +4,14 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddPersistenceServices(IConfiguration configuration)
+        internal IServiceCollection AddPersistenceServices(IConfiguration configuration)
         {
-            services.AddDbContextConnection(configuration);
-            services.AddUnitOfWorkServices();
-            
-            return services;
+            return services
+                .AddDbContextConnection(configuration)
+                .AddUnitOfWorkServices();
         }
 
-        public IServiceCollection AddDbContextConnection(IConfiguration configuration)
+        private IServiceCollection AddDbContextConnection(IConfiguration configuration)
         {
             var connectionString = configuration.GetConnectionString("Postgres")
                                    ?? throw new InvalidOperationException("Postgres connection string is not configured.");
@@ -24,7 +23,7 @@ public static class DependencyInjection
             return services;
         }
 
-        public IServiceCollection AddUnitOfWorkServices()
+        private IServiceCollection AddUnitOfWorkServices()
         {
             services.AddScoped<IUnitOfWork, EfCoreUnitOfWork>();
             return services;

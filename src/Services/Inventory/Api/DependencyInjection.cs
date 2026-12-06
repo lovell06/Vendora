@@ -1,10 +1,33 @@
+using Microsoft.AspNetCore.OpenApi;
+using Vendora.Services.Inventory.Api.ExceptionHandlers;
+
 namespace Vendora.Services.Inventory.Api;
 
 public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddJwtBearerAuthentication(IConfiguration configuration)
+        public IServiceCollection AddApiLayer(IConfiguration configuration)
+        {
+            services
+                .AddHealthChecks()
+                .AddDbContextCheck<ApplicationDbContext>();
+            
+            return services
+                .AddJwtBearerAuthentication(configuration)
+                .AddApplicationAuthorization()
+                .AddOpenApi(options =>
+                {
+                    options.CreateSchemaReferenceId = info => info.Type.DeclaringType is { } parent
+                        ? parent.Name + info.Type.Name
+                        : OpenApiOptions.CreateDefaultSchemaReferenceId(info);
+                })
+                .AddProblemDetails()
+                .AddExceptionHandler<ConflictExceptionHandler>()
+                .AddExceptionHandler<UnhandledExceptionHandler>();
+        }
+
+        private IServiceCollection AddJwtBearerAuthentication(IConfiguration configuration)
         {
             services.AddAuthentication(options =>
             {
@@ -53,7 +76,7 @@ public static class DependencyInjection
             return services;
         }
 
-        public IServiceCollection AddApplicationAuthorization()
+        private IServiceCollection AddApplicationAuthorization()
         {
             services.AddAuthorization(options =>
             {

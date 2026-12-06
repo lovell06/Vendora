@@ -1,3 +1,5 @@
+using Vendora.BuildingBlocks.Messaging.EfCore;
+
 namespace Vendora.Services.Inventory.Infrastructure.Persistence;
 
 public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
@@ -8,5 +10,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+        modelBuilder.AddInbox();
     }
 }

@@ -4,7 +4,7 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddRepositoryServices()
+        internal IServiceCollection AddRepositoryServices()
         {
             services.AddScoped<IInventoryItemRepository, EfCoreInventoryItemRepository>();
         

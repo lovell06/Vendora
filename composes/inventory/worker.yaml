@@ -7,7 +7,6 @@ services:
       - composes/shared/environments/netcore.env
       - composes/shared/environments/rabbitmq.env
       - composes/inventory/environments/rabbitmq.consumer.env
-      - composes/inventory/environments/rabbitmq.consumer.keys.env
     secrets:
       - source: inventory_connection_string
         target: ConnectionStrings__Postgres
