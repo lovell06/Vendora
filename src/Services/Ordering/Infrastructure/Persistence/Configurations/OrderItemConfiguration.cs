@@ -6,8 +6,7 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
     {
         builder.ToTable("order_items");
         builder.HasKey(i => i.Id);
-        builder.HasIndex(i => i.Sku)
-            .IsUnique();
+        builder.HasIndex(i => i.Sku);
 
         builder.Property(i => i.OrderId)
             .HasColumnName("order_id");
