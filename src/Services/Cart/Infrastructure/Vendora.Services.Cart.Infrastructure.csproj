@@ -2,6 +2,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Application\Vendora.Services.Cart.Application.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Messaging.EfCore\Vendora.BuildingBlocks.Messaging.EfCore.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Messaging.RabbitMq\Vendora.BuildingBlocks.Messaging.RabbitMq.csproj" />
+    <ProjectReference Include="..\..\..\Contracts\Vendora.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -11,6 +14,10 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Persistence\Migrations\" />
   </ItemGroup>
 
   <PropertyGroup>

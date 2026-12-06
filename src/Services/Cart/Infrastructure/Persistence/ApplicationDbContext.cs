@@ -1,3 +1,5 @@
+using Vendora.BuildingBlocks.Messaging.EfCore;
+
 namespace Vendora.Services.Cart.Infrastructure.Persistence;
 
 public sealed class ApplicationDbContext(
@@ -9,5 +11,6 @@ public sealed class ApplicationDbContext(
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+        modelBuilder.AddInbox();
     }
 }

@@ -1,9 +1,3 @@
 global using Vendora.BuildingBlocks.Messaging.Abstractions;
-global using Vendora.BuildingBlocks.Messaging.Dispatching;
-global using Vendora.BuildingBlocks.Messaging.RabbitMq;
-global using Vendora.BuildingBlocks.Messaging.TypeRegistry;
 global using Vendora.Services.Cart.Application;
-global using Vendora.Services.Cart.Infrastructure.Persistence;
-global using Vendora.Services.Cart.Infrastructure.Queries;
-global using Vendora.Services.Cart.Infrastructure.Repositories;
 global using Vendora.Services.Cart.Worker;

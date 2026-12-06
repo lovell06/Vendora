@@ -1,4 +1,4 @@
-using Vendora.Services.Cart.Infrastructure.Clients;
+using Vendora.Services.Cart.Infrastructure;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -11,24 +11,9 @@ builder.Logging.AddSimpleConsole(options =>
 });
 
 builder.Services
-    .AddPersistenceServices(builder.Configuration)
-    .AddRepositoryServices()
-    .AddQueryServices();
-
-builder.Services
-    .AddHttpCatalogServiceClient(builder.Configuration);
-
-builder.Services
-    .AddRabbitMqOptions()
-    .AddRabbitMqConsumers();
-
-builder.Services.AddEventTypeRegistry();
-
-builder.Services
-    .AddTimeProvider()
-    .AddApplicationHandlers()
-    .AddIntegrationEventHandlers()
-    .AddIntegrationEventDispatcher();
+    .AddApplicationLayer()
+    .AddInfrastructureLayer(builder.Configuration)
+    .AddWorkerLayer(builder.Configuration);
 
 var host = builder.Build();
 host.Run();

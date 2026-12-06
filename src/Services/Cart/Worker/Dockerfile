@@ -9,12 +9,15 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /project/
 
+COPY --parents src/Contracts/**/*.csproj .
 COPY --parents src/BuildingBlocks/**/*.csproj .
 COPY --parents src/Services/Cart/**/*.csproj .
 
 RUN dotnet restore src/Services/Cart/Worker/
 
-COPY . .
+COPY --parents src/Contracts/ .
+COPY --parents src/BuildingBlocks/ .
+COPY --parents src/Services/Cart/ .
 
 RUN dotnet publish src/Services/Cart/Worker/ \
     -c Release \

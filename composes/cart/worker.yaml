@@ -7,7 +7,6 @@ services:
       - composes/shared/environments/netcore.env
       - composes/shared/environments/rabbitmq.env
       - composes/cart/environments/rabbitmq.consumer.env
-      - composes/cart/environments/rabbitmq.consumer.keys.env
     secrets:
       - source: cart_connection_string
         target: ConnectionStrings__Postgres
