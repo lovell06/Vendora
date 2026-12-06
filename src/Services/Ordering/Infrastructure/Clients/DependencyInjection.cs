@@ -4,7 +4,15 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddCartServiceClient(IConfiguration configuration)
+        internal IServiceCollection AddHttpClientServices(IConfiguration configuration)
+        {
+            return services
+                .AddCartServiceClient(configuration)
+                .AddCatalogServiceClient(configuration)
+                .AddInventoryServiceClient(configuration);
+        }
+
+        private IServiceCollection AddCartServiceClient(IConfiguration configuration)
         {
             services.AddHttpClient<ICartServiceClient, HttpCartServiceClient>(client =>
             {
@@ -18,7 +26,7 @@ public static class DependencyInjection
             return services;
         }
 
-        public IServiceCollection AddCatalogServiceClient(IConfiguration configuration)
+        private IServiceCollection AddCatalogServiceClient(IConfiguration configuration)
         {
             services.AddHttpClient<ICatalogServiceClient, HttpCatalogServiceClient>(client =>
             {
@@ -31,7 +39,7 @@ public static class DependencyInjection
             return services;
         }
 
-        public IServiceCollection AddInventoryServiceClient(IConfiguration configuration)
+        private IServiceCollection AddInventoryServiceClient(IConfiguration configuration)
         {
             services.AddHttpClient<IInventoryServiceClient, HttpInventoryServiceClient>(client =>
             {

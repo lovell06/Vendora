@@ -1,18 +1,22 @@
+using Vendora.BuildingBlocks.Messaging.EfCore;
+
 namespace Vendora.Services.Ordering.Infrastructure.Persistence;
 
 public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddPersistenceServices(IConfiguration configuration)
+        internal IServiceCollection AddPersistenceServices(IConfiguration configuration)
         {
-            services.AddDbContextConnection(configuration);
-            services.AddUnitOfWorkServices();
+            services
+                .AddIntegrationEventOutbox<ApplicationDbContext>();
 
-            return services;
+            return services
+                .AddDbContextConnection(configuration)
+                .AddUnitOfWorkServices();
         }
 
-        public IServiceCollection AddDbContextConnection(IConfiguration configuration)
+        private IServiceCollection AddDbContextConnection(IConfiguration configuration)
         {
             services.AddDbContext<ApplicationDbContext>(options =>
             {
@@ -25,7 +29,7 @@ public static class DependencyInjection
             return services;
         }
 
-        public IServiceCollection AddUnitOfWorkServices()
+        private IServiceCollection AddUnitOfWorkServices()
         {
             return services.AddScoped<IUnitOfWork, EfCoreUnitOfWork>();
         }

@@ -23,7 +23,7 @@ public static class PlaceOrder
 
     public sealed class Handler(
         IOrderRepository orderRepository,
-        IOutboxMessageRepository outboxMessageRepository,
+        IIntegrationEventOutbox integrationEventOutbox,
         IUnitOfWork unitOfWork,
         ICartServiceClient cartServiceClient,
         ICatalogServiceClient catalogServiceClient,
@@ -139,7 +139,7 @@ public static class PlaceOrder
                 if (confirmedResult.IsFailure)
                     throw new InvalidOperationException(confirmedResult.Error.Message);
 
-                outboxMessageRepository.Add(new OrderPlacedEvent
+                integrationEventOutbox.Add(new OrderPlacedEvent
                 {
                     Id = Guid.CreateVersion7(),
                     OccurredAt = utcNow,

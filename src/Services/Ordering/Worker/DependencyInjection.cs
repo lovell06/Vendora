@@ -1,5 +1,6 @@
-using Vendora.BuildingBlocks.Messaging.TypeRegistry;
-using Vendora.Services.Ordering.Application.IntegrationEvents;
+using Vendora.BuildingBlocks.Messaging.EfCore;
+using Vendora.BuildingBlocks.Messaging.RabbitMq;
+using Vendora.Contracts.Messaging;
 
 namespace Vendora.Services.Ordering.Worker;
 
@@ -7,23 +8,15 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddWorkers()
+        public IServiceCollection AddWorkerLayer()
         {
-            services.AddHostedService<OutboxMessageWorker>();
-            return services;
-        }
+            services
+                .AddOutboxMessagePublisher<ApplicationDbContext>()
+                .AddOutboxMessageCleaner<ApplicationDbContext>();
 
-        public IServiceCollection AddOrderingEventTypeRegistry()
-        {
-            services.AddSingleton<IEventTypeRegistry>(_ =>
-            {
-                var registry = new EventTypeRegistry();
-                registry.Add("ordering.order.placed", typeof(OrderPlacedEvent));
-                registry.Add("ordering.order.cancelled", typeof(OrderCancelledEvent));
-
-                return registry;
-            });
-
+            services
+                .AddRabbitMqMessagePublisher(options => options.Exchange = Exchanges.Events);
+            
             return services;
         }
     }

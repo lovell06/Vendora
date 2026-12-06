@@ -17,7 +17,7 @@ public static class CancelOrder
     public sealed class Handler(
         IOrderRepository orderRepository,
         IUnitOfWork unitOfWork,
-        IOutboxMessageRepository outboxMessageRepository,
+        IIntegrationEventOutbox integrationEventOutbox,
         TimeProvider clock) : ICommandHandler<Command>
     {
         public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
@@ -34,7 +34,7 @@ public static class CancelOrder
             if (cancelOrderResult.IsFailure)
                 return Result.Failure(cancelOrderResult.Error);
 
-            outboxMessageRepository.Add(new OrderCancelledEvent
+            integrationEventOutbox.Add(new OrderCancelledEvent
             {
                 Id = Guid.CreateVersion7(),
                 OccurredAt = utcNow,

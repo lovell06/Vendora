@@ -4,7 +4,13 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddCurrentUserService()
+        internal IServiceCollection AddAuthenticationServices()
+        {
+            return services
+                .AddCurrentUserService();
+        }
+        
+        private IServiceCollection AddCurrentUserService()
         {
             services.AddHttpContextAccessor();
             return services.AddScoped<ICurrentUser, CurrentUser>();

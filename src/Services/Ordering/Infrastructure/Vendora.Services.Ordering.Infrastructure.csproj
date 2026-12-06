@@ -1,7 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Contracts\Vendora.Contracts.csproj" />
     <ProjectReference Include="..\Application\Vendora.Services.Ordering.Application.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Messaging.EfCore\Vendora.BuildingBlocks.Messaging.EfCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

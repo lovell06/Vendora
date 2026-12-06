@@ -1,7 +1,6 @@
-using Vendora.BuildingBlocks.Messaging.Abstractions;
-using Vendora.BuildingBlocks.Messaging.TypeRegistry;
+using Microsoft.AspNetCore.OpenApi;
 using Vendora.Services.Ordering.Api.Constants;
-using Vendora.Services.Ordering.Application.IntegrationEvents;
+using Vendora.Services.Ordering.Api.ExceptionHandlers;
 
 namespace Vendora.Services.Ordering.Api;
 
@@ -9,7 +8,23 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddJwtBearerAuthentication(IConfiguration configuration)
+        public IServiceCollection AddApiLayer(IConfiguration configuration)
+        {
+            return services
+                .AddJwtBearerAuthentication(configuration)
+                .AddApplicationAuthorization()
+                .AddProblemDetails()
+                .AddOpenApi(options =>
+                {
+                    options.CreateSchemaReferenceId = info => info.Type.DeclaringType is { } parent
+                        ? parent.Name + info.Type.Name
+                        : OpenApiOptions.CreateDefaultSchemaReferenceId(info);
+                })
+                .AddExceptionHandler<ConflictExceptionHandler>()
+                .AddExceptionHandler<UnhandledExceptionHandler>();
+        }
+        
+        private IServiceCollection AddJwtBearerAuthentication(IConfiguration configuration)
         {
             services.AddAuthentication(options =>
             {
@@ -55,7 +70,7 @@ public static class DependencyInjection
             return services;
         }
 
-        public IServiceCollection AddApplicationAuthorization()
+        private IServiceCollection AddApplicationAuthorization()
         {
             services.AddAuthorization(options =>
             {
@@ -66,18 +81,6 @@ public static class DependencyInjection
                 });
             });
             return services;
-        }
-
-        public IServiceCollection AddOrderingEventTypeRegistry()
-        {
-            return services.AddSingleton<IEventTypeRegistry>(_ =>
-            {
-                var registry = new EventTypeRegistry();
-                registry.Add("ordering.order.placed", typeof(OrderPlacedEvent));
-                registry.Add("ordering.order.cancelled", typeof(OrderCancelledEvent));
-
-                return registry;
-            });
         }
     }
 }

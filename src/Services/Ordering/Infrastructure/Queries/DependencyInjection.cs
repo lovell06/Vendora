@@ -4,7 +4,7 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddQueryServices()
+        internal IServiceCollection AddQueryServices()
         {
             services.AddScoped<GetOrder.IQueryService, EfCoreGetOrderQueryService>();
             services.AddScoped<ListOrders.IQueryService, EfCoreListOrdersQueryService>();

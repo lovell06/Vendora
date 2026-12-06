@@ -4,10 +4,10 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddRepositoryServices()
+        internal IServiceCollection AddRepositoryServices()
         {
             services.AddScoped<IOrderRepository, EfCoreOrderRepository>();
-            services.AddScoped<IOutboxMessageRepository, EfCoreOutboxMessageRepository>();
+
             return services;
         }
     }
