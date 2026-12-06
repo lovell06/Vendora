@@ -1,8 +1,7 @@
 @page "/admin/products/new"
 @attribute [Authorize(Roles = "Admin")]
-@using Vendora.Web.Gateway.Admin
 @using Vendora.Web.Features.Admin.Products.Shared
-@using Vendora.Web.Features.Admin.Products.Create
+@using Vendora.Web.Gateway.Admin
 @inject AdminGatewayClient Admin
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation

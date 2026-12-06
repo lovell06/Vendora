@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
 using MudBlazor;
 using Vendora.Web.Components.UI.Layout;
 using Vendora.Web.Gateway;
