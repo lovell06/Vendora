@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Http\Vendora.BuildingBlocks.Http.csproj" />
     <ProjectReference Include="..\Application\Vendora.Services.Cart.Application.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Messaging.EfCore\Vendora.BuildingBlocks.Messaging.EfCore.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Messaging.RabbitMq\Vendora.BuildingBlocks.Messaging.RabbitMq.csproj" />

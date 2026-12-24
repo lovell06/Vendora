@@ -1,3 +1,5 @@
+using Vendora.BuildingBlocks.Http;
+
 namespace Vendora.Services.Ordering.Infrastructure.Clients;
 
 public sealed class HttpCatalogServiceClient(
@@ -11,27 +13,7 @@ public sealed class HttpCatalogServiceClient(
         using var response = await client.SendAsync(message, ct);
 
         if (!response.IsSuccessStatusCode)
-        {
-            if (response.StatusCode is HttpStatusCode.Unauthorized)
-            {
-                return Result<ProductsInfoResponse>.Failure(new Error
-                {
-                    Type = ErrorType.Unauthorized
-                });
-            }
-
-            if (response.StatusCode is HttpStatusCode.Forbidden)
-            {
-                return Result<ProductsInfoResponse>.Failure(new Error
-                {
-                    Type = ErrorType.Forbidden
-                });
-            }
-            
-            var errorResponse = await response.Content.ReadFromJsonAsync<ErrorResponse>(ct)
-                                ?? throw new InvalidOperationException("Cannot convert JSON from HTTP Response.");
-            return Result<ProductsInfoResponse>.Failure(Error.FromResponse(errorResponse));
-        }
+            return Result<ProductsInfoResponse>.Failure(await response.ReadErrorAsync(ct));
 
         var content = await response.Content.ReadFromJsonAsync<ProductsInfoResponse>(ct);
         return content is null
