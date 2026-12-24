@@ -8,7 +8,8 @@ public static class CreateProductEndpoint
     {
         group.MapPost(CreateProductRequest.Pattern, Handle)
             .RequireAuthorization(AuthorizationPolicies.ManageProducts)
-            .DisableAntiforgery();
+            .DisableAntiforgery()
+            .WithMetadata(new RequestSizeLimitAttribute(ProductImageLimits.MaxRequestBytes));
     }
 
     private static async Task<IResult> Handle(
