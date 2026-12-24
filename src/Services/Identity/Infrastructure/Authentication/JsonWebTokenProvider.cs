@@ -8,7 +8,7 @@ public class JsonWebTokenProvider(
 {
     private readonly JwtOptions _jwt = options.Value;
     private readonly IDatabase _database = multiplexer.GetDatabase();
-    public string Issue(User user)
+    public string Issue(Account account)
     {
         var utcNow = clock.GetUtcNow().UtcDateTime;
 
@@ -23,10 +23,10 @@ public class JsonWebTokenProvider(
         var credential = new SigningCredentials(key, SecurityAlgorithms.RsaSha256);
         var claims = new List<Claim>
         {
-            new (JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new (JwtRegisteredClaimNames.Email, user.Email),
+            new (JwtRegisteredClaimNames.Sub, account.Id.ToString()),
+            new (JwtRegisteredClaimNames.Email, account.Email.Value),
             new (JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new ("role", user.Role.ToString())
+            new ("role", account.Role.ToString())
         };
 
         var descriptor = new SecurityTokenDescriptor

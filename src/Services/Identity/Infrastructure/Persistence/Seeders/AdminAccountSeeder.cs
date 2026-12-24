@@ -6,54 +6,17 @@ public static class AdminAccountSeeder
     {
         if (!configuration.GetValue<bool>("AdminSeedingEnable"))
             return;
-                
-        var utcNow = provider.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
 
-        var adminAccount = configuration.GetRequiredSection("AdminAccount");
+        var email = GetEmail(configuration);
 
-        var rawEmail = adminAccount["Email"]
-                       ?? throw new InvalidOperationException("Missing AdminAccount:Email");
+        var existingAccount = context.Set<Account>()
+            .AsNoTracking()
+            .SingleOrDefault(account => account.Email == email);
 
-        var emailResult = EmailAddress.Create(rawEmail);
-
-        if (emailResult.IsFailure)
-            throw new InvalidOperationException($"AdminAccount:Email is invalid: {emailResult.Error.Code}");
-
-        var email = emailResult.Value.Value;
-
-        var logger = provider.GetRequiredService<ILogger<ApplicationDbContext>>();
-
-        var existingUser = context.Set<User>()
-            .Select(u => new { u.Email, u.Role })
-            .SingleOrDefault(u => u.Email == email);
-        
-        if (existingUser is not null)
-        {
-            if (existingUser.Role is not UserRole.Admin)
-                throw new InvalidOperationException("AdminAccount:Email belongs to a non-admin account.");
-            
-            logger.LogWarning("This admin account existed.");
+        if (AdminExists(existingAccount, provider))
             return;
-        }
 
-        var password = adminAccount["Password"]
-                        ?? throw new InvalidOperationException("Missing AdminAccount:Password");
-        var fullName = adminAccount["FullName"]
-                        ?? throw new InvalidOperationException("Missing AdminAccount:FullName");
-        var phoneNumber = adminAccount["PhoneNumber"]
-                            ?? throw new InvalidOperationException("Missing AdminAccount:PhoneNumber");
-
-        var createdAdminResult = User.CreateAdmin(
-            email: email,
-            passwordHash: provider.GetRequiredService<IPasswordHashProvider>().Hash(password),
-            fullName: fullName,
-            phoneNumber: phoneNumber,
-            createdAt: utcNow);
-        
-        if (createdAdminResult.IsFailure)
-            throw new InvalidOperationException($"Admin seeding failed: {createdAdminResult.Error.Code}");
-        
-        context.Set<User>().Add(createdAdminResult.Value);
+        AddAdmin(context, provider, configuration, email);
 
         context.SaveChanges();
     }
@@ -62,55 +25,71 @@ public static class AdminAccountSeeder
     {
         if (!configuration.GetValue<bool>("AdminSeedingEnable"))
             return;
-        
-        var utcNow = provider.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
 
-        var adminAccount = configuration.GetRequiredSection("AdminAccount");
+        var email = GetEmail(configuration);
 
-        var rawEmail = adminAccount["Email"]
-                       ?? throw new InvalidOperationException("Missing AdminAccount:Email");
+        var existingAccount = await context.Set<Account>()
+            .AsNoTracking()
+            .SingleOrDefaultAsync(account => account.Email == email, cancellationToken);
 
-        var emailResult = EmailAddress.Create(rawEmail);
-
-        if (emailResult.IsFailure)
-            throw new InvalidOperationException($"AdminAccount:Email is invalid: {emailResult.Error.Code}");
-
-        var email = emailResult.Value.Value;
-
-        var logger = provider.GetRequiredService<ILogger<ApplicationDbContext>>();
-
-        var existingUser = context.Set<User>()
-            .Select(u => new { u.Email, u.Role })
-            .SingleOrDefault(u => u.Email == email);
-        
-        if (existingUser is not null)
-        {
-            if (existingUser.Role is not UserRole.Admin)
-                throw new InvalidOperationException("AdminAccount:Email belongs to a non-admin account.");
-            
-            logger.LogWarning("This admin account existed.");
+        if (AdminExists(existingAccount, provider))
             return;
-        }
 
-        var password = adminAccount["Password"]
-                        ?? throw new InvalidOperationException("Missing AdminAccount:Password");
-        var fullName = adminAccount["FullName"]
-                        ?? throw new InvalidOperationException("Missing AdminAccount:FullName");
-        var phoneNumber = adminAccount["PhoneNumber"]
-                            ?? throw new InvalidOperationException("Missing AdminAccount:PhoneNumber");
-
-        var createdAdminResult = User.CreateAdmin(
-            email: email,
-            passwordHash: provider.GetRequiredService<IPasswordHashProvider>().Hash(password),
-            fullName: fullName,
-            phoneNumber: phoneNumber,
-            createdAt: utcNow);
-        
-        if (createdAdminResult.IsFailure)
-            throw new InvalidOperationException($"Admin seeding failed: {createdAdminResult.Error.Code}");
-        
-        context.Set<User>().Add(createdAdminResult.Value);
+        AddAdmin(context, provider, configuration, email);
 
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static EmailAddress GetEmail(IConfiguration configuration)
+    {
+        var emailResult = EmailAddress.Create(GetRequiredValue(configuration, "Email"));
+
+        return emailResult.IsSuccess
+            ? emailResult.Value
+            : throw new InvalidOperationException($"AdminAccount:Email is invalid: {emailResult.Error.Code}");
+    }
+
+    private static bool AdminExists(Account? existingAccount, IServiceProvider provider)
+    {
+        if (existingAccount is null)
+            return false;
+
+        if (existingAccount.Role is not AccountRole.Admin)
+            throw new InvalidOperationException("AdminAccount:Email belongs to a non-admin account.");
+
+        provider.GetRequiredService<ILogger<ApplicationDbContext>>()
+            .LogWarning("This admin account existed.");
+
+        return true;
+    }
+
+    private static void AddAdmin(DbContext context, IServiceProvider provider, IConfiguration configuration, EmailAddress email)
+    {
+        var utcNow = provider.GetRequiredService<TimeProvider>().GetUtcNow();
+        var password = GetRequiredValue(configuration, "Password");
+
+        var account = Account.Create(
+            email: email,
+            passwordHash: provider.GetRequiredService<IPasswordHashProvider>().Hash(password),
+            role: AccountRole.Admin,
+            createdAt: utcNow);
+
+        var createdUserResult = User.Create(
+            accountId: account.Id,
+            fullName: GetRequiredValue(configuration, "FullName"),
+            phoneNumber: GetRequiredValue(configuration, "PhoneNumber"),
+            createdAt: utcNow);
+
+        if (createdUserResult.IsFailure)
+            throw new InvalidOperationException($"Admin seeding failed: {createdUserResult.Error.Code}");
+
+        context.Set<Account>().Add(account);
+        context.Set<User>().Add(createdUserResult.Value);
+    }
+
+    private static string GetRequiredValue(IConfiguration configuration, string key)
+    {
+        return configuration.GetRequiredSection("AdminAccount")[key]
+               ?? throw new InvalidOperationException($"Missing AdminAccount:{key}");
     }
 }

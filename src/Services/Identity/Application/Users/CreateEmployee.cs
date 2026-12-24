@@ -11,6 +11,7 @@ public static class CreateEmployee
         string PhoneNumber) : ICommand;
 
     public sealed class Handler(
+        IAccountRepository accountRepository,
         IUserRepository userRepository,
         IUnitOfWork unitOfWork,
         TimeProvider clock,
@@ -32,7 +33,7 @@ public static class CreateEmployee
             if (passwordResult.IsFailure)
                 return passwordResult;
 
-            if (await userRepository.ExistsByEmailAsync(email.Value, cancellationToken))
+            if (await accountRepository.ExistsByEmailAsync(email, cancellationToken))
                 return Result.Failure(new Error
                 {
                     Code = "email_existed",
@@ -40,17 +41,23 @@ public static class CreateEmployee
                     Type = ErrorType.Conflict
                 });
 
-            var createEmployeeResult = User.CreateEmployee(
-                email: email.Value,
+            var account = Account.Create(
+                email: email,
                 passwordHash: passwordHashProvider.Hash(cmd.Password),
+                role: AccountRole.Employee,
+                createdAt: utcNow);
+
+            var createdUserResult = User.Create(
+                accountId: account.Id,
                 fullName: cmd.FullName,
                 phoneNumber: cmd.PhoneNumber,
                 createdAt: utcNow);
 
-            if (createEmployeeResult.IsFailure)
-                return Result.Failure(createEmployeeResult.Error);
+            if (createdUserResult.IsFailure)
+                return Result.Failure(createdUserResult.Error);
 
-            userRepository.Add(createEmployeeResult.Value);
+            accountRepository.Add(account);
+            userRepository.Add(createdUserResult.Value);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
 

@@ -7,7 +7,7 @@ public static class LoginUser
     public sealed record Response(Guid UserId, string AccessToken, RefreshToken RefreshToken);
 
     public class Handler(
-        IUserRepository userRepository,
+        IAccountRepository accountRepository,
         IPasswordHashProvider passwordHashProvider,
         IAccessTokenProvider accessTokenProvider,
         IRefreshTokenProvider refreshTokenProvider) : ICommandHandler<Command, Response>
@@ -19,30 +19,22 @@ public static class LoginUser
             if (emailResult.IsFailure)
                 return Result<Response>.Failure(Error.Unauthorized());
 
-            var user = await userRepository.GetByEmailAsync(emailResult.Value.Value, cancellationToken);
+            var account = await accountRepository.GetByEmailAsync(emailResult.Value, cancellationToken);
 
             // Check the password first so that only its owner can learn the state of the account.
-            if (user is null || !passwordHashProvider.Verify(user.PasswordHash, command.Password))
+            if (account is null || !passwordHashProvider.Verify(account.PasswordHash, command.Password))
                 return Result<Response>.Failure(Error.Unauthorized());
 
-            if (user.Status is UserStatus.Suspended)
-                return Result<Response>.Failure(Error.Forbidden(
-                    code: "login.account_suspended",
-                    message: "This account is suspended."));
+            var signInResult = account.EnsureCanSignIn();
 
-            if (user.Status is not UserStatus.Active)
-                return Result<Response>.Failure(Error.Unauthorized());
+            if (signInResult.IsFailure)
+                return Result<Response>.Failure(signInResult.Error);
 
-            if (!user.IsEmailVerified)
-                return Result<Response>.Failure(Error.Forbidden(
-                    code: "login.email_not_verified",
-                    message: "Email is not verified."));
-
-            var accessToken = accessTokenProvider.Issue(user);
-            var refreshToken = await refreshTokenProvider.IssueAsync(user.Id, cancellationToken);
+            var accessToken = accessTokenProvider.Issue(account);
+            var refreshToken = await refreshTokenProvider.IssueAsync(account.Id, cancellationToken);
 
             return Result<Response>.Success(new Response(
-                user.Id,
+                account.Id,
                 accessToken,
                 refreshToken));
         }

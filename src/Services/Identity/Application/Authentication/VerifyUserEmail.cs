@@ -5,7 +5,7 @@ public static class VerifyUserEmail
     public sealed record Command(Guid UserId, string Token) : ICommand;
 
     public class Handler(
-        IUserRepository userRepository,
+        IAccountRepository accountRepository,
         IUnitOfWork unitOfWork,
         IEmailVerificationTokenProvider tokenProvider,
         ILogger<Handler> logger,
@@ -35,12 +35,12 @@ public static class VerifyUserEmail
                 });
             }
 
-            var user = await userRepository.GetByIdAsync(command.UserId, cancellationToken);
+            var account = await accountRepository.GetByIdAsync(command.UserId, cancellationToken);
 
-            if (user is null)
+            if (account is null)
             {
                 logger.LogWarning(
-                    "Email verification rejected because user: {userId} is not registered.",
+                    "Email verification rejected because account: {accountId} is not registered.",
                     command.UserId);
 
                 return Result.Failure(new Error
@@ -52,15 +52,15 @@ public static class VerifyUserEmail
             }
 
             var isValid = await tokenProvider.ValidateAsync(
-                userId: user.Id, 
+                userId: account.Id, 
                 token: command.Token, 
                 cancellationToken: cancellationToken);
 
             if (!isValid)
             {
                 logger.LogWarning(
-                    "Email verification rejected for user: {userId}.", 
-                    user.Id);
+                    "Email verification rejected for account: {accountId}.", 
+                    account.Id);
 
                 return Result.Failure(new Error
                 {
@@ -70,11 +70,11 @@ public static class VerifyUserEmail
                 });
             }
 
-            user.VerifyEmail(now);
+            account.VerifyEmail(now);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
-            await tokenProvider.RevokeAsync(user.Id, cancellationToken);
+            await tokenProvider.RevokeAsync(account.Id, cancellationToken);
 
             return Result.Success();
         }

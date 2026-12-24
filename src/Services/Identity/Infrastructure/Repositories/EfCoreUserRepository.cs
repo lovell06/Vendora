@@ -7,16 +7,6 @@ public class EfCoreUserRepository(ApplicationDbContext context) : IUserRepositor
         context.Users.Add(user);
     }
 
-    public async Task<bool> ExistsByEmailAsync(string email, CancellationToken ct)
-    {
-        return await context.Users.AnyAsync(u => u.Email == email, ct);
-    }
-
-    public async Task<User?> GetByEmailAsync(string email, CancellationToken ct)
-    {
-        return await context.Users.SingleOrDefaultAsync(u => u.Email == email, ct);
-    }
-
     public async Task<User?> GetByIdAsync(Guid id, CancellationToken ct)
     {
         return await context.Users.SingleOrDefaultAsync(u => u.Id == id, ct);
