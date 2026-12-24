@@ -74,8 +74,8 @@ public sealed class ProductAvailabilityTests(PostgresServer postgres)
         product.AddVariant(ProductVariant.Create("B", "White", 200, 0, Now).Value, Now);
         product.AddVariant(ProductVariant.Create("C", "Gold", 1, 0, Now).Value, Now);
         product.AddVariant(ProductVariant.Create("D", "Red", 900, 0, Now).Value, Now);
-        product.RemoveVariant("C", Now);
-        product.RemoveVariant("D", Now);
+        product.Variants.Single(variant => variant.Sku == "C").Delete(Now);
+        product.Variants.Single(variant => variant.Sku == "D").Delete(Now);
         context.Add(product);
         await context.SaveChangesAsync(ct);
 
@@ -123,7 +123,7 @@ public sealed class ProductAvailabilityTests(PostgresServer postgres)
         if (!active)
             product.Discontinue(Now);
         if (variantDeleted)
-            product.RemoveVariant(sku, Now);
+            product.Variants.Single(variant => variant.Sku == sku).Delete(Now);
         if (productDeleted)
             product.Delete(Now);
 

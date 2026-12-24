@@ -243,18 +243,74 @@ public class Product
         return Result.Success();
     }
 
-    public Result RemoveVariant(string sku, DateTimeOffset updatedAt)
+    public Result UpdateVariant(
+        long variantId,
+        string name,
+        decimal price,
+        IReadOnlyList<long> imageIds,
+        DateTimeOffset updatedAt)
     {
-        var variant = _variants.SingleOrDefault(v => v.Sku == sku);
-
+        var variant = FindVariant(variantId);
         if (variant is null)
-            return Result.Success();
+            return Result.Failure(Errors.ProductVariantNotFound);
+
+        var renameResult = variant.ChangeName(name, updatedAt);
+        if (renameResult.IsFailure)
+            return renameResult;
+
+        var changePriceResult = variant.ChangePrice(price, updatedAt);
+        if (changePriceResult.IsFailure)
+            return changePriceResult;
+
+        return SetVariantImages(variant, imageIds, updatedAt);
+    }
+
+    // The variant is only marked as deleted: carts still name it and its SKU stays taken.
+    public Result RemoveVariant(long variantId, DateTimeOffset updatedAt)
+    {
+        var variant = FindVariant(variantId);
+        if (variant is null)
+            return Result.Failure(Errors.ProductVariantNotFound);
+
+        if (_variants.Count(v => !v.IsDeleted) == 1)
+            return Result.Failure(Errors.LastProductVariant);
 
         variant.Delete(updatedAt);
         UpdatedAt = updatedAt;
 
         return Result.Success();
     }
+
+    // Replaces the images of the variant. The first one becomes its primary image.
+    public Result SetVariantImages(
+        ProductVariant variant,
+        IReadOnlyList<long> imageIds,
+        DateTimeOffset updatedAt)
+    {
+        if (imageIds.Distinct().Count() != imageIds.Count)
+            return Result.Failure(Errors.ProductVariantImageDuplicated);
+
+        var images = new List<ProductImage>(imageIds.Count);
+        foreach (var imageId in imageIds)
+        {
+            var image = _images.SingleOrDefault(i => i.Id == imageId);
+            if (image is null)
+                return Result.Failure(Errors.ProductNotContainsImage);
+
+            images.Add(image);
+        }
+
+        var result = variant.ReplaceImages(images, updatedAt);
+        if (result.IsFailure)
+            return result;
+
+        UpdatedAt = updatedAt;
+
+        return Result.Success();
+    }
+
+    private ProductVariant? FindVariant(long variantId) =>
+        _variants.SingleOrDefault(variant => variant.Id == variantId && !variant.IsDeleted);
 
     public Result AddImage(ProductImage image, DateTimeOffset updatedAt)
     {
@@ -356,6 +412,9 @@ public class Product
         bool isPrimary,
         DateTimeOffset updatedAt)
     {
+        if (!_images.Contains(image))
+            return Result.Failure(Errors.ProductNotContainsImage);
+
         var assignImageResult = variant.AssignImage(image, isPrimary, updatedAt);
 
         if (assignImageResult.IsFailure)

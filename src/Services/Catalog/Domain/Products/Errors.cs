@@ -74,6 +74,34 @@ public static class Errors
         Type = ErrorType.NotFound
     };
 
+    public static readonly Error SkuTooLong = new()
+    {
+        Code = "product_variant.sku_too_long",
+        Message = $"Product variant SKU can have at most {ProductVariant.MaxSkuLength} characters.",
+        Type = ErrorType.Validation
+    };
+
+    public static readonly Error ProductVariantNameTooLong = new()
+    {
+        Code = "product_variant.name_too_long",
+        Message = $"Product variant name can have at most {ProductVariant.MaxNameLength} characters.",
+        Type = ErrorType.Validation
+    };
+
+    public static readonly Error ProductVariantImageDuplicated = new()
+    {
+        Code = "product_variant.image_duplicated",
+        Message = "A product variant cannot use the same image more than once.",
+        Type = ErrorType.Validation
+    };
+
+    public static readonly Error LastProductVariant = new()
+    {
+        Code = "product.last_variant",
+        Message = "A product must keep at least one variant.",
+        Type = ErrorType.Conflict
+    };
+
     public static readonly Error ProductVariantExistsBySku = new()
     {
         Code = "product_variant.exists_by_sku",

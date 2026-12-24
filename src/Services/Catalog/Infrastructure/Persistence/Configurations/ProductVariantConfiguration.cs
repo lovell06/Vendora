@@ -15,12 +15,12 @@ public sealed class ProductVariantConfiguration : IEntityTypeConfiguration<Produ
 
         builder.Property(variant => variant.Name)
             .HasColumnName("name")
-            .HasMaxLength(256)
+            .HasMaxLength(ProductVariant.MaxNameLength)
             .IsRequired();
 
         builder.Property(variant => variant.Sku)
             .HasColumnName("sku")
-            .HasMaxLength(20)
+            .HasMaxLength(ProductVariant.MaxSkuLength)
             .IsRequired();
 
         builder.Property(variant => variant.ProductId)
