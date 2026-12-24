@@ -1,0 +1,27 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: src/Web/Dockerfile
+    env_file:
+      - composes/shared/environments/aspnetcore.env
+    environment:
+      ApiGateway__BaseUrl: http://api-gateway:8080/
+    healthcheck:
+      test: curl -fsS -o /dev/null http://localhost:8080/
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    ports:
+      - 5111:8080
+    volumes:
+      # Keys that encrypt the sign-in session in the browser. Without them, recreating the
+      # container signs everyone out.
+      - web_data_protection_keys:/root/.aspnet/DataProtection-Keys
+
+volumes:
+  web_data_protection_keys:

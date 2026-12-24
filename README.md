@@ -11,7 +11,7 @@ Vendora is an e-commerce project for developers building commerce services and a
 
 ## Quick start
 
-You need Docker with the Compose plugin, and the .NET SDK 10 to run Web.
+You need Docker with the Compose plugin.
 
 **1. Prepare the local configuration.** Environment files, secrets, and RSA keys are not in Git. Create them by following the [Docker Compose guide](composes/README.md#1-prepare-local-configuration). The Gateway also needs two files that the guide does not list yet:
 
@@ -20,7 +20,7 @@ You need Docker with the Compose plugin, and the .NET SDK 10 to run Web.
 | `apigateway/environments/jwt.env` | `Jwt__Issuer`, `Jwt__Audience`, `Jwt__PublicKeyPath=/run/secrets/jwt_public_key` |
 | `apigateway/environments/redis.env` | `ConnectionStrings__Redis=redis:6379` |
 
-**2. Start the backend** from the repository root:
+**2. Start the backend and Web** from the repository root:
 
 ```sh
 docker compose config --quiet
@@ -28,11 +28,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-**3. Start Web**, which is not part of Compose:
-
-```sh
-dotnet run --project src/Web/Vendora.Web.csproj --launch-profile http
-```
+Web starts last, after the Gateway is healthy. To run it with the .NET SDK instead, for example while editing the UI, see the [Web guide](src/Web/README.md#run-and-explore).
 
 | Open | Address |
 | --- | --- |
@@ -127,8 +123,8 @@ Errors use `application/problem+json` (RFC 9457). Use `code` in client logic and
 
 ```text
 Vendora.slnx            .NET solution
-compose.yaml            Backend stack, assembled from composes/
-composes/               Infrastructure, API, and Worker definitions
+compose.yaml            Backend and Web, assembled from composes/
+composes/               Infrastructure, API, Worker, and Web definitions
 docs/images/            Diagrams used in this README
 src/
   ApiGateway/           YARP routes, token checks, API reference
@@ -171,7 +167,7 @@ Checked against the source on 2026-12-24.
 
 | Guide | Read it to |
 | --- | --- |
-| [Docker Compose](composes/README.md) | Configure and run the backend, inspect events, and troubleshoot |
+| [Docker Compose](composes/README.md) | Configure and run the backend and Web, inspect events, and troubleshoot |
 | [Web](src/Web/README.md) | Run the frontend and learn its routes, themes, and languages |
 | [Admin](src/Web/Features/Admin/README.md) | Work on product and category management |
 | [Home](src/Web/Features/Home/README.md) and [Products](src/Web/Features/Products/README.md) | Work on catalog browsing and product details |
