@@ -45,9 +45,7 @@ public sealed class RabbitMqMessageConsumer(
             catch (Exception e)
             {
                 logger.LogError(
-                    exception: e,
-                    message: "Consumer session failed. Queue={queue}",
-                    args: [consumerOptions.Value.QueueName]);
+                    e, "Consuming queue {Queue} failed. Reconnecting.", consumerOptions.Value.QueueName);
             }
 
             failures = DateTimeOffset.UtcNow - startedAt > TimeSpan.FromMinutes(1) ? 0 : failures + 1;
@@ -74,15 +72,15 @@ public sealed class RabbitMqMessageConsumer(
         await using var connection = await factory.CreateConnectionAsync(ct);
         await using var channel = await connection.CreateChannelAsync(cancellationToken: ct);
 
-        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        connection.ConnectionShutdownAsync += (_, _) =>
+        var closed = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        connection.ConnectionShutdownAsync += (_, args) =>
         {
-            closed.TrySetResult();
+            closed.TrySetResult(args.ReplyText);
             return Task.CompletedTask;
         };
-        channel.ChannelShutdownAsync += (_, _) =>
+        channel.ChannelShutdownAsync += (_, args) =>
         {
-            closed.TrySetResult();
+            closed.TrySetResult(args.ReplyText);
             return Task.CompletedTask;
         };
 
@@ -98,11 +96,12 @@ public sealed class RabbitMqMessageConsumer(
             consumer: consumer,
             cancellationToken: ct);
 
-        logger.LogInformation("Consumer started. Queue={queue}", sub.QueueName);
+        logger.LogInformation("Consuming queue {Queue}.", sub.QueueName);
 
-        await closed.Task.WaitAsync(ct);
+        var reason = await closed.Task.WaitAsync(ct);
 
-        logger.LogWarning("Consumer session ended. Queue={queue}", sub.QueueName);
+        logger.LogWarning(
+            "Stopped consuming queue {Queue}: {Reason}. Reconnecting.", sub.QueueName, reason);
     }
 
     private async Task PrepareRabbitMqAsync(
@@ -151,7 +150,7 @@ public sealed class RabbitMqMessageConsumer(
     private async Task OnReceivedAsync(
         IChannel channel,
         BasicDeliverEventArgs delivery, 
-        TaskCompletionSource closed,
+        TaskCompletionSource<string> closed,
         CancellationToken ct)
     {
         var envelope = ToInboxEnvelope(delivery);
@@ -171,9 +170,8 @@ public sealed class RabbitMqMessageConsumer(
         catch (Exception e)
         {
             logger.LogError(
-                exception: e,
-                message: "Write inbox message failed. MessageId={id}. Type={type}.",
-                args: [envelope.Id, envelope.Type]);
+                e, "Storing message {MessageId} ({MessageType}) failed. It goes back to the queue.",
+                envelope.Id, envelope.Type);
 
             await channel.BasicNackAsync(
                 delivery.DeliveryTag, 
@@ -181,7 +179,7 @@ public sealed class RabbitMqMessageConsumer(
                 requeue: true,
                 cancellationToken: CancellationToken.None);
 
-            closed.TrySetResult();
+            closed.TrySetResult("a message could not be stored");
             return;
         }
 

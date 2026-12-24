@@ -32,7 +32,9 @@ public sealed class InboxMessageCleaner<TDbContext>(
                                       && message.ReceivedAt < threshold)
                     .ExecuteDeleteAsync(CancellationToken.None);
 
-                logger.LogInformation("{rows} rows be deleted.", rows);
+                if (rows > 0)
+                    logger.LogInformation(
+                        "Deleted {Count} processed inbox messages received more than {Retention} ago.", rows, _options.Retention);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -40,7 +42,8 @@ public sealed class InboxMessageCleaner<TDbContext>(
             }
             catch (Exception e)
             {
-                logger.LogError(e, "Clean message failed.");
+                logger.LogError(
+                    e, "Cleaning inbox messages failed. Next try in {Interval}.", _options.CleanPollInterval);
             }
         }
     }

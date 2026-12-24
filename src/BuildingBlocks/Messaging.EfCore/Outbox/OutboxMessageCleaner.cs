@@ -33,7 +33,9 @@ public sealed class OutboxMessageCleaner<TDbContext>(
                                       && message.ProcessedAt < threshold)
                     .ExecuteDeleteAsync(CancellationToken.None);
 
-                logger.LogInformation("{rows} rows be deleted.", rows);
+                if (rows > 0)
+                    logger.LogInformation(
+                        "Deleted {Count} outbox messages published more than {Retention} ago.", rows, _options.Retention);
             }
             catch (OperationCanceledException) when(stoppingToken.IsCancellationRequested)
             {
@@ -41,7 +43,8 @@ public sealed class OutboxMessageCleaner<TDbContext>(
             }
             catch (Exception e)
             {
-                logger.LogError(e, "Clean message failed.");
+                logger.LogError(
+                    e, "Cleaning outbox messages failed. Next try in {Interval}.", _options.CleanPollInterval);
             }
         }
     }

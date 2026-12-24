@@ -43,6 +43,9 @@ public sealed class OutboxMessagePublisher<TDbContext>(
                          """)
                     .ToListAsync(stoppingToken);
 
+                var failedCount = 0;
+                Exception? lastException = null;
+
                 foreach (var message in messages)
                 {
                     try
@@ -68,18 +71,30 @@ public sealed class OutboxMessagePublisher<TDbContext>(
                                 ? maxRetryDelay
                                 : _options.RetryDelays[message.Attempts]);
 
-                        logger.LogError(
-                            exception: e, 
-                            message: "Publish Message={id} with Type={type} failed. Retry at {nextAttemptAt}", 
-                            args: [message.Id, message.Type, message.NextAttemptAt]);
+                        ++failedCount;
+                        lastException = e;
                     }
                     finally
                     {
                         ++message.Attempts;
                     }
+
+                    if (message.ProcessedAt is null && message.Attempts >= _options.WarnAfterAttempts)
+                    {
+                        logger.LogWarning(
+                            "Outbox message {MessageId} ({MessageType}) is still not published after {Attempts} attempts.",
+                            message.Id, message.Type, message.Attempts);
+                    }
                 }
 
                 await context.SaveChangesAsync(CancellationToken.None);
+
+                // One entry per batch: when the broker is down, every message fails for the same reason.
+                // Each message keeps its own error in last_error.
+                if (failedCount > 0)
+                    logger.LogError(
+                        lastException, "Publishing {FailedCount} of {Count} outbox messages failed. They will be retried.",
+                        failedCount, messages.Count);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -87,7 +102,8 @@ public sealed class OutboxMessagePublisher<TDbContext>(
             }
             catch (Exception e)
             {
-                logger.LogError(e, "Unexpected error occurred.");
+                logger.LogError(
+                    e, "Reading or updating outbox messages failed. Next try in {Interval}.", _options.PublishPollInterval);
             }
         }
     }

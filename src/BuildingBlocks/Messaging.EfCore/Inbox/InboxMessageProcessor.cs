@@ -30,7 +30,8 @@ public sealed class InboxMessageProcessor<TDbContext>(
             }
             catch (Exception e)
             {
-                logger.LogError(e, "Inbox message processor loop failed.");
+                logger.LogError(
+                    e, "Reading or updating inbox messages failed. Next try in {Delay}.", _options.RestartInterval);
                 try
                 {
                     await Task.Delay(_options.RestartInterval, stoppingToken);
@@ -66,7 +67,7 @@ public sealed class InboxMessageProcessor<TDbContext>(
                 FOR UPDATE SKIP LOCKED
                 """)
             .AsNoTracking()
-            .FirstOrDefaultAsync(stoppingToken);
+            .SingleOrDefaultAsync(stoppingToken);
 
         if (message is null)
         {
@@ -105,13 +106,15 @@ public sealed class InboxMessageProcessor<TDbContext>(
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "Connect to DBMS failed. Retry again");
+                logger.LogError(exception, "Rolling back inbox message {MessageId} failed.", message.Id);
             }
             
             var nextAttemptAt = startUtc.Add(
                 message.Attempts >= _options.RetryDelays.Length
                     ? _options.RetryDelays[^1]
                     : _options.RetryDelays[message.Attempts]);
+
+            var isDead = attempts >= _options.MaxAttempts;
 
             await context.Set<InboxMessage>()
                 .Where(m => m.Id == message.Id && m.ProcessedAt == null)
@@ -120,13 +123,17 @@ public sealed class InboxMessageProcessor<TDbContext>(
                         .SetProperty(m => m.LastError, m => e.Message)
                         .SetProperty(m => m.NextAttemptAt, m => nextAttemptAt)
                         .SetProperty(m => m.Attempts, m => attempts)
-                        .SetProperty(m => m.DeadAt, m => attempts >= _options.MaxAttempts ? startUtc : null),
+                        .SetProperty(m => m.DeadAt, m => isDead ? startUtc : null),
                     cancellationToken: CancellationToken.None);
 
-            logger.LogError(
-                exception: e,
-                message: "Process Message={id} with Type={type} failed({attempts} times). Retry at {nextAttemptAt}",
-                args: [message.Id, message.Type, attempts, nextAttemptAt]);
+            if (isDead)
+                logger.LogError(
+                    e, "Inbox message {MessageId} ({MessageType}) failed {Attempts} times and will not be retried.",
+                    message.Id, message.Type, attempts);
+            else
+                logger.LogWarning(
+                    e, "Inbox message {MessageId} ({MessageType}) failed on attempt {Attempts}. Next try at {NextAttemptAt}.",
+                    message.Id, message.Type, attempts, nextAttemptAt);
         }
 
         return true;

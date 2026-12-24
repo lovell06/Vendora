@@ -93,7 +93,7 @@ public sealed class RabbitMqMessagePublisher(
             }
             catch (Exception e)
             {
-                logger.LogDebug(e, "Dispose channel failed.");
+                logger.LogDebug(e, "Closing the RabbitMQ channel failed.");
             }
 
             _channel = null;
@@ -107,7 +107,7 @@ public sealed class RabbitMqMessagePublisher(
             }
             catch (Exception e)
             {
-                logger.LogDebug(e, "Dispose connection failed.");
+                logger.LogDebug(e, "Closing the RabbitMQ connection failed.");
             }
 
             _connection = null;
