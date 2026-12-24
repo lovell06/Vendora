@@ -1,8 +1,5 @@
 <h1>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
-  <img src="docs/images/hero-light.svg" width="880" alt="Vendora: an e-commerce backend and storefront on .NET 10, built with Blazor, Minimal APIs behind YARP, PostgreSQL, RabbitMQ and Azure Blob Storage">
-</picture>
+<img src="docs/images/hero.svg" width="880" alt="Vendora: an e-commerce backend and storefront on .NET 10, built with Blazor, ASP.NET Core, PostgreSQL, Redis, RabbitMQ and Azure Blob Storage. An engraved rosette stands for the gateway, with the five services in orbit around it.">
 </h1>
 
 Vendora is an e-commerce project for developers building commerce services and a storefront. Customers browse the catalog, manage a cart, and sign in through a Blazor frontend; admins manage products and categories. The backend is split into five services that you reach through one API Gateway.
@@ -53,8 +50,8 @@ The catalog starts empty. Enable the seeded admin account in `composes/identity/
 ## Architecture
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg">
-  <img src="docs/images/architecture-light.svg" width="880" alt="Architecture: Web and other HTTP clients call the API Gateway, which routes to Identity, Catalog, Cart, Inventory and Ordering. Service Workers exchange events through RabbitMQ. Data is stored in PostgreSQL, Redis and Azure Blob Storage.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-architecture-dark.svg">
+  <img src="docs/images/figure-1-architecture-light.svg" width="880" alt="Architecture: Web and other HTTP clients call the API Gateway, which routes to Identity, Catalog, Cart, Inventory and Ordering. Cart calls Catalog, Catalog calls Inventory, and Ordering calls Cart, Catalog and Inventory over HTTP. Service Workers exchange events through RabbitMQ. Data is stored in PostgreSQL, Redis and Azure Blob Storage.">
 </picture>
 
 Each service has five projects:
@@ -72,15 +69,15 @@ Access tokens are JWTs signed by Identity with an RSA private key; the Gateway a
 ## Events between services
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/event-map-dark.svg">
-  <img src="docs/images/event-map-light.svg" width="880" alt="Event map: identity.customer-registered makes Identity email the verification link and Cart create an empty cart. catalog.product-variant-added makes Inventory create the stock record. ordering.order-placed makes Cart remove the ordered items. ordering.order-cancelled makes Inventory release reserved stock.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-2-event-map-dark.svg">
+  <img src="docs/images/figure-2-event-map-light.svg" width="880" alt="Event map: identity.customer-registered makes Identity email the verification link and Cart create an empty cart. catalog.product-variant-added makes Inventory create the stock record. ordering.order-placed makes Cart remove the ordered items. ordering.order-cancelled makes Inventory release reserved stock.">
 </picture>
 
 A service never publishes directly from a request. It saves the event next to its business data, and Workers handle delivery:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/event-delivery-dark.svg">
-  <img src="docs/images/event-delivery-light.svg" width="880" alt="Event delivery: the use case saves data and event in one transaction, the Worker publishes it, RabbitMQ routes it, the receiving Worker stores it in its inbox and then handles it in one transaction. Failures are retried after 5 seconds, 10 seconds, 1 minute, 2 minutes, then hourly; the inbox stops after 10 attempts.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-3-event-delivery-dark.svg">
+  <img src="docs/images/figure-3-event-delivery-light.svg" width="880" alt="Event delivery: the use case saves data and event in one transaction, the Worker publishes it, RabbitMQ routes it, the receiving Worker stores it in its inbox and then handles it in one transaction. Failures are retried after 5 seconds, 10 seconds, 1 minute, 2 minutes, then hourly; the inbox stops after 10 attempts. Example outbox and inbox rows are shown.">
 </picture>
 
 Both patterns live in [`BuildingBlocks/Messaging.EfCore`](src/BuildingBlocks/Messaging.EfCore). Tune them with the `Outbox` and `Inbox` configuration sections. Routing keys and queue names are in [`Contracts/Messaging`](src/Contracts/Messaging).
@@ -91,8 +88,8 @@ Both patterns live in [`BuildingBlocks/Messaging.EfCore`](src/BuildingBlocks/Mes
 ## Order lifecycle
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/order-lifecycle-dark.svg">
-  <img src="docs/images/order-lifecycle-light.svg" width="880" alt="Order lifecycle: Pending, Confirmed, Preparing, Delivering, Completed. A Pending order is Rejected when the stock reservation fails. The customer can cancel a Pending, Confirmed or Preparing order.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-4-order-lifecycle-dark.svg">
+  <img src="docs/images/figure-4-order-lifecycle-light.svg" width="880" alt="Order lifecycle: Pending, Confirmed, Preparing, Delivering, Completed. A Pending order is Rejected when the stock reservation fails. The customer can cancel a Pending, Confirmed or Preparing order. A table lists the request, actor, stock effect and event of each action.">
 </picture>
 
 Placing an order reads the selected cart items, takes current prices from Catalog, and reserves stock in Inventory, all over HTTP. If the reservation succeeds, the order is saved as `Confirmed`. Staff are users with the `Admin` or `Employee` role.
@@ -184,4 +181,4 @@ Checked against the source on 2026-12-24.
 
 ## License
 
-This repository has no project-wide license. The bundled Inter font has [its own license](src/Web/wwwroot/fonts/inter/LICENSE.txt).
+This repository has no project-wide license. The bundled Inter font has [its own license](src/Web/wwwroot/fonts/inter/LICENSE.txt). The diagrams embed subsets of [EB Garamond](https://github.com/octaviopardo/EBGaramond12), under the SIL Open Font License 1.1.
