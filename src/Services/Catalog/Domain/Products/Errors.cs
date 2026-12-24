@@ -32,6 +32,13 @@ public static class Errors
         Type = ErrorType.Validation
     };
 
+    public static readonly Error CurrencyNotSupported = new()
+    {
+        Code = "product.currency_not_supported",
+        Message = "Products can only be sold in VND.",
+        Type = ErrorType.Validation
+    };
+
     public static readonly Error SkuIsNullOrEmpty = new()
     {
         Code = "product_variant.sku_null_or_empty",
@@ -46,10 +53,10 @@ public static class Errors
         Type = ErrorType.Validation
     };
 
-    public static readonly Error ProductVariantPriceIsNegative = new()
+    public static readonly Error ProductVariantPriceMustBePositive = new()
     {
-        Code = "product_variant.price_is_negative",
-        Message = "Product variant price must be positive value.",
+        Code = "product_variant.price_must_be_positive",
+        Message = "Product variant price must be greater than 0.",
         Type = ErrorType.Validation
     };
 

@@ -37,8 +37,8 @@ public class ProductVariant
         if (string.IsNullOrWhiteSpace(name))
             return Result<ProductVariant>.Failure(Errors.ProductVariantNameIsNullOrEmpty);
         
-        if (price < 0)
-            return Result<ProductVariant>.Failure(Errors.ProductVariantPriceIsNegative);
+        if (!IsValidPrice(price))
+            return Result<ProductVariant>.Failure(Errors.ProductVariantPriceMustBePositive);
         
         if (productId < 0)
             return Result<ProductVariant>.Failure(Errors.InvalidProductId);
@@ -65,10 +65,13 @@ public class ProductVariant
         return Result.Success();
     }
 
+    // Prices are stored with two decimals, so 0.001 would end up as 0.
+    private static bool IsValidPrice(decimal price) => decimal.Round(price, 2) > 0;
+
     public Result ChangePrice(decimal price, DateTimeOffset updatedAt)
     {
-        if (price < 0)
-            return Result.Failure(Errors.ProductVariantPriceIsNegative);
+        if (!IsValidPrice(price))
+            return Result.Failure(Errors.ProductVariantPriceMustBePositive);
 
         Price = price;
         UpdatedAt = updatedAt;

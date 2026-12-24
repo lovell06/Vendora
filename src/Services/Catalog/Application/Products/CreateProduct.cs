@@ -266,8 +266,29 @@ public static class CreateProduct
                         message: $"Image {index} is larger than {MaxImageSizeBytes / (1024 * 1024)} MB.");
             }
 
+            if (command.ProductVariants.Count == 0)
+                return Error.Validation(
+                    code: "product_creation.variants_empty",
+                    message: "The product requires at least one variant.");
+
+            var skus = new HashSet<string>();
+
             foreach (var variant in command.ProductVariants)
             {
+                // The product has no ID yet; this only runs the rules of a variant.
+                var variantResult = ProductVariant.Create(
+                    sku: variant.Sku,
+                    name: variant.Name,
+                    price: variant.Price,
+                    productId: 0,
+                    createdAt: DateTimeOffset.MinValue);
+
+                if (variantResult.IsFailure)
+                    return variantResult.Error;
+
+                if (!skus.Add(variantResult.Value.Sku))
+                    return Errors.ProductVariantExistsBySku;
+
                 var indexes = variant.ImageIndexes;
 
                 foreach (var imageIndex in indexes)
