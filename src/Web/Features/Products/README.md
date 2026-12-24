@@ -11,7 +11,7 @@ Start the backend, follow the [Web instructions](../../README.md#run-and-explore
 | Action or state | Result |
 | --- | --- |
 | Open a product | Loads from the API; shows a loading indicator, then details. Unknown or invalid id shows the 404 recovery page; other failures show an error page |
-| Variants | Every variant is selectable; the first in-stock one is preselected. Price and product code (SKU) follow the selected variant; stock comes from Inventory (`InStock`) |
+| Variants | Every variant is selectable; the first in-stock one is preselected. Price and product code (SKU) follow the selected variant; stock comes from Inventory (`InStock`). A discontinued product still opens but cannot be added to the cart; a hidden or deleted one is not found |
 | Images | The variant's own images are shown; `View all product photos` shows the whole gallery. A variant with no assigned images shows the whole gallery |
 | Add to cart | Guests are sent to `/login?returnUrl=…`. Signed-in users add `POST /api/carts/add-item` with the variant id; compact screens first open the quantity sheet. Success or the backend error is shown in a snackbar |
 | Related products | Up to four other products of the same category from `GET /api/products?categoryId=…` |
@@ -27,7 +27,7 @@ The quantity range of 1–99 is a UI limit; the backend (Inventory/Cart) decides
 
 ## Backend changes made for this screen
 
-- `GET /api/products/{id}`: each variant now includes `id`, `inStock`, and `availableQuantity`; availability is checked per variant (`GET /api/inventory-items/{variantId}/availability`). A variant without an inventory record is treated as out of stock. Previously the product id was sent to the variant route.
+- `GET /api/products/{id}`: 404 for a hidden or deleted product, and removed variants are left out; each variant now includes `id`, `inStock`, and `availableQuantity`; availability is checked per variant (`GET /api/inventory-items/{variantId}/availability`). A variant without an inventory record is treated as out of stock. Previously the product id was sent to the variant route.
 - `GET /api/products`: new optional `search` parameter (name contains, case-insensitive).
 
 ## Verification when making changes
