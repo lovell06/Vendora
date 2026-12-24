@@ -39,9 +39,7 @@ public static class VerifyUserEmail
 
             if (account is null)
             {
-                logger.LogWarning(
-                    "Email verification rejected because account: {accountId} is not registered.",
-                    command.UserId);
+                logger.LogInformation("Email verification for unknown account {AccountId}.", command.UserId);
 
                 return Result.Failure(new Error
                 {
@@ -58,9 +56,7 @@ public static class VerifyUserEmail
 
             if (!isValid)
             {
-                logger.LogWarning(
-                    "Email verification rejected for account: {accountId}.", 
-                    account.Id);
+                logger.LogInformation("Email verification token of account {AccountId} is invalid or expired.", account.Id);
 
                 return Result.Failure(new Error
                 {
@@ -75,6 +71,8 @@ public static class VerifyUserEmail
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
             await tokenProvider.RevokeAsync(account.Id, cancellationToken);
+
+            logger.LogInformation("Account {AccountId} verified its email.", account.Id);
 
             return Result.Success();
         }

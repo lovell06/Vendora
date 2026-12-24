@@ -53,14 +53,11 @@ public static class CreateProduct
             var validationError = Validate(command);
             if (validationError is not null)
             {
-                logger.LogWarning("Product creation rejected: {ErrorCode}", validationError.Code);
                 return Result<Response>.Failure(validationError);
             }
 
             if (!await categoryRepository.ExistsByIdAsync(command.CategoryId, cancellationToken))
             {
-                logger.LogWarning("Product creation rejected because category not existed.");
-
                 return Result<Response>.Failure(new Error
                 {
                     Code = "product_creation.category_is_not_exists",
@@ -80,10 +77,6 @@ public static class CreateProduct
 
             if (createdProductResult.IsFailure)
             {
-                logger.LogWarning(
-                    "Create product failed: {ErrorCode}", 
-                    createdProductResult.Error.Code);
-
                 return Result<Response>.Failure(createdProductResult.Error);
             }
 
@@ -222,12 +215,15 @@ public static class CreateProduct
                         }
                         catch (Exception ex)
                         {
-                            logger.LogWarning(ex, "Failed to clean up product image {ObjectKey}", key);
+                            logger.LogWarning(ex, "Could not delete image {ObjectKey} of a product that was not created. It stays in storage.", key);
                         }
                     }
                 }
 
             }
+
+            logger.LogInformation(
+                "Product {ProductId} created with {VariantCount} variants.", product.Id, product.Variants.Count);
 
             return Result<Response>.Success(new Response(product.Id));
         }

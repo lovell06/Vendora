@@ -39,8 +39,7 @@ public static class GetProduct
 
     public sealed class Handler(
         IQueryService getProductQueryService,
-        IInventoryClient inventoryClient,
-        ILogger<Handler> logger) : IQueryHandler<Query, Response>
+        IInventoryClient inventoryClient) : IQueryHandler<Query, Response>
     {
         public async Task<Result<Response>> Handle(Query query, CancellationToken cancellationToken)
         {
@@ -48,8 +47,6 @@ public static class GetProduct
 
             if (product is null)
             {
-                logger.LogWarning("Product retrieval rejected because not found.");
-
                 return Result<Response>.Failure(new Error
                 {
                     Code = "product_retrieval.not_found",

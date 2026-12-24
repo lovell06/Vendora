@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace Vendora.Web.Gateway;
 
 // HTTP plumbing shared by GatewayClient (storefront) and AdminGatewayClient (back office).
-public sealed class GatewayTransport(HttpClient http, UserSession session)
+public sealed class GatewayTransport(HttpClient http, UserSession session, ILogger<GatewayTransport> logger)
 {
     public Task<ApiResult<T>> SendAsync<T>(
         HttpMethod method, string url, object? body = null, bool auth = false, CancellationToken ct = default) =>
@@ -46,18 +46,28 @@ public sealed class GatewayTransport(HttpClient http, UserSession session)
                 await session.SignOutAsync(); // The backend has no refresh endpoint; an expired token ends the session.
 
             var (message, code, traceId) = await ReadErrorAsync(response, ct);
+
+            // The query is left out: it may hold what a customer typed.
+            if ((int)response.StatusCode >= 500)
+                logger.LogError("Gateway returned {StatusCode} {ErrorCode} for {Method} {Path} (TraceId {TraceId})",
+                    (int)response.StatusCode, code, method, PathOf(url), traceId);
+
             return ApiResult<T>.Fail(message, response.StatusCode, code) with { TraceId = traceId };
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
+            logger.LogError(ex, "Gateway returned a body that could not be read for {Method} {Path}", method, PathOf(url));
             return ApiResult<T>.Fail(Vendora.Web.Localization.Text.Get("Unexpected response from the server."), HttpStatusCode.BadGateway);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             if (ct.IsCancellationRequested) throw;
+            logger.LogError(ex, "Gateway could not be reached for {Method} {Path}", method, PathOf(url));
             return ApiResult<T>.Fail(Vendora.Web.Localization.Text.Get("Unable to connect. Check your connection and try again."), HttpStatusCode.ServiceUnavailable);
         }
     }
+
+    private static string PathOf(string url) => url.Split('?')[0];
 
     // Backend errors are ProblemDetails (RFC 9457).
     private static async Task<(string Message, string? Code, string? TraceId)> ReadErrorAsync(

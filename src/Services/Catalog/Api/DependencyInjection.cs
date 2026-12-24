@@ -14,6 +14,7 @@ public static class DependencyInjection
             services.AddApplicationAuthorization();
 
             services.AddVendoraProblemDetails();
+            services.AddAuthorizationLogging();
             services.AddExceptionHandler<ConflictExceptionHandler>();
             services.AddExceptionHandler<UnhandledExceptionHandler>();
 
@@ -78,22 +79,6 @@ public static class DependencyInjection
 
                     NameClaimType = JwtRegisteredClaimNames.Sub,
                     RoleClaimType = "role"
-                };
-
-                options.Events = new JwtBearerEvents
-                {
-                    OnAuthenticationFailed = context =>
-                    {
-                        var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<JwtBearerHandler>>();
-                        logger.LogWarning(context.Exception, "JWT validation failed.");
-                        return Task.CompletedTask;
-                    },
-                    OnForbidden = context =>
-                    {
-                        var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<JwtBearerHandler>>();
-                        logger.LogWarning("User forbidden.");
-                        return Task.CompletedTask;
-                    }
                 };
             });
 

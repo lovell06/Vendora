@@ -10,7 +10,8 @@ public static class LoginUser
         IAccountRepository accountRepository,
         IPasswordHashProvider passwordHashProvider,
         IAccessTokenProvider accessTokenProvider,
-        IRefreshTokenProvider refreshTokenProvider) : ICommandHandler<Command, Response>
+        IRefreshTokenProvider refreshTokenProvider,
+        ILogger<Handler> logger) : ICommandHandler<Command, Response>
     {
         public async Task<Result<Response>> Handle(Command command, CancellationToken cancellationToken)
         {
@@ -22,8 +23,16 @@ public static class LoginUser
             var account = await accountRepository.GetByEmailAsync(emailResult.Value, cancellationToken);
 
             // Check the password first so that only its owner can learn the state of the account.
+            // The response does not say which part was wrong. Only the log does.
             if (account is null || !passwordHashProvider.Verify(account.PasswordHash, command.Password))
+            {
+                if (account is null)
+                    logger.LogInformation("Sign-in refused: no account has this email.");
+                else
+                    logger.LogInformation("Sign-in refused: wrong password for account {AccountId}.", account.Id);
+
                 return Result<Response>.Failure(Error.Unauthorized());
+            }
 
             var signInResult = account.EnsureCanSignIn();
 
@@ -32,6 +41,8 @@ public static class LoginUser
 
             var accessToken = accessTokenProvider.Issue(account);
             var refreshToken = await refreshTokenProvider.IssueAsync(account.Id, cancellationToken);
+
+            logger.LogInformation("Account {AccountId} signed in.", account.Id);
 
             return Result<Response>.Success(new Response(
                 account.Id,

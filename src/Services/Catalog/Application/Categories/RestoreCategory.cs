@@ -18,8 +18,6 @@ public static class RestoreCategory
 
             if (category is null)
             {
-                logger.LogWarning("Restoring category rejected because the category never exist.");
-
                 return Result.Failure(new Error
                 {
                     Code = "category_restore.failed",
@@ -31,6 +29,8 @@ public static class RestoreCategory
             category.Restore(utcNow);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Category {CategoryId} restored.", category.Id);
 
             return Result.Success();
         }

@@ -16,6 +16,7 @@ public static class DependencyInjection
             services.AddMediatR(config =>
             {
                 config.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
+                config.AddOpenBehavior(typeof(RequestLoggingBehavior<,>));
             });
 
             return services;

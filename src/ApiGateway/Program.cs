@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -119,6 +121,12 @@ app.Use(async (ctx, next) =>
 
     if (hasBearer && ctx.User.Identity?.IsAuthenticated != true)
     {
+        // The result is cached for the request: the token is not validated again.
+        var failure = (await ctx.AuthenticateAsync()).Failure;
+
+        app.Logger.LogInformation("Access token refused on {Method} {Path}: {Reason} (TraceId {TraceId})",
+            ctx.Request.Method, ctx.Request.Path, failure?.Message, Activity.Current?.Id ?? ctx.TraceIdentifier);
+
         ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
         return;
     }

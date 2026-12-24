@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Vendora.BuildingBlocks.Results;
 using Vendora.Services.Identity.Application.Abstractions.Authentication;
@@ -94,7 +95,7 @@ public sealed class LoginUserTests
 
     private Task<Result<LoginUser.Response>> LoginAsync(string email, string password)
     {
-        var handler = new LoginUser.Handler(_accounts, _hasher, _accessTokens, _refreshTokens);
+        var handler = new LoginUser.Handler(_accounts, _hasher, _accessTokens, _refreshTokens, NullLogger<LoginUser.Handler>.Instance);
 
         return handler.Handle(new LoginUser.Command(email, password), TestContext.Current.CancellationToken);
     }

@@ -7,7 +7,6 @@ public static class SetCartItemQuantity
     public sealed class Handler(
         ICartRepository cartRepository,
         IUnitOfWork unitOfWork,
-        ILogger<Handler> logger,
         TimeProvider clock) : ICommandHandler<Command>
     {
         public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
@@ -18,10 +17,6 @@ public static class SetCartItemQuantity
 
             if (cart is null)
             {
-                logger.LogWarning(
-                    "Item quantity setting reject because user {UserId} has not initialized a cart.",
-                    cmd.UserId);
-                
                 return Result.Failure(new Error
                 {
                     Code = "cart_set_item_quantity.cart_not_found",

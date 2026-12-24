@@ -18,8 +18,6 @@ public static class DeleteCategory
 
             if (category is null)
             {
-                logger.LogWarning("Deleting category rejected because category does not exist.");
-
                 return Result.Failure(new Error
                 {
                     Code = "category_delete.failed",
@@ -31,6 +29,8 @@ public static class DeleteCategory
             category.Delete(utcNow);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Category {CategoryId} deleted.", category.Id);
 
             return Result.Success();
         }

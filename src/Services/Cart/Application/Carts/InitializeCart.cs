@@ -16,9 +16,7 @@ public static class InitializeCart
 
             if (await cartRepository.ExistsByUserId(cmd.UserId, cancellationToken))
             {
-                logger.LogWarning(
-                    "Cart initialization rejected because cart for user: {CmdUserId} already.",
-                    cmd.UserId);
+                logger.LogInformation("User {UserId} already has a cart. Nothing to do.", cmd.UserId);
 
                 return Result.Success();
             }
@@ -28,6 +26,8 @@ public static class InitializeCart
             cartRepository.Add(cart);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Cart created for user {UserId}.", cmd.UserId);
 
             return Result.Success();
         }

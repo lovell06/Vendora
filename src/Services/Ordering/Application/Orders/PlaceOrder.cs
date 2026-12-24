@@ -59,10 +59,6 @@ public static class PlaceOrder
             var currencyTypeCount = productVariantsInfo.Select(p => p.Value.Currency).Distinct().Count();
             if (currencyTypeCount != 1)
             {
-                logger.LogWarning(
-                    "Placing order rejected because order has more than one currency type. ({count})",
-                    currencyTypeCount);
-
                 return Result.Failure(Errors.InvalidCurrencyTypeCount);
             }
 
@@ -72,8 +68,8 @@ public static class PlaceOrder
                 if (!productVariantsInfo.TryGetValue(item.ProductVariantId, out var productVariantInfo))
                 {
                     logger.LogWarning(
-                        "Placing order rejected because product {Id} not found.",
-                        item.ProductVariantId);
+                        "Variant {VariantId} is in the cart of user {UserId} but Catalog did not return it.",
+                        item.ProductVariantId, cmd.UserId);
 
                     return Result.Failure(Errors.ProductNotFound);
                 }
@@ -103,10 +99,6 @@ public static class PlaceOrder
 
             if (orderResult.IsFailure)
             {
-                logger.LogWarning(
-                    "Placing order rejected because {error}",
-                    orderResult.Error.Code);
-
                 return Result.Failure(orderResult.Error);
             }
 
@@ -161,6 +153,10 @@ public static class PlaceOrder
             {
                 await transaction.DisposeAsync();
             }
+
+            logger.LogInformation(
+                "Order {OrderId} placed by user {UserId} with {ItemCount} items.",
+                order.Id, order.UserId, order.Items.Count);
 
             return Result.Success();
         }

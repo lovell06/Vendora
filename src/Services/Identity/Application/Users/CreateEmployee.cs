@@ -15,7 +15,8 @@ public static class CreateEmployee
         IUserRepository userRepository,
         IUnitOfWork unitOfWork,
         TimeProvider clock,
-        IPasswordHashProvider passwordHashProvider) : ICommandHandler<Command>
+        IPasswordHashProvider passwordHashProvider,
+        ILogger<Handler> logger) : ICommandHandler<Command>
     {
         public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
         {
@@ -60,6 +61,8 @@ public static class CreateEmployee
             userRepository.Add(createdUserResult.Value);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Employee account {AccountId} created.", account.Id);
 
             return Result.Success();
         }

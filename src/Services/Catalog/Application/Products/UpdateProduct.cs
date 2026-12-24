@@ -40,18 +40,12 @@ public static class UpdateProduct
             var product = await productRepository.GetByIdAsync(cmd.Id, cancellationToken);
             if (product is null || product.IsDeleted)
             {
-                logger.LogWarning(
-                    "Product update rejected because product {ProductId} does not exist or is deleted.",
-                    cmd.Id);
-
                 return Result.Failure(Errors.ProductNotFound);
             }
 
             if (cmd.CategoryId != product.CategoryId
                 && !await categoryRepository.ExistsByIdAsync(cmd.CategoryId, cancellationToken))
             {
-                logger.LogWarning("Product update rejected because category {CategoryId} does not exist.", cmd.CategoryId);
-
                 return Result.Failure(Errors.CategoryNotFound);
             }
 
@@ -59,11 +53,12 @@ public static class UpdateProduct
 
             if (result.IsFailure)
             {
-                logger.LogWarning("Product update rejected: {ErrorCode}", result.Error.Code);
                 return result;
             }
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Product {ProductId} updated.", product.Id);
 
             return Result.Success();
         }

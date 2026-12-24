@@ -18,8 +18,6 @@ public static class RestoreProduct
 
             if (product is null)
             {
-                logger.LogWarning("Product restore rejected because product never existed.");
-
                 return Result.Failure(new Error
                 {
                     Code = "product_restore.not_found",
@@ -31,6 +29,8 @@ public static class RestoreProduct
             product.Restore(utcNow);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Product {ProductId} restored.", product.Id);
 
             return Result.Success();
         }
