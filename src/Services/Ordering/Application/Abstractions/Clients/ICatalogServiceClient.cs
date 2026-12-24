@@ -19,4 +19,6 @@ public sealed class ProductVariantDto
     public required string VariantName { get; init; }
     public decimal Price { get; init; }
     public required string Currency { get; init; }
+    // Required, so that a response without it fails instead of reading as "not purchasable".
+    public required bool IsPurchasable { get; init; }
 }

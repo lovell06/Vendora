@@ -15,7 +15,11 @@ public sealed class EfCoreListProductsByIdsQueryService(ApplicationDbContext con
                     variant.Name,
                     variant.Sku,
                     variant.Price,
-                    variant.Product!.Currency))
+                    variant.Product!.Currency,
+                    variant.DeletedAt == null
+                    && variant.Product!.IsVisible
+                    && variant.Product.DeletedAt == null
+                    && variant.Product.Status == ProductStatus.Active))
                 .ToListAsync(ct));
     }
 }

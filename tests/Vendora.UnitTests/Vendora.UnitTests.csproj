@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\src\Services\Cart\Infrastructure\Vendora.Services.Cart.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Catalog\Application\Vendora.Services.Catalog.Application.csproj" />
     <ProjectReference Include="..\..\src\Services\Identity\Application\Vendora.Services.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\src\Services\Ordering\Infrastructure\Vendora.Services.Ordering.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
