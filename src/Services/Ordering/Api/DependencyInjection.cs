@@ -13,7 +13,7 @@ public static class DependencyInjection
             return services
                 .AddJwtBearerAuthentication(configuration)
                 .AddApplicationAuthorization()
-                .AddProblemDetails()
+                .AddVendoraProblemDetails()
                 .AddOpenApi(options =>
                 {
                     options.CreateSchemaReferenceId = info => info.Type.DeclaringType is { } parent

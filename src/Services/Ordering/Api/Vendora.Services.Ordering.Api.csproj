@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Http\Vendora.BuildingBlocks.Http.csproj" />
     <ProjectReference Include="..\Application\Vendora.Services.Ordering.Application.csproj" />
     <ProjectReference Include="..\Infrastructure\Vendora.Services.Ordering.Infrastructure.csproj" />
   </ItemGroup>
