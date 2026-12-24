@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - run: dotnet restore Vendora.slnx
+
+      - run: dotnet build Vendora.slnx --configuration Release --no-restore
+
+      # Integration tests start PostgreSQL with Testcontainers, using the Docker of the runner.
+      - run: dotnet test --solution Vendora.slnx --configuration Release --no-build
