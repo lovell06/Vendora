@@ -79,7 +79,7 @@ Tối đa 3 cỡ chữ trên một màn. Số (giá, id, số lượng) dùng `t
 | Thân hộp trái / phải | `#2563EB` / `#0F1F4B` | `#2563EB` / `#1B3FA0` |
 | Chữ | `#0F1F4B` | `#F5F7FC` |
 
-Cam và vàng chỉ dùng trong logo, không dùng làm màu giao diện.
+Cam và vàng chỉ dùng trong logo và hình minh họa của tài liệu (`docs/images`), không dùng làm màu giao diện.
 
 **File trong `wwwroot`:**
 

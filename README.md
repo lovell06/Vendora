@@ -181,4 +181,4 @@ Checked against the source on 2026-12-24.
 
 ## License
 
-This repository has no project-wide license. The bundled Inter font has [its own license](src/Web/wwwroot/fonts/inter/LICENSE.txt). The diagrams embed subsets of [EB Garamond](https://github.com/octaviopardo/EBGaramond12), under the SIL Open Font License 1.1.
+This repository has no project-wide license. The bundled Inter font has [its own license](src/Web/wwwroot/fonts/inter/LICENSE.txt). The diagrams embed subsets of [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License 1.1.
