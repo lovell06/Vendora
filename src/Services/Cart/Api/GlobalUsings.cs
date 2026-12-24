@@ -5,6 +5,7 @@ global using Microsoft.EntityFrameworkCore;
 global using Microsoft.IdentityModel.JsonWebTokens;
 global using Microsoft.IdentityModel.Tokens;
 global using Scalar.AspNetCore;
+global using Vendora.BuildingBlocks.Http;
 global using Vendora.BuildingBlocks.Results;
 global using Vendora.Services.Cart.Api;
 global using Vendora.Services.Cart.Api.Carts;

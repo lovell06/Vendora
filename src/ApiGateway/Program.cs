@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using StackExchange.Redis;
+using Vendora.BuildingBlocks.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services
     .AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
+builder.Services.AddVendoraProblemDetails();
 builder.Services.AddHealthChecks();
 
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
@@ -91,6 +93,8 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+app.UseVendoraProblemDetails();
 
 if (app.Environment.IsDevelopment())
 {

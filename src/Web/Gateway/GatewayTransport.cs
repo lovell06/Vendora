@@ -45,8 +45,8 @@ public sealed class GatewayTransport(HttpClient http, UserSession session)
             if (auth && response.StatusCode == HttpStatusCode.Unauthorized)
                 await session.SignOutAsync(); // The backend has no refresh endpoint; an expired token ends the session.
 
-            var (message, code) = await ReadErrorAsync(response, ct);
-            return ApiResult<T>.Fail(message, response.StatusCode, code);
+            var (message, code, traceId) = await ReadErrorAsync(response, ct);
+            return ApiResult<T>.Fail(message, response.StatusCode, code) with { TraceId = traceId };
         }
         catch (JsonException)
         {
@@ -59,29 +59,27 @@ public sealed class GatewayTransport(HttpClient http, UserSession session)
         }
     }
 
-    // Backend errors are { code, message, type }.
-    private static async Task<(string Message, string? Code)> ReadErrorAsync(HttpResponseMessage response, CancellationToken ct)
+    // Backend errors are ProblemDetails (RFC 9457).
+    private static async Task<(string Message, string? Code, string? TraceId)> ReadErrorAsync(
+        HttpResponseMessage response, CancellationToken ct)
     {
-        string? code = null;
+        string? code = null, detail = null, traceId = null;
         try
         {
             var text = await response.Content.ReadAsStringAsync(ct);
             if (!string.IsNullOrWhiteSpace(text))
             {
                 using var doc = JsonDocument.Parse(text);
-                var root = doc.RootElement;
-                if (root.ValueKind == JsonValueKind.Object)
-                {
-                    if (root.TryGetProperty("code", out var c) && c.ValueKind == JsonValueKind.String)
-                        code = c.GetString();
-                    if (root.TryGetProperty("message", out var message)
-                        && message.ValueKind == JsonValueKind.String
-                        && !string.IsNullOrWhiteSpace(message.GetString()))
-                        return (message.GetString()!, code);
-                }
+                code = GetString(doc.RootElement, "code");
+                traceId = GetString(doc.RootElement, "traceId");
+                detail = GetString(doc.RootElement, "detail");
             }
         }
         catch (JsonException) { }
+
+        // 5xx details are only a generic English sentence, so use the translated text below instead.
+        if (detail is not null && (int)response.StatusCode < 500)
+            return (Vendora.Web.Localization.Text.Get(detail), code, traceId);
 
         return (Vendora.Web.Localization.Text.Get(response.StatusCode switch
         {
@@ -91,6 +89,14 @@ public sealed class GatewayTransport(HttpClient http, UserSession session)
             HttpStatusCode.Conflict => "That conflicts with the current state. Please try again.",
             HttpStatusCode.RequestEntityTooLarge => "The upload is too large.",
             _ => "Unable to complete your request. Please try again later."
-        }), code);
+        }), code, traceId);
     }
+
+    private static string? GetString(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object
+        && element.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.String
+        && !string.IsNullOrWhiteSpace(value.GetString())
+            ? value.GetString()
+            : null;
 }

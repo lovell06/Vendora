@@ -18,7 +18,7 @@ builder.Services
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseVendoraProblemDetails();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

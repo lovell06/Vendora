@@ -1,3 +1,5 @@
+using Vendora.BuildingBlocks.Http;
+
 namespace Vendora.Services.Catalog.Infrastructure.Clients;
 
 public sealed class HttpInventoryClient(HttpClient client) : IInventoryClient
@@ -9,27 +11,7 @@ public sealed class HttpInventoryClient(HttpClient client) : IInventoryClient
             cancellationToken);
         
         if (!response.IsSuccessStatusCode)
-        {
-            var errorResponse = await response.Content.ReadFromJsonAsync<ErrorResponse>(cancellationToken);
-
-            if (errorResponse is null)
-            {
-                return response.StatusCode switch
-                {
-                    HttpStatusCode.Forbidden => Result<CheckAvailabilityResult>.Failure(new Error
-                    {
-                        Type = ErrorType.Forbidden
-                    }),
-                    HttpStatusCode.Unauthorized => Result<CheckAvailabilityResult>.Failure(new Error
-                    {
-                        Type = ErrorType.Unauthorized
-                    }),
-                    _ => Result<CheckAvailabilityResult>.Failure(new Error() { Type = ErrorType.Unexpected })
-                };
-            }
-            
-            return Result<CheckAvailabilityResult>.Failure(Error.FromResponse(errorResponse));
-        }
+            return Result<CheckAvailabilityResult>.Failure(await response.ReadErrorAsync(cancellationToken));
 
         var result = await response.Content.ReadFromJsonAsync<CheckAvailabilityResult>(cancellationToken);
 

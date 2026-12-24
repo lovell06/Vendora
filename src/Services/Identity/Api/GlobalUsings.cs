@@ -4,6 +4,7 @@ global using Microsoft.AspNetCore.Authentication.JwtBearer;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.IdentityModel.Tokens;
 global using Scalar.AspNetCore;
+global using Vendora.BuildingBlocks.Http;
 global using Vendora.BuildingBlocks.Results;
 global using Vendora.Services.Identity.Api.Auth;
 global using Vendora.Services.Identity.Api.Auth.Login;

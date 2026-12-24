@@ -16,7 +16,7 @@ builder.Services
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseVendoraProblemDetails();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -30,6 +30,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+
+app.UseAuthorization();
 
 app.MapHealthChecks("/health").AllowAnonymous();
 

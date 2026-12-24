@@ -1,3 +1,5 @@
+using Vendora.BuildingBlocks.Http;
+
 namespace Vendora.Services.Ordering.Infrastructure.Clients;
 
 public class HttpInventoryServiceClient(HttpClient client, ICurrentUser user) : IInventoryServiceClient
@@ -26,23 +28,9 @@ public class HttpInventoryServiceClient(HttpClient client, ICurrentUser user) : 
 
         var response = await client.SendAsync(message, ct);
 
-        if (response.IsSuccessStatusCode) return Result.Success();
-
-        switch (response.StatusCode)
-        {
-            case HttpStatusCode.Unauthorized:
-                return Result.Failure(new Error { Type = ErrorType.Unauthorized });
-            case HttpStatusCode.Forbidden:
-                return Result.Failure(new Error { Type = ErrorType.Forbidden });
-            case HttpStatusCode.MethodNotAllowed:
-                throw new InvalidOperationException(nameof(HttpStatusCode.MethodNotAllowed));
-            default:
-            {
-                var errorResponse = await response.Content.ReadFromJsonAsync<ErrorResponse>(ct)
-                                    ?? throw new InvalidOperationException("Cannot convert JSON from HTTP Response.");
-                return Result.Failure(Error.FromResponse(errorResponse));
-            }
-        }
+        return response.IsSuccessStatusCode
+            ? Result.Success()
+            : Result.Failure(await response.ReadErrorAsync(ct));
     }
 }
 

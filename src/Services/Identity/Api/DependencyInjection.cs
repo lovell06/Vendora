@@ -14,7 +14,7 @@ public static class DependencyInjection
             services.AddJwtBearerAuthentication(configuration);
             services.AddApplicationAuthorization();
 
-            services.AddProblemDetails();
+            services.AddVendoraProblemDetails();
             services.AddExceptionHandler<ConflictExceptionHandler>();
             services.AddExceptionHandler<UnhandledExceptionHandler>();
 

@@ -18,7 +18,7 @@ builder.Services
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseVendoraProblemDetails();
 
 if (app.Environment.IsDevelopment())
 {
