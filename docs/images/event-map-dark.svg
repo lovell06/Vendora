@@ -6,9 +6,55 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 .b{font-weight:600} .h{font-weight:600;font-size:15px} .m{fill:#A9B6C9} .a{fill:#DBEAFE} .on{fill:#0B0F19} .ok{fill:#8DD9A4} .er{fill:#FECACA} .c{text-anchor:middle} .r{text-anchor:end}
 .k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:12.5px}
 .bg{fill:#0B0F19;stroke:#334155} .card{fill:#111827;stroke:#334155} .soft{fill:#172A54} .pri{fill:#60A5FA} .okb{fill:#1B3A25} .erb{fill:#450A0A}
-.e{fill:none;stroke:#94A3B8;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#60A5FA;stroke-width:2} .hd{fill:#94A3B8} .hp{fill:#60A5FA}
+.e{fill:none;stroke:#94A3B8;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#60A5FA;stroke-width:2} .gl{fill:none;stroke:#60A5FA;stroke-width:2} .gok{stroke:#8DD9A4} .ger{stroke:#FECACA} .gon{stroke:#0B0F19} .dot{fill:none;stroke:#60A5FA;stroke-width:9;stroke-linecap:round;stroke-dasharray:.1 200} .hd{fill:#94A3B8} .hp{fill:#60A5FA}
 </style><defs><marker id="h" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path class="hd" d="M0 0L8 4L0 8z"/></marker><marker id="hp" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="hp" d="M0 0L9 4.5L0 9z"/></marker></defs>
 <rect x=".5" y=".5" width="879" height="371" rx="16" class="bg"/>
+<style>
+/* Decorative motion: overlays stay hidden when motion is reduced or unsupported. */
+.gl,.dot{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+@keyframes g20-80{0%,1.85%{opacity:0}4.17%,6.94%{opacity:1}9.26%,100%{opacity:0}}
+.g20-80{animation:g20-80 10.8s linear infinite}
+@keyframes d70-40{0%,6.48%{opacity:0;stroke-dashoffset:0}6.94%{opacity:1;stroke-dashoffset:0}9.72%{opacity:1;stroke-dashoffset:-100}10.19%,100%{opacity:0;stroke-dashoffset:-100}}
+.d70-40{animation:d70-40 10.8s linear infinite}
+@keyframes g110-80{0%,10.19%{opacity:0}12.50%,15.28%{opacity:1}17.59%,100%{opacity:0}}
+.g110-80{animation:g110-80 10.8s linear infinite}
+@keyframes d160-60{0%,14.81%{opacity:0;stroke-dashoffset:0}15.28%{opacity:1;stroke-dashoffset:0}19.91%{opacity:1;stroke-dashoffset:-100}20.37%,100%{opacity:0;stroke-dashoffset:-100}}
+.d160-60{animation:d160-60 10.8s linear infinite}
+@keyframes g210-90{0%,19.44%{opacity:0}21.76%,25.46%{opacity:1}27.78%,100%{opacity:0}}
+.g210-90{animation:g210-90 10.8s linear infinite}
+@keyframes g280-80{0%,25.93%{opacity:0}28.24%,31.02%{opacity:1}33.33%,100%{opacity:0}}
+.g280-80{animation:g280-80 10.8s linear infinite}
+@keyframes d330-40{0%,30.56%{opacity:0;stroke-dashoffset:0}31.02%{opacity:1;stroke-dashoffset:0}33.80%{opacity:1;stroke-dashoffset:-100}34.26%,100%{opacity:0;stroke-dashoffset:-100}}
+.d330-40{animation:d330-40 10.8s linear infinite}
+@keyframes g370-80{0%,34.26%{opacity:0}36.57%,39.35%{opacity:1}41.67%,100%{opacity:0}}
+.g370-80{animation:g370-80 10.8s linear infinite}
+@keyframes d420-60{0%,38.89%{opacity:0;stroke-dashoffset:0}39.35%{opacity:1;stroke-dashoffset:0}43.98%{opacity:1;stroke-dashoffset:-100}44.44%,100%{opacity:0;stroke-dashoffset:-100}}
+.d420-60{animation:d420-60 10.8s linear infinite}
+@keyframes g470-90{0%,43.52%{opacity:0}45.83%,49.54%{opacity:1}51.85%,100%{opacity:0}}
+.g470-90{animation:g470-90 10.8s linear infinite}
+@keyframes g540-80{0%,50.00%{opacity:0}52.31%,55.09%{opacity:1}57.41%,100%{opacity:0}}
+.g540-80{animation:g540-80 10.8s linear infinite}
+@keyframes d590-40{0%,54.63%{opacity:0;stroke-dashoffset:0}55.09%{opacity:1;stroke-dashoffset:0}57.87%{opacity:1;stroke-dashoffset:-100}58.33%,100%{opacity:0;stroke-dashoffset:-100}}
+.d590-40{animation:d590-40 10.8s linear infinite}
+@keyframes g630-80{0%,58.33%{opacity:0}60.65%,63.43%{opacity:1}65.74%,100%{opacity:0}}
+.g630-80{animation:g630-80 10.8s linear infinite}
+@keyframes d680-60{0%,62.96%{opacity:0;stroke-dashoffset:0}63.43%{opacity:1;stroke-dashoffset:0}68.06%{opacity:1;stroke-dashoffset:-100}68.52%,100%{opacity:0;stroke-dashoffset:-100}}
+.d680-60{animation:d680-60 10.8s linear infinite}
+@keyframes g730-90{0%,67.59%{opacity:0}69.91%,73.61%{opacity:1}75.93%,100%{opacity:0}}
+.g730-90{animation:g730-90 10.8s linear infinite}
+@keyframes g800-80{0%,74.07%{opacity:0}76.39%,79.17%{opacity:1}81.48%,100%{opacity:0}}
+.g800-80{animation:g800-80 10.8s linear infinite}
+@keyframes d850-40{0%,78.70%{opacity:0;stroke-dashoffset:0}79.17%{opacity:1;stroke-dashoffset:0}81.94%{opacity:1;stroke-dashoffset:-100}82.41%,100%{opacity:0;stroke-dashoffset:-100}}
+.d850-40{animation:d850-40 10.8s linear infinite}
+@keyframes g890-80{0%,82.41%{opacity:0}84.72%,87.50%{opacity:1}89.81%,100%{opacity:0}}
+.g890-80{animation:g890-80 10.8s linear infinite}
+@keyframes d940-60{0%,87.04%{opacity:0;stroke-dashoffset:0}87.50%{opacity:1;stroke-dashoffset:0}92.13%{opacity:1;stroke-dashoffset:-100}92.59%,100%{opacity:0;stroke-dashoffset:-100}}
+.d940-60{animation:d940-60 10.8s linear infinite}
+@keyframes g990-90{0%,91.67%{opacity:0}93.98%,97.69%{opacity:1}100.00%,100%{opacity:0}}
+.g990-90{animation:g990-90 10.8s linear infinite}
+}
+</style>
 <text x="24" y="36" class="m b">Published by</text>
 <text x="200" y="36" class="m b">Routing key</text>
 <text x="520" y="36" class="m b">Handled by</text>
@@ -16,36 +62,58 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 <text x="89" y="109.0" class="h c">Identity</text>
 <path d="M154 104.0H200" class="e"/><rect x="200" y="87.0" width="250" height="34" rx="17" class="soft"/>
 <text x="325" y="109.0" class="k a c">identity.customer-registered</text>
+<rect x="24" y="80.0" width="130" height="48" rx="10" class="gl g20-80"/>
+<path d="M154 104.0H200" pathLength="100" class="dot d70-40"/>
+<rect x="200" y="87.0" width="250" height="34" rx="17" class="gl g110-80"/>
 <path d="M450 104.0H470Q484 104.0 484 90.0V90Q484 76 498 76H518" class="e" marker-end="url(#h)"/>
+<path d="M450 104.0H470Q484 104.0 484 90.0V90Q484 76 498 76H518" pathLength="100" class="dot d160-60"/>
 <rect x="520" y="52" width="336" height="48" rx="10" class="card"/>
 <text x="536" y="81" class="b">Identity</text>
 <text x="612" y="81" class="m">Emails the verification link</text>
+<rect x="520" y="52" width="336" height="48" rx="10" class="gl g210-90"/>
 <path d="M450 104.0H470Q484 104.0 484 118.0V118Q484 132 498 132H518" class="e" marker-end="url(#h)"/>
+<path d="M450 104.0H470Q484 104.0 484 118.0V118Q484 132 498 132H518" pathLength="100" class="dot d160-60"/>
 <rect x="520" y="108" width="336" height="48" rx="10" class="card"/>
 <text x="536" y="137" class="b">Cart</text>
 <text x="612" y="137" class="m">Creates an empty cart</text>
+<rect x="520" y="108" width="336" height="48" rx="10" class="gl g210-90"/>
 <rect x="24" y="172.0" width="130" height="48" rx="10" class="card"/>
 <text x="89" y="201.0" class="h c">Catalog</text>
 <path d="M154 196.0H200" class="e"/><rect x="200" y="179.0" width="250" height="34" rx="17" class="soft"/>
 <text x="325" y="201.0" class="k a c">catalog.product-variant-added</text>
+<rect x="24" y="172.0" width="130" height="48" rx="10" class="gl g280-80"/>
+<path d="M154 196.0H200" pathLength="100" class="dot d330-40"/>
+<rect x="200" y="179.0" width="250" height="34" rx="17" class="gl g370-80"/>
 <path d="M450 196.0H518" class="e" marker-end="url(#h)"/>
+<path d="M450 196.0H518" pathLength="100" class="dot d420-60"/>
 <rect x="520" y="172" width="336" height="48" rx="10" class="card"/>
 <text x="536" y="201" class="b">Inventory</text>
 <text x="612" y="201" class="m">Creates the stock record</text>
+<rect x="520" y="172" width="336" height="48" rx="10" class="gl g470-90"/>
 <rect x="24" y="236.0" width="130" height="48" rx="10" class="card"/>
 <text x="89" y="265.0" class="h c">Ordering</text>
 <path d="M154 260.0H200" class="e"/><rect x="200" y="243.0" width="250" height="34" rx="17" class="soft"/>
 <text x="325" y="265.0" class="k a c">ordering.order-placed</text>
+<rect x="24" y="236.0" width="130" height="48" rx="10" class="gl g540-80"/>
+<path d="M154 260.0H200" pathLength="100" class="dot d590-40"/>
+<rect x="200" y="243.0" width="250" height="34" rx="17" class="gl g630-80"/>
 <path d="M450 260.0H518" class="e" marker-end="url(#h)"/>
+<path d="M450 260.0H518" pathLength="100" class="dot d680-60"/>
 <rect x="520" y="236" width="336" height="48" rx="10" class="card"/>
 <text x="536" y="265" class="b">Cart</text>
 <text x="612" y="265" class="m">Removes the ordered items</text>
+<rect x="520" y="236" width="336" height="48" rx="10" class="gl g730-90"/>
 <rect x="24" y="300.0" width="130" height="48" rx="10" class="card"/>
 <text x="89" y="329.0" class="h c">Ordering</text>
 <path d="M154 324.0H200" class="e"/><rect x="200" y="307.0" width="250" height="34" rx="17" class="soft"/>
 <text x="325" y="329.0" class="k a c">ordering.order-cancelled</text>
+<rect x="24" y="300.0" width="130" height="48" rx="10" class="gl g800-80"/>
+<path d="M154 324.0H200" pathLength="100" class="dot d850-40"/>
+<rect x="200" y="307.0" width="250" height="34" rx="17" class="gl g890-80"/>
 <path d="M450 324.0H518" class="e" marker-end="url(#h)"/>
+<path d="M450 324.0H518" pathLength="100" class="dot d940-60"/>
 <rect x="520" y="300" width="336" height="48" rx="10" class="card"/>
 <text x="536" y="329" class="b">Inventory</text>
 <text x="612" y="329" class="m">Releases reserved stock</text>
+<rect x="520" y="300" width="336" height="48" rx="10" class="gl g990-90"/>
 </svg>

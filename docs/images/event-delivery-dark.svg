@@ -6,9 +6,37 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 .b{font-weight:600} .h{font-weight:600;font-size:15px} .m{fill:#A9B6C9} .a{fill:#DBEAFE} .on{fill:#0B0F19} .ok{fill:#8DD9A4} .er{fill:#FECACA} .c{text-anchor:middle} .r{text-anchor:end}
 .k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:12.5px}
 .bg{fill:#0B0F19;stroke:#334155} .card{fill:#111827;stroke:#334155} .soft{fill:#172A54} .pri{fill:#60A5FA} .okb{fill:#1B3A25} .erb{fill:#450A0A}
-.e{fill:none;stroke:#94A3B8;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#60A5FA;stroke-width:2} .hd{fill:#94A3B8} .hp{fill:#60A5FA}
+.e{fill:none;stroke:#94A3B8;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#60A5FA;stroke-width:2} .gl{fill:none;stroke:#60A5FA;stroke-width:2} .gok{stroke:#8DD9A4} .ger{stroke:#FECACA} .gon{stroke:#0B0F19} .dot{fill:none;stroke:#60A5FA;stroke-width:9;stroke-linecap:round;stroke-dasharray:.1 200} .hd{fill:#94A3B8} .hp{fill:#60A5FA}
 </style><defs><marker id="h" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path class="hd" d="M0 0L8 4L0 8z"/></marker><marker id="hp" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="hp" d="M0 0L9 4.5L0 9z"/></marker></defs>
 <rect x=".5" y=".5" width="879" height="429" rx="16" class="bg"/>
+<style>
+/* Decorative motion: overlays stay hidden when motion is reduced or unsupported. */
+.gl,.dot{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+@keyframes g20-130{0%,1.89%{opacity:0}4.25%,11.79%{opacity:1}14.15%,100%{opacity:0}}
+.g20-130{animation:g20-130 10.6s linear infinite}
+@keyframes g190-130{0%,17.92%{opacity:0}20.28%,27.83%{opacity:1}30.19%,100%{opacity:0}}
+.g190-130{animation:g190-130 10.6s linear infinite}
+@keyframes g360-130{0%,33.96%{opacity:0}36.32%,43.87%{opacity:1}46.23%,100%{opacity:0}}
+.g360-130{animation:g360-130 10.6s linear infinite}
+@keyframes g530-130{0%,50.00%{opacity:0}52.36%,59.91%{opacity:1}62.26%,100%{opacity:0}}
+.g530-130{animation:g530-130 10.6s linear infinite}
+@keyframes g700-130{0%,66.04%{opacity:0}68.40%,75.94%{opacity:1}78.30%,100%{opacity:0}}
+.g700-130{animation:g700-130 10.6s linear infinite}
+@keyframes d130-60{0%,12.26%{opacity:0;stroke-dashoffset:0}12.74%{opacity:1;stroke-dashoffset:0}17.45%{opacity:1;stroke-dashoffset:-100}17.92%,100%{opacity:0;stroke-dashoffset:-100}}
+.d130-60{animation:d130-60 10.6s linear infinite}
+@keyframes d300-60{0%,28.30%{opacity:0;stroke-dashoffset:0}28.77%{opacity:1;stroke-dashoffset:0}33.49%{opacity:1;stroke-dashoffset:-100}33.96%,100%{opacity:0;stroke-dashoffset:-100}}
+.d300-60{animation:d300-60 10.6s linear infinite}
+@keyframes d470-60{0%,44.34%{opacity:0;stroke-dashoffset:0}44.81%{opacity:1;stroke-dashoffset:0}49.53%{opacity:1;stroke-dashoffset:-100}50.00%,100%{opacity:0;stroke-dashoffset:-100}}
+.d470-60{animation:d470-60 10.6s linear infinite}
+@keyframes d640-60{0%,60.38%{opacity:0;stroke-dashoffset:0}60.85%{opacity:1;stroke-dashoffset:0}65.57%{opacity:1;stroke-dashoffset:-100}66.04%,100%{opacity:0;stroke-dashoffset:-100}}
+.d640-60{animation:d640-60 10.6s linear infinite}
+@keyframes d810-60{0%,76.42%{opacity:0;stroke-dashoffset:0}76.89%{opacity:1;stroke-dashoffset:0}81.60%{opacity:1;stroke-dashoffset:-100}82.08%,100%{opacity:0;stroke-dashoffset:-100}}
+.d810-60{animation:d810-60 10.6s linear infinite}
+@keyframes g870-150{0%,82.08%{opacity:0}84.43%,93.87%{opacity:1}96.23%,100%{opacity:0}}
+.g870-150{animation:g870-150 10.6s linear infinite}
+}
+</style>
 <text x="24" y="36" class="m b">Sending service</text>
 <rect x="24" y="50" width="256" height="112" rx="10" class="card"/>
 <circle cx="48" cy="76" r="11" class="pri"/><text x="48" y="80.5" class="on b c">1</text>
@@ -53,4 +81,15 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 <rect x="24" y="346" width="832" height="60" rx="10" class="erb"/>
 <text x="40" y="371" class="b er">When step 2 or 5 fails</text>
 <text x="40" y="391" class="er">The row stays and is retried after 5 s, 10 s, 1 min, 2 min, then every hour. The inbox gives up after 10 attempts.</text>
+<rect x="24" y="50" width="256" height="112" rx="10" class="gl g20-130"/>
+<rect x="312" y="50" width="256" height="112" rx="10" class="gl g190-130"/>
+<rect x="600" y="50" width="256" height="112" rx="10" class="gl g360-130"/>
+<rect x="600" y="216" width="256" height="112" rx="10" class="gl g530-130"/>
+<rect x="312" y="216" width="256" height="112" rx="10" class="gl g700-130"/>
+<path d="M280 106H310" pathLength="100" class="dot d130-60"/>
+<path d="M568 106H598" pathLength="100" class="dot d300-60"/>
+<path d="M728 162V214" pathLength="100" class="dot d470-60"/>
+<path d="M600 272H570" pathLength="100" class="dot d640-60"/>
+<path d="M312 272H282" pathLength="100" class="dot d810-60"/>
+<rect x="24" y="216" width="256" height="112" rx="10" class="gl gok g870-150"/>
 </svg>

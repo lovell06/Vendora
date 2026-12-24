@@ -6,9 +6,33 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 .b{font-weight:600} .h{font-weight:600;font-size:15px} .m{fill:#A9B6C9} .a{fill:#DBEAFE} .on{fill:#0B0F19} .ok{fill:#8DD9A4} .er{fill:#FECACA} .c{text-anchor:middle} .r{text-anchor:end}
 .k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:12.5px}
 .bg{fill:#0B0F19;stroke:#334155} .card{fill:#111827;stroke:#334155} .soft{fill:#172A54} .pri{fill:#60A5FA} .okb{fill:#1B3A25} .erb{fill:#450A0A}
-.e{fill:none;stroke:#94A3B8;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#60A5FA;stroke-width:2} .hd{fill:#94A3B8} .hp{fill:#60A5FA}
+.e{fill:none;stroke:#94A3B8;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#60A5FA;stroke-width:2} .gl{fill:none;stroke:#60A5FA;stroke-width:2} .gok{stroke:#8DD9A4} .ger{stroke:#FECACA} .gon{stroke:#0B0F19} .dot{fill:none;stroke:#60A5FA;stroke-width:9;stroke-linecap:round;stroke-dasharray:.1 200} .hd{fill:#94A3B8} .hp{fill:#60A5FA}
 </style><defs><marker id="h" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path class="hd" d="M0 0L8 4L0 8z"/></marker><marker id="hp" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="hp" d="M0 0L9 4.5L0 9z"/></marker></defs>
 <rect x=".5" y=".5" width="879" height="639" rx="16" class="bg"/>
+<style>
+/* Decorative motion: overlays stay hidden when motion is reduced or unsupported. */
+.gl,.dot{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+@keyframes g20-100{0%,2.50%{opacity:0}5.62%,11.88%{opacity:1}15.00%,100%{opacity:0}}
+.g20-100{animation:g20-100 8s linear infinite}
+@keyframes d90-60{0%,11.25%{opacity:0;stroke-dashoffset:0}11.88%{opacity:1;stroke-dashoffset:0}18.12%{opacity:1;stroke-dashoffset:-100}18.75%,100%{opacity:0;stroke-dashoffset:-100}}
+.d90-60{animation:d90-60 8s linear infinite}
+@keyframes g150-100{0%,18.75%{opacity:0}21.88%,28.12%{opacity:1}31.25%,100%{opacity:0}}
+.g150-100{animation:g150-100 8s linear infinite}
+@keyframes d230-60{0%,28.75%{opacity:0;stroke-dashoffset:0}29.37%{opacity:1;stroke-dashoffset:0}35.62%{opacity:1;stroke-dashoffset:-100}36.25%,100%{opacity:0;stroke-dashoffset:-100}}
+.d230-60{animation:d230-60 8s linear infinite}
+@keyframes g290-120{0%,36.25%{opacity:0}39.38%,48.12%{opacity:1}51.25%,100%{opacity:0}}
+.g290-120{animation:g290-120 8s linear infinite}
+@keyframes d400-60{0%,50.00%{opacity:0;stroke-dashoffset:0}50.62%{opacity:1;stroke-dashoffset:0}56.88%{opacity:1;stroke-dashoffset:-100}57.50%,100%{opacity:0;stroke-dashoffset:-100}}
+.d400-60{animation:d400-60 8s linear infinite}
+@keyframes d570-60{0%,71.25%{opacity:0;stroke-dashoffset:0}71.88%{opacity:1;stroke-dashoffset:0}78.12%{opacity:1;stroke-dashoffset:-100}78.75%,100%{opacity:0;stroke-dashoffset:-100}}
+.d570-60{animation:d570-60 8s linear infinite}
+@keyframes g630-120{0%,78.75%{opacity:0}81.88%,90.62%{opacity:1}93.75%,100%{opacity:0}}
+.g630-120{animation:g630-120 8s linear infinite}
+@keyframes g460-120{0%,57.50%{opacity:0}60.62%,69.38%{opacity:1}72.50%,100%{opacity:0}}
+.g460-120{animation:g460-120 8s linear infinite}
+}
+</style>
 <rect x="24" y="24" width="404" height="58" rx="10" class="card"/>
 <text x="44" y="48" class="h">Blazor storefront and admin</text>
 <text x="44" y="68" class="m">Runs outside Compose, port 5111</text>
@@ -22,6 +46,9 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 <text x="44" y="158" class="on">YARP, port 8080</text>
 <text x="836" y="138" class="on r">Validates JWTs and rejects tokens revoked at logout</text>
 <text x="836" y="158" class="on r">Serves product images from /media</text>
+<rect x="24" y="24" width="404" height="58" rx="10" class="gl g20-100"/>
+<path d="M226 82V112" pathLength="100" class="dot d90-60"/>
+<rect x="28" y="118" width="824" height="50" rx="7" class="gl gon g150-100"/>
 <path d="M104 172V200" class="ep" marker-end="url(#hp)"/>
 <rect x="24" y="202" width="160" height="216" rx="10" class="card"/>
 <text x="38" y="228" class="h">Identity</text>
@@ -35,6 +62,11 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 <text x="38" y="347" class="b">None</text>
 <text x="38" y="386" class="m">Events</text>
 <text x="38" y="403" class="b">Sends and receives</text>
+<path d="M104 172V200" pathLength="100" class="dot d230-60"/>
+<rect x="24" y="202" width="160" height="216" rx="10" class="gl g290-120"/>
+<path d="M92 418V448" pathLength="100" class="dot d400-60"/>
+<path d="M116 448V420" pathLength="100" class="dot d570-60"/>
+<rect x="24" y="202" width="160" height="216" rx="10" class="gl g630-120"/>
 <path d="M92 418V448" class="e d" marker-end="url(#h)"/>
 <path d="M116 448V420" class="e d" marker-end="url(#h)"/>
 <path d="M272 172V200" class="ep" marker-end="url(#hp)"/>
@@ -50,6 +82,9 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 <text x="206" y="347" class="b">Inventory</text>
 <text x="206" y="386" class="m">Events</text>
 <text x="206" y="403" class="b">Sends</text>
+<path d="M272 172V200" pathLength="100" class="dot d230-60"/>
+<rect x="192" y="202" width="160" height="216" rx="10" class="gl g290-120"/>
+<path d="M272 418V448" pathLength="100" class="dot d400-60"/>
 <path d="M272 418V448" class="e d" marker-end="url(#h)"/>
 <path d="M440 172V200" class="ep" marker-end="url(#hp)"/>
 <rect x="360" y="202" width="160" height="216" rx="10" class="card"/>
@@ -64,6 +99,10 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 <text x="374" y="347" class="b">Catalog</text>
 <text x="374" y="386" class="m">Events</text>
 <text x="374" y="403" class="b">Receives</text>
+<path d="M440 172V200" pathLength="100" class="dot d230-60"/>
+<rect x="360" y="202" width="160" height="216" rx="10" class="gl g290-120"/>
+<path d="M440 448V420" pathLength="100" class="dot d570-60"/>
+<rect x="360" y="202" width="160" height="216" rx="10" class="gl g630-120"/>
 <path d="M440 448V420" class="e d" marker-end="url(#h)"/>
 <path d="M608 172V200" class="ep" marker-end="url(#hp)"/>
 <rect x="528" y="202" width="160" height="216" rx="10" class="card"/>
@@ -78,6 +117,10 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 <text x="542" y="347" class="b">None</text>
 <text x="542" y="386" class="m">Events</text>
 <text x="542" y="403" class="b">Receives</text>
+<path d="M608 172V200" pathLength="100" class="dot d230-60"/>
+<rect x="528" y="202" width="160" height="216" rx="10" class="gl g290-120"/>
+<path d="M608 448V420" pathLength="100" class="dot d570-60"/>
+<rect x="528" y="202" width="160" height="216" rx="10" class="gl g630-120"/>
 <path d="M608 448V420" class="e d" marker-end="url(#h)"/>
 <path d="M776 172V200" class="ep" marker-end="url(#hp)"/>
 <rect x="696" y="202" width="160" height="216" rx="10" class="card"/>
@@ -93,10 +136,14 @@ text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sa
 <text x="710" y="364" class="b">Inventory</text>
 <text x="710" y="386" class="m">Events</text>
 <text x="710" y="403" class="b">Sends</text>
+<path d="M776 172V200" pathLength="100" class="dot d230-60"/>
+<rect x="696" y="202" width="160" height="216" rx="10" class="gl g290-120"/>
+<path d="M776 418V448" pathLength="100" class="dot d400-60"/>
 <path d="M776 418V448" class="e d" marker-end="url(#h)"/>
 <rect x="24" y="450" width="832" height="46" rx="10" class="card"/>
 <text x="44" y="478" class="h">RabbitMQ</text>
 <text x="836" y="478" class="m r">vendora.events topic exchange, one quorum queue per consuming service</text>
+<rect x="24" y="450" width="832" height="46" rx="10" class="gl g460-120"/>
 <rect x="24" y="512" width="270" height="80" rx="10" class="card"/>
 <text x="40" y="537" class="h">PostgreSQL</text>
 <text x="40" y="559" class="m">One connection string per service,</text>
