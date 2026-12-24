@@ -154,7 +154,7 @@ else
         var lines = new List<string>();
         var count = await Admin.ListProductsAsync(1, 1, c.Id);
         if (count.Ok && count.Value is { TotalCount: > 0 } v)
-            lines.Add(L["This category has {0} visible products.", v.TotalCount]);
+            lines.Add(L["This category has {0} products.", v.TotalCount]);
 
         var ok = await Dialogs.ConfirmAsync(L["Delete category {0}?", c.Name],
             L["The category will be hidden from the store. Its products are not deleted."], L["Delete"], danger: true, extraLines: lines);
