@@ -21,6 +21,7 @@
     <ProjectReference Include="..\Vendora.TestSupport\Vendora.TestSupport.csproj" />
     <ProjectReference Include="..\..\src\Services\Cart\Application\Vendora.Services.Cart.Application.csproj" />
     <ProjectReference Include="..\..\src\Services\Cart\Infrastructure\Vendora.Services.Cart.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Services\Catalog\Application\Vendora.Services.Catalog.Application.csproj" />
     <ProjectReference Include="..\..\src\Services\Identity\Application\Vendora.Services.Identity.Application.csproj" />
   </ItemGroup>
 

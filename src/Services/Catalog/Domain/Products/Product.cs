@@ -5,6 +5,9 @@ namespace Vendora.Services.Catalog.Domain.Products;
 
 public class Product
 {
+    // The store sells in one currency only.
+    public const string SupportedCurrency = "VND";
+
     public long Id { get; init; }
     public string Name { get; private set; } = null!;
     public string? Description { get; private set; }
@@ -51,6 +54,9 @@ public class Product
         if (categoryId < 0)
             return Result<Product>.Failure(Errors.InvalidProductCategory);
 
+        if (currency != SupportedCurrency)
+            return Result<Product>.Failure(Errors.CurrencyNotSupported);
+
         return Result<Product>.Success(new Product
         {
             Id = 0,
@@ -78,14 +84,17 @@ public class Product
                 Type = ErrorType.Validation
             });
         }
-        
-        Name = name;
+
+        if (string.IsNullOrWhiteSpace(name))
+            return Result.Failure(Errors.ProductNameIsNull);
+
+        Name = name.Trim();
         UpdatedAt = updatedAt;
 
         return Result.Success();
     }
 
-    public Result ChangeDescription(string description, DateTimeOffset updatedAt)
+    public Result ChangeDescription(string? description, DateTimeOffset updatedAt)
     {
         if (IsDeleted)
         {
@@ -97,7 +106,7 @@ public class Product
             });
         }
 
-        Description = description;
+        Description = description?.Trim();
         UpdatedAt = updatedAt;
 
         return Result.Success();
@@ -115,7 +124,10 @@ public class Product
             });
         }
 
-        Brand = brandName;
+        if (string.IsNullOrWhiteSpace(brandName))
+            return Result.Failure(Errors.ProductBrandIsNull);
+
+        Brand = brandName.Trim();
         UpdatedAt = updatedAt;
 
         return Result.Success();
@@ -132,6 +144,9 @@ public class Product
                 Type = ErrorType.Validation
             });
         }
+
+        if (categoryId < 0)
+            return Result.Failure(Errors.InvalidProductCategory);
 
         CategoryId = categoryId;
         UpdatedAt = updatedAt;
