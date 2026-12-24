@@ -142,6 +142,10 @@ src/
   Contracts/            Exchange, queue, and routing key names
   Services/             Identity, Catalog, Cart, Inventory, Ordering
   Web/                  Blazor storefront and admin
+tests/
+  Vendora.UnitTests/        Domain and handler tests, no infrastructure
+  Vendora.IntegrationTests/ Tests against a real PostgreSQL
+  Vendora.TestSupport/      Shared test helpers
 ```
 
 To build everything on your machine:
@@ -150,6 +154,14 @@ To build everything on your machine:
 dotnet restore Vendora.slnx
 dotnet build Vendora.slnx --no-restore
 ```
+
+To run the tests, with Docker running (the integration tests start PostgreSQL in a container):
+
+```sh
+dotnet test --solution Vendora.slnx
+```
+
+CI builds and tests every pull request and every push to `main`.
 
 ## Known gaps
 
@@ -164,7 +176,7 @@ Checked against the source on 2026-12-24.
 | Payment | There is no payment step; `PaidAt` is never set |
 | Sessions | Sign-in returns a refresh token, but no endpoint accepts it. Sessions end when the access token expires, after 60 minutes by default |
 | Gateway routes | All routes are in `appsettings.Development.json`, and `/media` hard-codes the Azurite account `catalogdevaccount` |
-| Tests | There are no automated tests |
+| Tests | Tests cover sign-in, email rules, adding to the cart, message cleanup, and migrations. Everything else is untested |
 
 ## Guides
 
