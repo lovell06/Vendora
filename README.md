@@ -1,152 +1,184 @@
-# Vendora
+<h1>
+<img src="docs/images/hero.svg" width="880" alt="Vendora: an e-commerce backend and storefront on .NET 10, built with Blazor, ASP.NET Core, PostgreSQL, Redis, RabbitMQ and Azure Blob Storage. An engraved rosette stands for the gateway, with the five services in orbit around it.">
+</h1>
 
-Vendora is an e-commerce project for developers building commerce services and a storefront. It uses **.NET 10**, separates business capabilities into five microservices, exposes APIs through a Gateway, and provides a **Blazor Interactive Server** frontend.
+Vendora is an e-commerce project for developers building commerce services and a storefront. Customers browse the catalog, manage a cart, and sign in through a Blazor frontend; admins manage products and categories. The backend is split into five services that you reach through one API Gateway.
 
-> **Under development:** The Web frontend calls the backend through the API Gateway (catalog, categories, availability, sign-in/registration, cart, account, admin catalog); there is no mock data. The ordering workflow has no Web screens yet.
+> [!NOTE]
+> Vendora is under development. Orders work through the API but have no Web screens yet, and there is no payment step. See [Known gaps](#known-gaps).
 
-## Getting started
+[Quick start](#quick-start) · [Architecture](#architecture) · [Events](#events-between-services) · [Order lifecycle](#order-lifecycle) · [API](#api) · [Project layout](#project-layout) · [Known gaps](#known-gaps) · [Guides](#guides)
 
-1. Start the backend with the [Docker Compose guide](composes/README.md): prepare environment files, secrets, and RSA keys, validate the configuration, start the stack, and open Scalar.
-2. Install the **.NET SDK 10**, then run Web from the repository root (Web runs separately from Compose):
+## Quick start
+
+You need Docker with the Compose plugin, and the .NET SDK 10 to run Web.
+
+**1. Prepare the local configuration.** Environment files, secrets, and RSA keys are not in Git. Create them by following the [Docker Compose guide](composes/README.md#1-prepare-local-configuration). The Gateway also needs two files that the guide does not list yet:
+
+| File under `composes/` | Contents |
+| --- | --- |
+| `apigateway/environments/jwt.env` | `Jwt__Issuer`, `Jwt__Audience`, `Jwt__PublicKeyPath=/run/secrets/jwt_public_key` |
+| `apigateway/environments/redis.env` | `ConnectionStrings__Redis=redis:6379` |
+
+**2. Start the backend** from the repository root:
 
 ```sh
-dotnet restore src/Web/Vendora.Web.csproj
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+```
+
+**3. Start Web**, which is not part of Compose:
+
+```sh
 dotnet run --project src/Web/Vendora.Web.csproj --launch-profile http
 ```
 
-Open [http://localhost:5111](http://localhost:5111). Web reads all data from the backend through the Gateway, so the catalog is empty until you create categories and products (for example as an admin under `/admin`).
-
-> **Upgrading from a checkout before 2026-12-06:** every service's EF Core migrations were squashed into a single `Initialize` migration, and RabbitMQ queues are now quorum queues. Existing databases and queues are incompatible. Run `docker compose down -v` before starting the new version; this deletes all local data.
-
-## Components and current capabilities
-
-| Component | Scope in the codebase |
+| Open | Address |
 | --- | --- |
-| Identity | Registration, login, logout, email verification, and employee account creation |
-| Catalog | Products, variants, categories, product lifecycle states, and product/variant images stored in Azure Blob Storage (Azurite locally) |
-| Inventory | Stock queries, adjustments, availability checks, and reservations (reservations require an authenticated user) |
-| Cart | Adding, removing, updating quantities, and querying cart items |
-| Ordering | Placing, canceling, preparing, delivering, and completing orders |
-| API Gateway | HTTP routing through YARP and aggregated API documentation in Development |
-| Web | Catalog browsing/search through the Gateway, product details with variants and stock, cart, and sign-in/registration |
+| Storefront | http://localhost:5111 |
+| Admin | http://localhost:5111/admin |
+| API reference (Scalar, Development only) | http://localhost:8080/scalar |
+| Gateway health | http://localhost:8080/health |
+| RabbitMQ Management | http://localhost:15672 |
 
-The backend uses ASP.NET Core Minimal APIs, Entity Framework Core 10, and PostgreSQL 18. Redis supports Identity; RabbitMQ carries events between services; Catalog stores product images in Azure Blob Storage, emulated locally by Azurite. `InventoryItem` and `Order` use PostgreSQL `xmin` as an optimistic concurrency token. API authentication uses JSON Web Tokens (JWTs) signed with RSA keys. Web uses MudBlazor and locally hosted Inter fonts, supports light/dark/system themes, and displays its interface in English.
+The catalog starts empty. Enable the seeded admin account in `composes/identity/environments/admin.account.env`, sign in, then add categories and products under `/admin`.
+
+> [!WARNING]
+> If your local database was created before 2026-12-06, run `docker compose down -v` first. Migrations were squashed and the queues changed type, so old data is incompatible. This command deletes all local data.
 
 ## Architecture
 
-Each service contains `Api`, `Application`, `Domain`, `Infrastructure`, and `Worker` projects. Api handles HTTP, Application coordinates use cases, Domain holds business rules, and Infrastructure handles persistence and external integrations. Workers publish outbox events and process inbox events received from RabbitMQ.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-architecture-dark.svg">
+  <img src="docs/images/figure-1-architecture-light.svg" width="880" alt="Architecture: Web and other HTTP clients call the API Gateway, which routes to Identity, Catalog, Cart, Inventory and Ordering. Cart calls Catalog, Catalog calls Inventory, and Ordering calls Cart, Catalog and Inventory over HTTP. Service Workers exchange events through RabbitMQ. Data is stored in PostgreSQL, Redis and Azure Blob Storage.">
+</picture>
 
-Each use case lives in one file in `Application` as a static class with nested `Command` or `Query`, `Handler`, `Response`, and related types; the matching Api folder holds the endpoint and its request class (for example `GetProductEndpoint` and `GetProductRequest`).
+Each service has five projects:
 
-Events between services use a transactional outbox and a transactional inbox, both shared from `BuildingBlocks/Messaging.EfCore`:
+| Project | Responsibility |
+| --- | --- |
+| `Api` | HTTP endpoints, authentication, and authorization policies |
+| `Application` | Use cases, one file each, with the command or query and its handler nested in one static class |
+| `Domain` | Business rules |
+| `Infrastructure` | EF Core persistence and clients for other services |
+| `Worker` | Publishes events from the outbox and handles events from the inbox |
 
-- **Outbox:** a use case adds an integration event through `IIntegrationEventOutbox`; the event is stored in `outbox_messages` in the same transaction as the business data. `OutboxMessagePublisher` in the service's Worker publishes it to the `vendora.events` topic exchange, using the event's routing key (from `Vendora.Contracts.Messaging.RoutingKeys`) and the outbox row id as the message id. Failed publishes are retried with backoff (`Outbox:RetryDelays`).
-- **Inbox:** `RabbitMqMessageConsumer` only writes each delivery to `inbox_messages` (duplicates by message id are ignored) and then acknowledges it. `InboxMessageProcessor` takes one due message at a time with `FOR UPDATE SKIP LOCKED`, runs its handler in a new DI scope and database transaction, and marks it processed in the same transaction. On failure it rolls back, records `last_error`, schedules a retry (`Inbox:RetryDelays`), and sets `dead_at` after `Inbox:MaxAttempts` (default 10).
-- Each consuming worker declares its own quorum queue (`Vendora.Contracts.Messaging.QueueNames`) and binds only the routing keys it has handlers for.
+Access tokens are JWTs signed by Identity with an RSA private key; the Gateway and the other services verify them with the public key. `Order` and `InventoryItem` use PostgreSQL `xmin` for optimistic concurrency.
 
-Delivery is at-least-once: a handler can run again after a crash, so handlers should be idempotent. Services also call each other directly over HTTP; for example, Ordering has clients for Cart, Catalog, and Inventory.
+## Events between services
 
-```mermaid
-flowchart LR
-    Client["HTTP client"] --> Gateway["API Gateway / YARP"]
-    Web["Blazor Web"] -.->|Catalog, authentication, cart| Gateway
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-2-event-map-dark.svg">
+  <img src="docs/images/figure-2-event-map-light.svg" width="880" alt="Event map: identity.customer-registered makes Identity email the verification link and Cart create an empty cart. catalog.product-variant-added makes Inventory create the stock record. ordering.order-placed makes Cart remove the ordered items. ordering.order-cancelled makes Inventory release reserved stock.">
+</picture>
 
-    subgraph APIs["Business APIs"]
-        Identity["Identity"]
-        Catalog["Catalog"]
-        Inventory["Inventory"]
-        Cart["Cart"]
-        Ordering["Ordering"]
-    end
+A service never publishes directly from a request. It saves the event next to its business data, and Workers handle delivery:
 
-    Gateway --> Identity
-    Gateway --> Catalog
-    Gateway --> Inventory
-    Gateway --> Cart
-    Gateway --> Ordering
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-3-event-delivery-dark.svg">
+  <img src="docs/images/figure-3-event-delivery-light.svg" width="880" alt="Event delivery: the use case saves data and event in one transaction, the Worker publishes it, RabbitMQ routes it, the receiving Worker stores it in its inbox and then handles it in one transaction. Failures are retried after 5 seconds, 10 seconds, 1 minute, 2 minutes, then hourly; the inbox stops after 10 attempts. Example outbox and inbox rows are shown.">
+</picture>
 
-    Identity --> Postgres[("PostgreSQL")]
-    Catalog --> Postgres
-    Inventory --> Postgres
-    Cart --> Postgres
-    Ordering --> Postgres
-    Identity --> Redis[("Redis")]
-    Catalog --> Blob[("Azure Blob / Azurite")]
+Both patterns live in [`BuildingBlocks/Messaging.EfCore`](src/BuildingBlocks/Messaging.EfCore). Tune them with the `Outbox` and `Inbox` configuration sections. Routing keys and queue names are in [`Contracts/Messaging`](src/Contracts/Messaging).
 
-    Postgres -->|Read outbox_messages| Publishers["Publishing workers"]
-    Publishers --> RabbitMQ["RabbitMQ (vendora.events)"]
-    RabbitMQ --> Consumers["Consuming workers"]
-    Consumers -->|Write inbox_messages, then process| Postgres
+> [!IMPORTANT]
+> A queue exists only after its Worker has started once, and events published before that are lost. On a fresh broker, let every Worker start before you register users or create products.
+
+## Order lifecycle
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-4-order-lifecycle-dark.svg">
+  <img src="docs/images/figure-4-order-lifecycle-light.svg" width="880" alt="Order lifecycle: Pending, Confirmed, Preparing, Delivering, Completed. A Pending order is Rejected when the stock reservation fails. The customer can cancel a Pending, Confirmed or Preparing order. A table lists the request, actor, stock effect and event of each action.">
+</picture>
+
+Placing an order reads the selected cart items, takes current prices from Catalog, and reserves stock in Inventory, all over HTTP. If the reservation succeeds, the order is saved as `Confirmed`. Staff are users with the `Admin` or `Employee` role.
+
+## API
+
+All requests go through the Gateway at `http://localhost:8080`.
+
+| Route group | Service | What it does | Access |
+| --- | --- | --- | --- |
+| `/api/auth` | Identity | Register, sign in, verify email, sign out | Public; signing out needs a token |
+| `/api/users` | Identity | Create employee accounts | Admin |
+| `/api/products` | Catalog | Browse products and variants; create, update, discontinue, reactivate, delete, restore | Reading is public; changes need Admin |
+| `/api/categories` | Catalog | Browse categories; create, update, delete, restore | Reading is public; changes need Admin |
+| `/api/carts` | Cart | List, add, update, and remove items | Signed-in user |
+| `/api/inventory-items` | Inventory | Check availability, reserve, list, and adjust stock | Availability is public; reserving needs a signed-in user; the rest needs Admin |
+| `/api/orders` | Ordering | Place, view, and cancel; prepare, deliver, complete | Signed-in user; lifecycle steps need staff |
+| `/media` | Azurite | Product images, in Development | Public |
+
+Errors use `application/problem+json` (RFC 9457). Use `code` in client logic and `traceId` to find the request in the logs:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Order not found.",
+  "instance": "/api/orders/cancel",
+  "code": "cancelling_order.order_not_found",
+  "traceId": "00-..."
+}
 ```
 
-This diagram summarizes groups of connections. Web reaches every service only through the Gateway.
+## Project layout
 
 ```text
-Vendora.slnx             # .NET solution
-compose.yaml            # Combined backend configuration
-composes/               # Infrastructure, APIs, workers, local env files and secrets
+Vendora.slnx            .NET solution
+compose.yaml            Backend stack, assembled from composes/
+composes/               Infrastructure, API, and Worker definitions
+docs/images/            Diagrams used in this README
 src/
-  ApiGateway/           # YARP and API documentation
-  BuildingBlocks/       # Shared CQRS, results, messaging core, Messaging.RabbitMq, Messaging.EfCore
-  Contracts/            # Exchange, queue, and routing-key names shared by services
-  Services/             # Identity, Catalog, Inventory, Cart, Ordering
-  Web/                  # Blazor, features, UI components, and static assets
+  ApiGateway/           YARP routes, token checks, API reference
+  BuildingBlocks/
+    Cqrs/               Command and query abstractions
+    Results/            Result and Error types
+    Http/               Error to ProblemDetails mapping, both ways
+    Messaging/          Transport-independent messaging abstractions
+    Messaging.EfCore/   Outbox and inbox
+    Messaging.RabbitMq/ Publisher and consumer
+  Contracts/            Exchange, queue, and routing key names
+  Services/             Identity, Catalog, Cart, Inventory, Ordering
+  Web/                  Blazor storefront and admin
 ```
 
-`BuildingBlocks/Cqrs` provides Command Query Responsibility Segregation (CQRS) infrastructure, separating requests that change data from queries. `BuildingBlocks/Messaging` holds the transport-independent abstractions (outbox, publisher, inbox writer, event type registry, dispatcher); `Messaging.RabbitMq` and `Messaging.EfCore` implement them. Each service registers its layers with `AddApplicationLayer`, `AddInfrastructureLayer`, `AddApiLayer`, and `AddWorkerLayer`. The `tests/` directory is currently empty.
-
-## Project status
-
-Last updated 2026-12-06, against branch `refactor/transactional-messaging` (commit `9e0e04e`, not yet merged into `main`).
-
-**Recently completed**
-
-- Messaging: RabbitMQ and EF Core code split out of the messaging core; all services use the shared outbox (`IIntegrationEventOutbox`), and Cart, Inventory, and Identity consume events through the transactional inbox with retry backoff and dead-lettering. The old per-service outbox workers and `IEventBus` were removed. Routing keys now come from `Vendora.Contracts` (for example `identity.customer-registered`, `catalog.product-variant-added`, `ordering.order-placed`, `ordering.order-cancelled`).
-- Inventory: `ReleaseStock` no longer retries concurrency conflicts itself; the inbox processor retries the whole message in a fresh transaction.
-- Ordering: the unique index on `order_items.sku` was removed, so the same SKU can appear in many orders; outbox payloads are stored as `text`.
-- Migrations: squashed into one `Initialize` migration per service (see the upgrade note in Getting started).
-- Cart: adding an item that is already in the cart increases its quantity by the requested amount only.
-- Error handling: all five APIs and the API Gateway return errors as `application/problem+json` (RFC 9457) with `code` and `traceId`. `Error` is only passed between layers inside a service; the mapping both ways is in `src/BuildingBlocks/Http`.
-- Catalog: product creation validates image count, content type, size, and variant image indexes before uploading anything; product details request availability per variant; the product list no longer fails for products without a primary image.
-- API Gateway: validates JWTs and rejects access tokens revoked at logout.
-
-**Known gaps (not yet fixed)**
-
-| Area | Gap |
-| --- | --- |
-| Inventory reservation | Any authenticated user can call `/api/inventory-items/reserve` through the Gateway; there is no service-to-service policy |
-| Placing orders | Stock is reserved over HTTP inside the Ordering database transaction, with no compensation or idempotency key; a timeout after a successful reserve leaves stock reserved |
-| Stock commit | `InventoryItem.Commit` is never called: completing an order does not reduce on-hand stock, and reserved quantity only grows |
-| Outbox cleanup | `OutboxMessageCleaner` deletes messages that were **not** published after the retention period and keeps published ones; both cleaners compute their cutoff once at startup |
-| Event delivery | Queues and bindings are declared only by consuming workers and the publisher uses `mandatory: false`, so events published before the consumer's first start are dropped |
-| Authentication | No refresh-token endpoint (sessions end when the 60-minute access token expires); login checks email verification before the password; 401/403 responses have empty bodies except in Catalog |
-| Media route | The Gateway `/media` route hard-codes the dev account name `catalogdevaccount` and exists only in `appsettings.Development.json` |
-| Tests | There are no automated tests |
-
-## Development and verification
-
-Building on the host requires the .NET SDK 10. Run from the repository root:
+To build everything on your machine:
 
 ```sh
 dotnet restore Vendora.slnx
 dotnet build Vendora.slnx --no-restore
 ```
 
-The repository has no automated test projects yet. A build verifies compilation; API and cross-service workflows still need testing with workers running. Component READMEs describe suggested manual checks.
+## Known gaps
 
-Documented behavior was checked against the source code on 2026-12-06. Restore, builds, applications, containers, and browser checks were not run during this documentation update.
+Checked against the source on 2026-12-24.
 
-## Component documentation
-
-| Guide | Contents |
+| Area | Gap |
 | --- | --- |
-| [Backend and Docker Compose](composes/README.md) | Prerequisites, environment files/secrets, migrations, API addresses, and troubleshooting |
-| [Web](src/Web/README.md) | Running Blazor, routes, frontend structure, and integration limits |
-| [Home](src/Web/Features/Home/README.md) | Catalog listing, search, categories, and cart panel |
-| [Products](src/Web/Features/Products/README.md) | Details, variants, stock, images, and add to cart |
-| [Authentication](src/Web/Features/Authentication/README.md) | Sign-in/registration, session, and Gateway configuration |
-| [Shared UI](src/Web/Components/UI/README.md) | Components, usage examples, themes, and integration conventions |
+| Reservations | Any signed-in user can call `/api/inventory-items/reserve`; there is no service-to-service policy |
+| Placing orders | Stock is reserved over HTTP inside the Ordering transaction, with no compensation or idempotency key. A timeout after a successful reservation leaves stock reserved |
+| Rejected orders | When a reservation fails, the transaction is rolled back, so the `Rejected` order is never stored |
+| Completing orders | Nothing calls `InventoryItem.Commit`, so completing an order does not reduce on-hand stock and its reservation is never cleared |
+| Payment | There is no payment step; `PaidAt` is never set |
+| Outbox cleanup | `OutboxMessageCleaner` deletes old events that were **not** published and keeps published ones. The outbox and inbox cleaners also compute their cutoff only once, at startup |
+| Sessions | Sign-in returns a refresh token, but no endpoint accepts it. Sessions end when the access token expires, after 60 minutes by default |
+| Gateway routes | All routes are in `appsettings.Development.json`, and `/media` hard-codes the Azurite account `catalogdevaccount` |
+| Tests | There are no automated tests |
+
+## Guides
+
+| Guide | Read it to |
+| --- | --- |
+| [Docker Compose](composes/README.md) | Configure and run the backend, inspect events, and troubleshoot |
+| [Web](src/Web/README.md) | Run the frontend and learn its routes, themes, and languages |
+| [Admin](src/Web/Features/Admin/README.md) | Work on product and category management |
+| [Home](src/Web/Features/Home/README.md) and [Products](src/Web/Features/Products/README.md) | Work on catalog browsing and product details |
+| [Authentication](src/Web/Features/Authentication/README.md) | Understand sign-in, registration, and sessions in Web |
+| [Shared UI](src/Web/Components/UI/README.md) | Reuse components and follow UI conventions |
+| [Brand guidelines](src/Web/docs/brand-guidelines.md) | Apply colors, type, and tone (in Vietnamese) |
 
 ## License
 
-The repository does not contain a project-wide license file. The Inter font license is provided separately in [LICENSE.txt](src/Web/wwwroot/fonts/inter/LICENSE.txt) and applies to the font.
+This repository has no project-wide license. The bundled Inter font has [its own license](src/Web/wwwroot/fonts/inter/LICENSE.txt). The diagrams embed subsets of [EB Garamond](https://github.com/octaviopardo/EBGaramond12), under the SIL Open Font License 1.1.
