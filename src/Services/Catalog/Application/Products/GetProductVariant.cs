@@ -6,7 +6,8 @@ public static class GetProductVariant
 
     public sealed record Response(ProductVariantDto ProductVariant);
 
-    public sealed record ProductVariantDto(long ProductId, long ProductVariantId, string Sku);
+    // IsPurchasable says nothing about stock, which only Inventory knows.
+    public sealed record ProductVariantDto(long ProductId, long ProductVariantId, string Sku, bool IsPurchasable);
 
     public interface IQueryService
     {

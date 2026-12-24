@@ -10,7 +10,11 @@ public sealed class EfCoreGetVariantQueryService(ApplicationDbContext context) :
             .Select(variant => new GetProductVariant.ProductVariantDto(
                 variant.ProductId,
                 variant.Id,
-                variant.Sku))
+                variant.Sku,
+                variant.DeletedAt == null
+                && variant.Product!.IsVisible
+                && variant.Product.DeletedAt == null
+                && variant.Product.Status == ProductStatus.Active))
             .SingleOrDefaultAsync(ct);
 
         return productVariant is null

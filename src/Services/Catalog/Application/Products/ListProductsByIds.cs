@@ -6,6 +6,8 @@ public static class ListProductsByIds
 
     public record Response(List<ProductVariantDto> ProductVariants);
 
+    // Variants that can no longer be bought are returned too, so that a cart can still name them.
+    // IsPurchasable says nothing about stock, which only Inventory knows.
     public sealed record ProductVariantDto(
         long ProductId,
         long VariantId,
@@ -13,7 +15,8 @@ public static class ListProductsByIds
         string VariantName,
         string Sku,
         decimal Price,
-        string Currency);
+        string Currency,
+        bool IsPurchasable);
 
     public interface IQueryService
     {
@@ -44,9 +47,11 @@ public static class ListProductsByIds
             if (query.ProductVariantReferences.Count == 0)
                 return Result<Response>.Failure(Errors.ProductIdsEmpty);
 
-            var response = await queryService.ExecuteAsync(query, cancellationToken);
+            var variantIds = query.ProductVariantReferences.Distinct().ToList();
 
-            if (query.ProductVariantReferences.Count != response.ProductVariants.Count)
+            var response = await queryService.ExecuteAsync(new Query(variantIds), cancellationToken);
+
+            if (variantIds.Count != response.ProductVariants.Count)
                 return Result<Response>.Failure(Errors.SomeProductsNotFound);
 
             return Result<Response>.Success(response);

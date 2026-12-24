@@ -27,7 +27,9 @@ public sealed class EfCoreListProductsQueryService(ApplicationDbContext context,
             .AsNoTracking()
             .OrderByDescending(prod => prod.CreatedAt)
             .ThenByDescending(prod => prod.Id)
-            .Where(prod => prod.IsVisible && prod.DeletedAt == null);
+            .Where(prod => prod.IsVisible && prod.DeletedAt == null)
+            // Nothing to buy and no price to show once every variant is removed.
+            .Where(prod => prod.Variants.Any(variant => variant.DeletedAt == null));
 
         if (query.CategoryId is not null)
         {
@@ -53,8 +55,12 @@ public sealed class EfCoreListProductsQueryService(ApplicationDbContext context,
             {
                 prod.Id,
                 prod.Name,
-                MinPrice = prod.Variants.Select(variant => (decimal?)variant.Price).Min() ?? 0m,
-                MaxPrice = prod.Variants.Select(variant => (decimal?)variant.Price).Max() ?? 0m,
+                MinPrice = prod.Variants
+                    .Where(variant => variant.DeletedAt == null)
+                    .Min(variant => variant.Price),
+                MaxPrice = prod.Variants
+                    .Where(variant => variant.DeletedAt == null)
+                    .Max(variant => variant.Price),
                 prod.Currency,
                 ImageObjectKey = prod.Images
                     .OrderByDescending(image => image.IsPrimary)

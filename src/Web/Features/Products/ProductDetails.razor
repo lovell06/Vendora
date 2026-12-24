@@ -68,7 +68,7 @@
                 <div class="price-stock-row">
                     <span class="detail-price">@PriceText</span>
                     <span class="stock-status @(CanPurchase ? "stock-status--in" : "stock-status--out")">
-                        @(CanPurchase ? L["In stock"] : L["Out of stock"])
+                        @(CanPurchase ? L["In stock"] : UnavailableText)
                     </span>
                 </div>
 
@@ -119,7 +119,7 @@
                     </div>
                     <AppButton OnClick="RequestAddToCart" Busy="@_adding" BusyText="@L["Adding…"]" Disabled="@(!CanPurchase || _openingSheet || _quantity < 1 || _quantity > 99)" Class="detail-add-btn">
                         <MudIcon Icon="@Icons.Material.Outlined.AddShoppingCart" Size="Size.Small" />
-                        <span>@(CanPurchase ? L["Add to cart"] : L["Out of stock"])</span>
+                        <span>@(CanPurchase ? L["Add to cart"] : UnavailableText)</span>
                     </AppButton>
                 </div>
                 }
@@ -188,7 +188,9 @@
     private bool _showAllImages;
     private string? _loadedId;
 
-    private bool CanPurchase => _product is not null && (_selectedVariant?.InStock ?? false);
+    private bool IsDiscontinued => _product?.Status == "Discontinued";
+    private bool CanPurchase => _product is not null && !IsDiscontinued && (_selectedVariant?.InStock ?? false);
+    private string UnavailableText => IsDiscontinued ? L["Discontinued"] : L["Out of stock"];
     private string PriceText => _product is null ? "" :
         _selectedVariant is not null && _prices.TryGetValue(_selectedVariant.Id, out var price)
             ? PriceFormatter.Format(price, _product.Currency)

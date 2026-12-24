@@ -13,7 +13,7 @@ public sealed class EfCoreGetProductQueryService(ApplicationDbContext context, I
         return await context.Products
             .AsNoTracking()
             .Include(product => product.Category)
-            .Where(product => product.Id == query.Id)
+            .Where(product => product.Id == query.Id && product.IsVisible && product.DeletedAt == null)
             .Select(product => new GetProduct.ProductDto(
                 product.Id,
                 product.Name,
@@ -24,7 +24,7 @@ public sealed class EfCoreGetProductQueryService(ApplicationDbContext context, I
                     product.Category.Name),
                 product.Currency,
                 product.Status.ToString(),
-                product.Variants.Select(variant => new GetProduct.ProductVariantDto(
+                product.Variants.Where(variant => variant.DeletedAt == null).Select(variant => new GetProduct.ProductVariantDto(
                     variant.Id,
                     variant.Sku,
                     variant.Name,
