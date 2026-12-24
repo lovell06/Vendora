@@ -16,9 +16,7 @@ public sealed class OutboxMessageCleaner<TDbContext>(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var timer = new PeriodicTimer(_options.CleanPollInterval);
-
-        var utc = clock.GetUtcNow();
+        using var timer = new PeriodicTimer(_options.CleanPollInterval, clock);
 
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
@@ -27,9 +25,12 @@ public sealed class OutboxMessageCleaner<TDbContext>(
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var context = scope.ServiceProvider.GetRequiredService<TDbContext>();
 
+                var threshold = clock.GetUtcNow() - _options.Retention;
+
+                // Unpublished messages must survive no matter how old they are.
                 var rows = await context.Set<OutboxMessage>()
-                    .Where(message => message.ProcessedAt == null
-                                      && message.OccurredAt < utc - _options.Retention)
+                    .Where(message => message.ProcessedAt != null
+                                      && message.ProcessedAt < threshold)
                     .ExecuteDeleteAsync(CancellationToken.None);
 
                 logger.LogInformation("{rows} rows be deleted.", rows);

@@ -16,9 +16,7 @@ public sealed class InboxMessageCleaner<TDbContext>(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var utc = clock.GetUtcNow();
-
-        var timer = new PeriodicTimer(_options.CleanPollInterval);
+        using var timer = new PeriodicTimer(_options.CleanPollInterval, clock);
 
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
@@ -27,9 +25,11 @@ public sealed class InboxMessageCleaner<TDbContext>(
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var context = scope.ServiceProvider.GetRequiredService<TDbContext>();
 
+                var threshold = clock.GetUtcNow() - _options.Retention;
+
                 var rows = await context.Set<InboxMessage>()
                     .Where(message => message.ProcessedAt != null
-                                      && message.ReceivedAt < utc - _options.Retention)
+                                      && message.ReceivedAt < threshold)
                     .ExecuteDeleteAsync(CancellationToken.None);
 
                 logger.LogInformation("{rows} rows be deleted.", rows);
