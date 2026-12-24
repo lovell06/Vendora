@@ -11,8 +11,15 @@ public static class AdminAccountSeeder
 
         var adminAccount = configuration.GetRequiredSection("AdminAccount");
 
-        var email = adminAccount["Email"]
-                    ?? throw new InvalidOperationException("Missing AdminAccount:Email");
+        var rawEmail = adminAccount["Email"]
+                       ?? throw new InvalidOperationException("Missing AdminAccount:Email");
+
+        var emailResult = EmailAddress.Create(rawEmail);
+
+        if (emailResult.IsFailure)
+            throw new InvalidOperationException($"AdminAccount:Email is invalid: {emailResult.Error.Code}");
+
+        var email = emailResult.Value.Value;
 
         var logger = provider.GetRequiredService<ILogger<ApplicationDbContext>>();
 
@@ -60,8 +67,15 @@ public static class AdminAccountSeeder
 
         var adminAccount = configuration.GetRequiredSection("AdminAccount");
 
-        var email = adminAccount["Email"]
-                    ?? throw new InvalidOperationException("Missing AdminAccount:Email");
+        var rawEmail = adminAccount["Email"]
+                       ?? throw new InvalidOperationException("Missing AdminAccount:Email");
+
+        var emailResult = EmailAddress.Create(rawEmail);
+
+        if (emailResult.IsFailure)
+            throw new InvalidOperationException($"AdminAccount:Email is invalid: {emailResult.Error.Code}");
+
+        var email = emailResult.Value.Value;
 
         var logger = provider.GetRequiredService<ILogger<ApplicationDbContext>>();
 

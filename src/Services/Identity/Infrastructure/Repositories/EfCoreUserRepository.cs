@@ -2,12 +2,6 @@ namespace Vendora.Services.Identity.Infrastructure.Repositories;
 
 public class EfCoreUserRepository(ApplicationDbContext context) : IUserRepository
 {
-    public async Task<bool> IsEmailVerification(string email, CancellationToken ct)
-    {
-        return await context.Users.AnyAsync(user
-            => user.Email == email && user.EmailVerifiedAt != null, ct);
-    }
-
     public void Add(User user)
     {
         context.Users.Add(user);

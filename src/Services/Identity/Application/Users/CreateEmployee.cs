@@ -1,3 +1,5 @@
+using Vendora.Services.Identity.Application.Authentication;
+
 namespace Vendora.Services.Identity.Application.Users;
 
 public static class CreateEmployee
@@ -18,7 +20,19 @@ public static class CreateEmployee
         {
             var utcNow = clock.GetUtcNow();
 
-            if (await userRepository.ExistsByEmailAsync(cmd.Email, cancellationToken))
+            var emailResult = EmailAddress.Create(cmd.Email);
+
+            if (emailResult.IsFailure)
+                return Result.Failure(emailResult.Error);
+
+            var email = emailResult.Value;
+
+            var passwordResult = PasswordPolicy.Validate(cmd.Password);
+
+            if (passwordResult.IsFailure)
+                return passwordResult;
+
+            if (await userRepository.ExistsByEmailAsync(email.Value, cancellationToken))
                 return Result.Failure(new Error
                 {
                     Code = "email_existed",
@@ -27,7 +41,7 @@ public static class CreateEmployee
                 });
 
             var createEmployeeResult = User.CreateEmployee(
-                email: cmd.Email,
+                email: email.Value,
                 passwordHash: passwordHashProvider.Hash(cmd.Password),
                 fullName: cmd.FullName,
                 phoneNumber: cmd.PhoneNumber,
