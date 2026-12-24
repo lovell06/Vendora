@@ -106,7 +106,7 @@ Last updated 2026-12-06, against branch `refactor/transactional-messaging` (comm
 - Ordering: the unique index on `order_items.sku` was removed, so the same SKU can appear in many orders; outbox payloads are stored as `text`.
 - Migrations: squashed into one `Initialize` migration per service (see the upgrade note in Getting started).
 - Cart: adding an item that is already in the cart increases its quantity by the requested amount only.
-- Error handling: all five APIs return HTTP 500 bodies in the same `ErrorResponse` shape as other errors.
+- Error handling: all five APIs and the API Gateway return errors as `application/problem+json` (RFC 9457) with `code` and `traceId`. `Error` is only passed between layers inside a service; the mapping both ways is in `src/BuildingBlocks/Http`.
 - Catalog: product creation validates image count, content type, size, and variant image indexes before uploading anything; product details request availability per variant; the product list no longer fails for products without a primary image.
 - API Gateway: validates JWTs and rejects access tokens revoked at logout.
 

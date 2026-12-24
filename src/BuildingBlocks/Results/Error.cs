@@ -12,29 +12,6 @@ public class Error
         return $"{Type}: {Code}. {Message}";
     }
 
-    public ErrorResponse ToResponse()
-    {
-        return new ErrorResponse { Code = Code, Message = Message, Type = Type.ToString() };
-    }
-
-    public static Error FromResponse(ErrorResponse errorResponse)
-    {
-        ArgumentNullException.ThrowIfNull(errorResponse);
-
-        if (!(Enum.TryParse<ErrorType>(errorResponse.Type, out var errorType)
-            && Enum.IsDefined(errorType)))
-        {
-            throw new InvalidOperationException($"Unsupported error type: {errorResponse.Type}");
-        }
-
-        return new Error
-        {
-            Code = errorResponse.Code,
-            Message = errorResponse.Message,
-            Type = errorType
-        };
-    }
-
     public static Error Unexpected(string code, string message) => new()
     {
         Code = code,

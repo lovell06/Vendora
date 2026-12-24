@@ -59,7 +59,7 @@ public sealed class GatewayTransport(HttpClient http, UserSession session)
         }
     }
 
-    // Backend errors are ProblemDetails (RFC 9457); "message" is the legacy ErrorResponse field.
+    // Backend errors are ProblemDetails (RFC 9457).
     private static async Task<(string Message, string? Code, string? TraceId)> ReadErrorAsync(
         HttpResponseMessage response, CancellationToken ct)
     {
@@ -72,7 +72,7 @@ public sealed class GatewayTransport(HttpClient http, UserSession session)
                 using var doc = JsonDocument.Parse(text);
                 code = GetString(doc.RootElement, "code");
                 traceId = GetString(doc.RootElement, "traceId");
-                detail = GetString(doc.RootElement, "detail") ?? GetString(doc.RootElement, "message");
+                detail = GetString(doc.RootElement, "detail");
             }
         }
         catch (JsonException) { }

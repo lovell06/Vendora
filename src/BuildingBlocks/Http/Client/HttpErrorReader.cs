@@ -28,8 +28,7 @@ public static class HttpErrorReader
             {
                 using var document = JsonDocument.Parse(text);
                 code = GetString(document.RootElement, "code");
-                message = GetString(document.RootElement, "detail")
-                          ?? GetString(document.RootElement, "message"); // Legacy ErrorResponse.
+                message = GetString(document.RootElement, "detail");
             }
         }
         catch (JsonException)
