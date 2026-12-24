@@ -12,7 +12,7 @@ public static class DependencyInjection
             services.AddScoped<GetCategory.IQueryService, EfCoreGetCategoryQueryService>();
             services.AddScoped<ListProductsByIds.IQueryService, EfCoreListProductsByIdsQueryService>();
             services.AddScoped<GetProductVariant.IQueryService, EfCoreGetVariantQueryService>();
-        
+
             return services;
         }
     }
