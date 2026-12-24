@@ -67,7 +67,7 @@ public sealed class InboxMessageProcessor<TDbContext>(
                 FOR UPDATE SKIP LOCKED
                 """)
             .AsNoTracking()
-            .SingleOrDefaultAsync(stoppingToken);
+            .FirstOrDefaultAsync(stoppingToken);
 
         if (message is null)
         {

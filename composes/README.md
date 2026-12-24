@@ -159,7 +159,7 @@ info: Vendora.BuildingBlocks.Cqrs.RequestLoggingBehavior[0]
 | `Information` | Changes to business data, and rejected commands |
 | `Debug` | Rejected reads, such as an unknown product ID |
 
-SQL statements and outgoing HTTP calls are not logged. Database errors are reported once, by the code that handles them. To see the SQL of a service, set `Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command=Information` in one of its environment files.
+The table covers the logs written by Vendora. The frameworks also log SQL statements, HTTP calls between services and requests forwarded by the Gateway at `Information`.
 
 ## Troubleshooting
 
