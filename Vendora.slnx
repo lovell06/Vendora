@@ -34,6 +34,7 @@
   <Folder Name="/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/Cqrs/Vendora.BuildingBlocks.Cqrs.csproj" />
     <Project Path="src/BuildingBlocks/Results/Vendora.BuildingBlocks.Results.csproj" />
+    <Project Path="src/BuildingBlocks/Http/Vendora.BuildingBlocks.Http.csproj" />
     <Project Path="src/BuildingBlocks/Messaging/Vendora.BuildingBlocks.Messaging.csproj" />
     <Project Path="src/BuildingBlocks/Messaging.RabbitMq/Vendora.BuildingBlocks.Messaging.RabbitMq.csproj" />
     <Project Path="src/BuildingBlocks/Messaging.EfCore/Vendora.BuildingBlocks.Messaging.EfCore.csproj" />
