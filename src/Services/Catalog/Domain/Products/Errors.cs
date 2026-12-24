@@ -137,6 +137,13 @@ public static class Errors
         Type = ErrorType.NotFound
     };
 
+    public static readonly Error LastProductImage = new()
+    {
+        Code = "product.last_image",
+        Message = "A product must keep at least one image.",
+        Type = ErrorType.Conflict
+    };
+
     public static readonly Error PrimaryProductImageConflict = new()
     {
         Code = "product.image_primary_conflict",

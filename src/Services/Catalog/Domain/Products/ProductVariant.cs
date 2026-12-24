@@ -152,6 +152,25 @@ public class ProductVariant
         return Result.Success();
     }
 
+    internal void RemoveImage(long productImageId, DateTimeOffset updatedAt)
+    {
+        var removed = _imageAssignments.SingleOrDefault(i => i.ProductImageId == productImageId);
+        if (removed is null)
+            return;
+
+        _imageAssignments.Remove(removed);
+
+        var remaining = _imageAssignments.OrderBy(i => i.SortOrder).ToList();
+
+        for (var index = 0; index < remaining.Count; index++)
+            remaining[index].ChangeSortOrder(index + 1);
+
+        if (removed.IsPrimary && remaining.Count > 0)
+            remaining[0].SetPrimary();
+
+        UpdatedAt = updatedAt;
+    }
+
     internal Result SetPrimaryImage(long imageId, DateTimeOffset updatedAt)
     {
         var image = _imageAssignments.SingleOrDefault(i => i.ProductImageId == imageId);

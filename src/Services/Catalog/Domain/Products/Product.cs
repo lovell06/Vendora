@@ -319,6 +319,38 @@ public class Product
             return Result.Failure(Errors.PrimaryProductImageConflict);
 
         _images.Add(image);
+        UpdatedAt = updatedAt;
+
+        return Result.Success();
+    }
+
+    // Also takes the image off the variants that use it.
+    public Result RemoveImage(long imageId, DateTimeOffset updatedAt)
+    {
+        var image = _images.SingleOrDefault(i => i.Id == imageId);
+        if (image is null)
+            return Result.Failure(Errors.ProductImageNotFound);
+
+        if (_images.Count == 1)
+            return Result.Failure(Errors.LastProductImage);
+
+        _images.Remove(image);
+
+        var remaining = _images.OrderBy(i => i.SortOrder).ToList();
+
+        if (image.IsPrimary)
+        {
+            var next = remaining.FirstOrDefault(i => i.SortOrder > image.SortOrder) ?? remaining[0];
+            next.SetPrimary();
+        }
+
+        for (var index = 0; index < remaining.Count; index++)
+            remaining[index].ChangeSortOrder(index + 1);
+
+        foreach (var variant in _variants)
+            variant.RemoveImage(imageId, updatedAt);
+
+        UpdatedAt = updatedAt;
 
         return Result.Success();
     }
@@ -395,9 +427,7 @@ public class Product
         if (newPrimaryImage.IsPrimary)
             return Result.Success();
 
-        var unsetPrimaryImageResult = _images.Single(image => image.IsPrimary).UnsetPrimary();
-        if (unsetPrimaryImageResult.IsFailure)
-            return Result.Failure(unsetPrimaryImageResult.Error);
+        _images.SingleOrDefault(image => image.IsPrimary)?.UnsetPrimary();
 
         var setNewPrimaryResult = newPrimaryImage.SetPrimary();
 
