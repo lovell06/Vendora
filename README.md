@@ -162,7 +162,6 @@ Checked against the source on 2026-12-24.
 | Rejected orders | When a reservation fails, the transaction is rolled back, so the `Rejected` order is never stored |
 | Completing orders | Nothing calls `InventoryItem.Commit`, so completing an order does not reduce on-hand stock and its reservation is never cleared |
 | Payment | There is no payment step; `PaidAt` is never set |
-| Outbox cleanup | `OutboxMessageCleaner` deletes old events that were **not** published and keeps published ones. The outbox and inbox cleaners also compute their cutoff only once, at startup |
 | Sessions | Sign-in returns a refresh token, but no endpoint accepts it. Sessions end when the access token expires, after 60 minutes by default |
 | Gateway routes | All routes are in `appsettings.Development.json`, and `/media` hard-codes the Azurite account `catalogdevaccount` |
 | Tests | There are no automated tests |
