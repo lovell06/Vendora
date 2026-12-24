@@ -73,7 +73,14 @@ Compose mounts this file as `/run/secrets/ConnectionStrings__Postgres`; applicat
 
 PostgreSQL initializes the database named by `POSTGRES_DB`. If you use a separate database per service, ensure those databases exist or that the connection account can create them. APIs **automatically run EF Core migrations at startup only in Development**. In other environments, apply migrations separately before using the APIs. Workers do not migrate; they depend on their API being healthy.
 
-**Migrations were reset on 2026-12-06.** Each service now has a single `Initialize` migration. A database created by an older checkout fails at startup with `relation ... already exists`. Remove the old volumes with `docker compose down -v` (this deletes all local data) before starting.
+**Migrations were reset on 2026-12-06.** Each service was reduced to a single `Initialize` migration. A database created by an older checkout fails at startup with `relation ... already exists`. Remove the old volumes with `docker compose down -v` (this deletes all local data) before starting.
+
+**Identity gained a second migration on 2026-12-24.** `SplitAccountsFromUsers` moves sign-in data from `users` to a new `accounts` table and keeps existing rows and ids, so do not remove the volumes for it. Stop the old containers first, because the previous version cannot read the new schema:
+
+```sh
+docker compose stop identity-worker identity-api
+docker compose up -d --build identity-api identity-worker
+```
 
 If you do not have an RSA key pair, install OpenSSL to run the following commands. Generate keys only when none exist; these commands write to the destination paths:
 

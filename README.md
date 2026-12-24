@@ -60,7 +60,11 @@ Each service has five projects:
 | `Infrastructure` | EF Core persistence and clients for other services |
 | `Worker` | Publishes events from the outbox and handles events from the inbox |
 
-Access tokens are JWTs signed by Identity with an RSA private key; the Gateway and the other services verify them with the public key. `Order` and `InventoryItem` use PostgreSQL `xmin` for optimistic concurrency.
+Access tokens are JWTs signed by Identity with an RSA private key; the Gateway and the other services verify them with the public key.
+
+Identity keeps sign-in data (email, password hash, role, status) in `accounts` and the profile (name, phone number) in `users`. A user shares its id with its account, and that id is the token's `sub` claim and the user id stored by the other services.
+
+`Order` and `InventoryItem` use PostgreSQL `xmin` for optimistic concurrency.
 
 ## Events between services
 

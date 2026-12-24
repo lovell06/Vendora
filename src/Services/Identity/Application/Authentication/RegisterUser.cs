@@ -9,6 +9,7 @@ public static class RegisterUser
         string PhoneNumber) : ICommand;
 
     public class Handler(
+        IAccountRepository accountRepository,
         IUserRepository userRepository,
         IIntegrationEventOutbox integrationEventOutbox,
         IUnitOfWork unitOfWork,
@@ -20,31 +21,27 @@ public static class RegisterUser
         {
             var utcNow = clock.GetUtcNow();
 
-            if (string.IsNullOrWhiteSpace(command.Email))
-            {
-                logger.LogWarning("Registration rejected because email empty.");
+            var emailResult = EmailAddress.Create(command.Email);
 
-                return Result.Failure(new Error
-                {
-                    Code = "email_empty",
-                    Message = "Email required.",
-                    Type = ErrorType.Validation
-                });
+            if (emailResult.IsFailure)
+            {
+                logger.LogWarning("Registration rejected: {code}.", emailResult.Error.Code);
+
+                return Result.Failure(emailResult.Error);
             }
 
-            if (string.IsNullOrWhiteSpace(command.Password))
-            {
-                logger.LogWarning("Registration rejected because password empty.");
+            var email = emailResult.Value;
 
-                return Result.Failure(new Error
-                {
-                    Code = "password_empty",
-                    Message = "Password required.",
-                    Type = ErrorType.Validation
-                });
+            var passwordResult = PasswordPolicy.Validate(command.Password);
+
+            if (passwordResult.IsFailure)
+            {
+                logger.LogWarning("Registration rejected: {code}.", passwordResult.Error.Code);
+
+                return passwordResult;
             }
 
-            if (string.IsNullOrWhiteSpace(command.Email))
+            if (string.IsNullOrWhiteSpace(command.FullName))
             {
                 logger.LogWarning("Registration rejected because full name empty.");
 
@@ -68,7 +65,7 @@ public static class RegisterUser
                 });
             }
 
-            if (await userRepository.ExistsByEmailAsync(command.Email, cancellationToken))
+            if (await accountRepository.ExistsByEmailAsync(email, cancellationToken))
             {
                 logger.LogWarning("Registration rejected because email already exists.");
 
@@ -82,9 +79,14 @@ public static class RegisterUser
 
             var passwordHash = passwordHashProvider.Hash(command.Password);
 
-            var createdUserResult = User.CreateCustomer(
-                email: command.Email,
+            var account = Account.Create(
+                email: email,
                 passwordHash: passwordHash,
+                role: AccountRole.Customer,
+                createdAt: utcNow);
+
+            var createdUserResult = User.Create(
+                accountId: account.Id,
                 fullName: command.FullName,
                 phoneNumber: command.PhoneNumber,
                 createdAt: utcNow);
@@ -94,15 +96,15 @@ public static class RegisterUser
                 return Result.Failure(createdUserResult.Error);
             }
 
-            var user = createdUserResult.Value;
-
-            userRepository.Add(user);
+            // The account, the profile and the event are saved together or not at all.
+            accountRepository.Add(account);
+            userRepository.Add(createdUserResult.Value);
 
             integrationEventOutbox.Add(new UserRegisteredEvent(
                 Id: Guid.CreateVersion7(),
                 OccurredAt: utcNow,
-                UserId: user.Id,
-                UserEmail: user.Email), utcNow);
+                UserId: account.Id,
+                UserEmail: account.Email.Value), utcNow);
 
             var affectedRows = await unitOfWork.SaveChangesAsync(cancellationToken);
 

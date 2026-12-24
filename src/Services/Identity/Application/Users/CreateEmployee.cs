@@ -1,3 +1,5 @@
+using Vendora.Services.Identity.Application.Authentication;
+
 namespace Vendora.Services.Identity.Application.Users;
 
 public static class CreateEmployee
@@ -9,6 +11,7 @@ public static class CreateEmployee
         string PhoneNumber) : ICommand;
 
     public sealed class Handler(
+        IAccountRepository accountRepository,
         IUserRepository userRepository,
         IUnitOfWork unitOfWork,
         TimeProvider clock,
@@ -18,7 +21,19 @@ public static class CreateEmployee
         {
             var utcNow = clock.GetUtcNow();
 
-            if (await userRepository.ExistsByEmailAsync(cmd.Email, cancellationToken))
+            var emailResult = EmailAddress.Create(cmd.Email);
+
+            if (emailResult.IsFailure)
+                return Result.Failure(emailResult.Error);
+
+            var email = emailResult.Value;
+
+            var passwordResult = PasswordPolicy.Validate(cmd.Password);
+
+            if (passwordResult.IsFailure)
+                return passwordResult;
+
+            if (await accountRepository.ExistsByEmailAsync(email, cancellationToken))
                 return Result.Failure(new Error
                 {
                     Code = "email_existed",
@@ -26,17 +41,23 @@ public static class CreateEmployee
                     Type = ErrorType.Conflict
                 });
 
-            var createEmployeeResult = User.CreateEmployee(
-                email: cmd.Email,
+            var account = Account.Create(
+                email: email,
                 passwordHash: passwordHashProvider.Hash(cmd.Password),
+                role: AccountRole.Employee,
+                createdAt: utcNow);
+
+            var createdUserResult = User.Create(
+                accountId: account.Id,
                 fullName: cmd.FullName,
                 phoneNumber: cmd.PhoneNumber,
                 createdAt: utcNow);
 
-            if (createEmployeeResult.IsFailure)
-                return Result.Failure(createEmployeeResult.Error);
+            if (createdUserResult.IsFailure)
+                return Result.Failure(createdUserResult.Error);
 
-            userRepository.Add(createEmployeeResult.Value);
+            accountRepository.Add(account);
+            userRepository.Add(createdUserResult.Value);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
