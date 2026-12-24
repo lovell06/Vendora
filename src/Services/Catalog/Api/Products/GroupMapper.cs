@@ -1,8 +1,11 @@
+using Vendora.Services.Catalog.Api.Products.AddVariant;
 using Vendora.Services.Catalog.Api.Products.GetManaged;
 using Vendora.Services.Catalog.Api.Products.GetVariant;
 using Vendora.Services.Catalog.Api.Products.Hide;
 using Vendora.Services.Catalog.Api.Products.ListManaged;
+using Vendora.Services.Catalog.Api.Products.RemoveVariant;
 using Vendora.Services.Catalog.Api.Products.Show;
+using Vendora.Services.Catalog.Api.Products.UpdateVariant;
 
 namespace Vendora.Services.Catalog.Api.Products;
 
@@ -26,5 +29,8 @@ public static class GroupMapper
         group.MapGetManagedProductEndpoint();
         group.MapHideProductEndpoint();
         group.MapShowProductEndpoint();
+        group.MapAddProductVariantEndpoint();
+        group.MapUpdateProductVariantEndpoint();
+        group.MapRemoveProductVariantEndpoint();
     }
 }

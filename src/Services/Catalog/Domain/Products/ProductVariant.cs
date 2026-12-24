@@ -4,6 +4,9 @@ namespace Vendora.Services.Catalog.Domain.Products;
 
 public class ProductVariant
 {
+    public const int MaxSkuLength = 20;
+    public const int MaxNameLength = 256;
+
     public long Id { get; init; }
     public required string Sku { get; init; }
     public string Name { get; private set; } = null!;
@@ -33,9 +36,15 @@ public class ProductVariant
         sku = sku.Trim();
         if (string.IsNullOrEmpty(sku))
             return Result<ProductVariant>.Failure(Errors.SkuIsNullOrEmpty);
+
+        if (sku.Length > MaxSkuLength)
+            return Result<ProductVariant>.Failure(Errors.SkuTooLong);
         
         if (string.IsNullOrWhiteSpace(name))
             return Result<ProductVariant>.Failure(Errors.ProductVariantNameIsNullOrEmpty);
+
+        if (name.Length > MaxNameLength)
+            return Result<ProductVariant>.Failure(Errors.ProductVariantNameTooLong);
         
         if (!IsValidPrice(price))
             return Result<ProductVariant>.Failure(Errors.ProductVariantPriceMustBePositive);
@@ -58,6 +67,9 @@ public class ProductVariant
     {
         if (string.IsNullOrWhiteSpace(name))
             return Result.Failure(Errors.ProductVariantNameIsNullOrEmpty);
+
+        if (name.Length > MaxNameLength)
+            return Result.Failure(Errors.ProductVariantNameTooLong);
 
         Name = name;
         UpdatedAt = updatedAt;
@@ -116,6 +128,26 @@ public class ProductVariant
         _imageAssignments.Add(result.Value);
 
         UpdatedAt = updationDate;
+
+        return Result.Success();
+    }
+
+    internal Result ReplaceImages(IReadOnlyList<ProductImage> images, DateTimeOffset updatedAt)
+    {
+        var currentImageIds = _imageAssignments.OrderBy(i => i.SortOrder).Select(i => i.ProductImageId);
+        if (currentImageIds.SequenceEqual(images.Select(image => image.Id)))
+            return Result.Success();
+
+        _imageAssignments.Clear();
+
+        for (var index = 0; index < images.Count; index++)
+        {
+            var result = AssignImage(images[index], isPrimary: index == 0, updatedAt);
+            if (result.IsFailure)
+                return result;
+        }
+
+        UpdatedAt = updatedAt;
 
         return Result.Success();
     }

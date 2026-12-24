@@ -87,7 +87,7 @@ public sealed class ManagedProductQueriesTests(PostgresServer postgres)
         product.AddVariant(ProductVariant.Create("A", "Black", 100, 0, Now).Value, Now);
         product.AddVariant(ProductVariant.Create("B", "White", 900, 0, Now).Value, Now);
         product.AddImage(ProductImage.Create(0, "products/1.png", "image/png", 1, true, 1, Now).Value, Now);
-        product.RemoveVariant("B", Now);
+        product.Variants.Single(variant => variant.Sku == "B").Delete(Now);
         product.Hide(Now);
         product.Delete(Now);
         context.Add(product);
