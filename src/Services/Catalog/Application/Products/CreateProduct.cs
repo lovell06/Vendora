@@ -16,16 +16,11 @@ public static class CreateProduct
 
     public sealed record Response(long ProductId);
 
-    public const int MaxImageCount = 10;
-    public const long MaxImageSizeBytes = 5 * 1024 * 1024;
-    public static readonly IReadOnlySet<string> AllowedImageContentTypes =
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "image/jpeg", "image/png", "image/webp" };
-
     public sealed record ProductImageUploadDto(
         Func<Stream> OpenReadStream,
         string ContentType,
         long SizeBytes,
-        bool IsPrimary);
+        bool IsPrimary) : ProductImageUpload(OpenReadStream, ContentType, SizeBytes);
 
     public sealed class ProductVariantDto
     {
@@ -203,23 +198,8 @@ public static class CreateProduct
             }
             finally
             {
-                if (!commitStarted && addedImageKeys.Count > 0)
-                {
-                    using var cleanupTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-
-                    foreach (var key in addedImageKeys)
-                    {
-                        try
-                        {
-                            await objectStorage.DeleteIfExistsAsync(key, cleanupTimeout.Token);
-                        }
-                        catch (Exception ex)
-                        {
-                            logger.LogWarning(ex, "Could not delete image {ObjectKey} of a product that was not created. It stays in storage.", key);
-                        }
-                    }
-                }
-
+                if (!commitStarted)
+                    await ProductImageFiles.DeleteAsync(objectStorage, addedImageKeys, logger);
             }
 
             logger.LogInformation(
@@ -232,35 +212,9 @@ public static class CreateProduct
         {
             var images = command.ProductImageUploads;
 
-            if (images.Count == 0)
-                return Error.Validation(
-                    code: "product_creation.images_empty",
-                    message: "The product requires at least one image.");
-
-            if (images.Count > MaxImageCount)
-                return Error.Validation(
-                    code: "product_creation.too_many_images",
-                    message: $"A product can have at most {MaxImageCount} images.");
-
-            for (var index = 0; index < images.Count; index++)
-            {
-                var image = images[index];
-
-                if (!AllowedImageContentTypes.Contains(image.ContentType.Trim()))
-                    return Error.Validation(
-                        code: "product_creation.image_type_not_allowed",
-                        message: $"Image {index} has type '{image.ContentType}'. Allowed types: {string.Join(", ", AllowedImageContentTypes)}.");
-
-                if (image.SizeBytes <= 0)
-                    return Error.Validation(
-                        code: "product_creation.image_empty",
-                        message: $"Image {index} is empty.");
-
-                if (image.SizeBytes > MaxImageSizeBytes)
-                    return Error.Validation(
-                        code: "product_creation.image_too_large",
-                        message: $"Image {index} is larger than {MaxImageSizeBytes / (1024 * 1024)} MB.");
-            }
+            var imagesError = ProductImageFiles.Validate(images, existingCount: 0);
+            if (imagesError is not null)
+                return imagesError;
 
             if (command.ProductVariants.Count == 0)
                 return Error.Validation(

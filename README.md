@@ -102,7 +102,7 @@ All requests go through the Gateway at `http://localhost:8080`.
 | --- | --- | --- | --- |
 | `/api/auth` | Identity | Register, sign in, verify email, sign out | Public; signing out needs a token |
 | `/api/users` | Identity | Create employee accounts | Admin |
-| `/api/products` | Catalog | Browse products and variants; create, update, hide, show, discontinue, reactivate, delete, restore; add, change and remove variants | Reading is public, except `/manage`, which also returns hidden and deleted products; `/manage` and changes need Admin |
+| `/api/products` | Catalog | Browse products and variants; create, update, hide, show, discontinue, reactivate, delete, restore; add, change and remove variants; add, reorder and remove images | Reading is public, except `/manage`, which also returns hidden and deleted products; `/manage` and changes need Admin |
 | `/api/categories` | Catalog | Browse categories; create, update, delete, restore | Reading is public; changes need Admin |
 | `/api/carts` | Cart | List, add, update, and remove items | Signed-in user |
 | `/api/inventory-items` | Inventory | Check availability, reserve, list, and adjust stock | Availability is public; reserving needs a signed-in user; the rest needs Admin |
