@@ -1,5 +1,5 @@
 <h1>
-<img src="docs/images/hero.svg" width="880" alt="Vendora: an e-commerce backend and storefront on .NET 10, built with Blazor, ASP.NET Core, PostgreSQL, Redis, RabbitMQ and Azure Blob Storage. An engraved rosette stands for the gateway, with the five services in orbit around it.">
+<img src="docs/images/banner.svg" width="880" alt="Vendora: an e-commerce backend and storefront on .NET 10, built with Blazor, ASP.NET Core, PostgreSQL, Redis, RabbitMQ and Azure Blob Storage.">
 </h1>
 
 Vendora is an e-commerce project for developers building commerce services and a storefront. Customers browse the catalog, manage a cart, and sign in through a Blazor frontend; admins manage products and categories. The backend is split into five services that you reach through one API Gateway.
