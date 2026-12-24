@@ -197,11 +197,11 @@
   <data name="No products" xml:space="preserve"><value>Không có sản phẩm</value></data>
   <data name="No products found" xml:space="preserve"><value>Không tìm thấy sản phẩm</value></data>
   <data name="No variants yet" xml:space="preserve"><value>Chưa có biến thể</value></data>
-  <data name="No visible products match the current filters." xml:space="preserve"><value>Không có sản phẩm hiển thị khớp bộ lọc hiện tại.</value></data>
+  <data name="No products match the current filters." xml:space="preserve"><value>Không có sản phẩm nào khớp bộ lọc hiện tại.</value></data>
   <data name="Not active" xml:space="preserve"><value>Không hoạt động</value></data>
   <data name="Not saved. The product may have been deleted; restore it and try again." xml:space="preserve"><value>Chưa lưu được. Sản phẩm có thể đã bị xoá, hãy Khôi phục rồi thử lại.</value></data>
   <data name="OK" xml:space="preserve"><value>Đồng ý</value></data>
-  <data name="Only products currently visible in the store are listed." xml:space="preserve"><value>Danh sách chỉ gồm sản phẩm đang hiển thị trên cửa hàng.</value></data>
+  <data name="Hidden and discontinued products are listed too." xml:space="preserve"><value>Danh sách gồm cả sản phẩm đang ẩn và ngừng bán.</value></data>
   <data name="Open by ID" xml:space="preserve"><value>Mở theo ID</value></data>
   <data name="Open cart, {0} items" xml:space="preserve"><value>Mở giỏ hàng, {0} sản phẩm</value></data>
   <data name="Open or close menu" xml:space="preserve"><value>Mở hoặc đóng menu</value></data>
@@ -333,7 +333,7 @@
   <data name="This SKU already exists. Change it and try again." xml:space="preserve"><value>SKU đã tồn tại. Đổi SKU khác rồi thử lại.</value></data>
   <data name="This SKU is repeated in the form" xml:space="preserve"><value>SKU bị trùng trong form</value></data>
   <data name="This category already exists" xml:space="preserve"><value>Đã có danh mục này</value></data>
-  <data name="This category has {0} visible products." xml:space="preserve"><value>Danh mục đang có {0} sản phẩm hiển thị.</value></data>
+  <data name="This category has {0} products." xml:space="preserve"><value>Danh mục này có {0} sản phẩm.</value></data>
   <data name="This email is already in use. Sign in or use another email." xml:space="preserve"><value>Email này đã được dùng. Hãy đăng nhập hoặc dùng email khác.</value></data>
   <data name="This page may have moved or no longer exists. Return home to explore products." xml:space="preserve"><value>Trang này có thể đã được chuyển hoặc không còn tồn tại. Hãy về trang chủ để xem sản phẩm.</value></data>
   <data name="This product is out of stock." xml:space="preserve"><value>Sản phẩm này đã hết hàng.</value></data>
@@ -355,7 +355,7 @@
   <data name="Up to {0} characters" xml:space="preserve"><value>Tối đa {0} ký tự</value></data>
   <data name="Updating your cart" xml:space="preserve"><value>Đang cập nhật giỏ hàng</value></data>
   <data name="Use at least 8 characters." xml:space="preserve"><value>Dùng ít nhất 8 ký tự.</value></data>
-  <data name="Use this to open hidden or deleted products" xml:space="preserve"><value>Dùng để mở sản phẩm đang ẩn hoặc đã xoá</value></data>
+  <data name="Use this to open a deleted product" xml:space="preserve"><value>Dùng để mở sản phẩm đã xoá</value></data>
   <data name="User" xml:space="preserve"><value>Người dùng</value></data>
   <data name="VENDORA ACCOUNT" xml:space="preserve"><value>TÀI KHOẢN VENDORA</value></data>
   <data name="Variant images *" xml:space="preserve"><value>Ảnh của biến thể *</value></data>

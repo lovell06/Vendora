@@ -8,6 +8,8 @@ public static class DependencyInjection
         {
             services.AddScoped<ListProducts.IQueryService, EfCoreListProductsQueryService>();
             services.AddScoped<GetProduct.IQueryService, EfCoreGetProductQueryService>();
+            services.AddScoped<ListManagedProducts.IQueryService, EfCoreListManagedProductsQueryService>();
+            services.AddScoped<GetManagedProduct.IQueryService, EfCoreGetManagedProductQueryService>();
             services.AddScoped<ListCategories.IQueryService, EfCoreListCategoriesQuerySerivce>();
             services.AddScoped<GetCategory.IQueryService, EfCoreGetCategoryQueryService>();
             services.AddScoped<ListProductsByIds.IQueryService, EfCoreListProductsByIdsQueryService>();

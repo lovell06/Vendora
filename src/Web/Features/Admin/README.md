@@ -1,6 +1,6 @@
 # Admin (Vendora Admin)
 
-The back office lives in Vendora.Web at `/admin`. Only `Admin` and `Employee` accounts can enter (see `_Imports.razor`). Signed-out visitors are sent to `/login` with a `returnUrl`. Employees get a read-only view; every write needs the `Admin` role (the Catalog API enforces this with its own policy).
+The back office lives in Vendora.Web at `/admin`. Only `Admin` and `Employee` accounts can enter (see `_Imports.razor`). Signed-out visitors are sent to `/login` with a `returnUrl`. Employees can view categories; products and every write need the `Admin` role (the Catalog API enforces this with its own policy).
 
 ## Screens
 
@@ -8,7 +8,7 @@ The back office lives in Vendora.Web at `/admin`. Only `Admin` and `Employee` ac
 | --- | --- |
 | `/admin` | Overview (shortcuts to Categories and Products) |
 | `/admin/categories` | List, add, rename, delete with Undo |
-| `/admin/products` | Paged list, filters, open by ID, discontinue, delete with Undo |
+| `/admin/products` | Paged list with hidden and discontinued products, filters, open by ID (also deleted products), discontinue, delete with Undo |
 | `/admin/products/new` | Four-step product creation (details, images, variants, review); the step bar is clickable |
 | `/admin/products/{id}` | Detail: edit details; variants and images are read-only |
 

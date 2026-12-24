@@ -7,7 +7,7 @@
 
 <PageTitle>@L["Products"] · Vendora Admin</PageTitle>
 
-<AdminPageHeader Title="@L["Products"]" Description="@L["Only products currently visible in the store are listed."]"
+<AdminPageHeader Title="@L["Products"]" Description="@L["Hidden and discontinued products are listed too."]"
                  Breadcrumbs="@([new(L["Catalog"]), new(L["Products"])])">
     <Actions>
         <AuthorizeView Roles="Admin">
@@ -31,7 +31,7 @@
     </MudSelect>
     <MudTextField T="string" @bind-Value="_openId" Label="@L["Open by ID"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                   OnKeyDown="OnOpenIdKey" Error="@(_openIdError is not null)" ErrorText="@_openIdError"
-                  HelperText="@L["Use this to open hidden or deleted products"]" />
+                  HelperText="@L["Use this to open a deleted product"]" />
 </div>
 
 @if (_loading)
@@ -44,7 +44,7 @@ else if (_error is not null)
 }
 else if (_products.Count == 0)
 {
-    <EmptyState Icon="@Icons.Material.Outlined.Inventory2" Title="@L["No products"]" Description="@L["No visible products match the current filters."]">
+    <EmptyState Icon="@Icons.Material.Outlined.Inventory2" Title="@L["No products"]" Description="@L["No products match the current filters."]">
         <AuthorizeView Roles="Admin"><AppButton OnClick="@(() => Navigation.NavigateTo("/admin/products/new"))">@L["Add product"]</AppButton></AuthorizeView>
     </EmptyState>
 }

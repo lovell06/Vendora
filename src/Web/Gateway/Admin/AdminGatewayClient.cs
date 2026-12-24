@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Vendora.Web.Gateway.Admin;
 
-// Back-office calls to the Catalog API through the Gateway. Reads of public data are anonymous; writes send the bearer token.
+// Back-office calls to the Catalog API through the Gateway. Categories are read anonymously; everything else sends the bearer token.
 public sealed class AdminGatewayClient(GatewayTransport transport)
 {
     public const string Currency = "VND";
@@ -29,18 +29,19 @@ public sealed class AdminGatewayClient(GatewayTransport transport)
 
     // ---- Products (A7–A14) ----
 
+    // Includes hidden and discontinued products, but not deleted ones.
     public Task<ApiResult<ProductListDto>> ListProductsAsync(
         int page, int size, int? categoryId = null, string? search = null, CancellationToken ct = default)
     {
-        var url = $"api/products?page={page}&size={size}";
+        var url = $"api/products/manage?page={page}&size={size}";
         if (categoryId is not null) url += $"&categoryId={categoryId}";
         if (!string.IsNullOrWhiteSpace(search)) url += $"&search={Uri.EscapeDataString(search.Trim())}";
-        return transport.SendAsync<ProductListDto>(HttpMethod.Get, url, ct: ct);
+        return transport.SendAsync<ProductListDto>(HttpMethod.Get, url, auth: true, ct: ct);
     }
 
     public async Task<ApiResult<ProductDetailDto>> GetProductAsync(long id, CancellationToken ct = default)
     {
-        var result = await transport.SendAsync<ProductDetailResponse>(HttpMethod.Get, $"api/products/{id}", ct: ct);
+        var result = await transport.SendAsync<ProductDetailResponse>(HttpMethod.Get, $"api/products/manage/{id}", auth: true, ct: ct);
         return result.Ok && result.Value is not null
             ? ApiResult<ProductDetailDto>.Success(result.Value.Product, result.Status)
             : ApiResult<ProductDetailDto>.Fail(result.Error ?? "Unable to load this product.", result.Status, result.Code);
