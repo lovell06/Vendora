@@ -7,6 +7,7 @@ public readonly record struct NoContent;
 public record ApiResult(bool Ok, string? Error, HttpStatusCode Status)
 {
     public string? Code { get; init; }
+    public string? TraceId { get; init; }
     public bool NotFound => Status == HttpStatusCode.NotFound;
     public bool Unauthorized => Status == HttpStatusCode.Unauthorized;
     public bool Forbidden => Status == HttpStatusCode.Forbidden;

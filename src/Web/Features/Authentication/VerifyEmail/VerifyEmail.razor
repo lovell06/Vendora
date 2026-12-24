@@ -52,7 +52,7 @@ else
                 _verified = true;
                 return;
             }
-            // The verify API answers an invalid or expired token with an empty 401.
+            // The verify API answers an invalid or expired token with 401.
             _error = result.Unauthorized
                 ? L["This verification link is invalid or has expired. Verification links are valid for a few minutes."]
                 : result.Error;
