@@ -70,7 +70,27 @@ Tối đa 3 cỡ chữ trên một màn. Số (giá, id, số lượng) dùng `t
 
 ## 6. Logo và tài sản
 
-`wwwroot/vendora-light.png`, `vendora-dark.png` (đổi theo theme bằng `.theme-logo-light/.theme-logo-dark`), favicon `favicon-vendora-light/dark.png`. Chưa có quy tắc vùng an toàn hay kích thước tối thiểu; cần bổ sung khi có file logo gốc.
+**Ý tưởng:** hộp hàng đang mở. Hai mép hộp tạo thành chữ V của Vendora, mặt vàng phía trên là món quà bên trong. Chữ dựng từ Hanken Grotesk 600 (giấy phép OFL), đã chuyển thành ảnh nên không cần thêm font vào Web.
+
+| Phần | Nền sáng | Nền tối |
+| --- | --- | --- |
+| Món quà | `#FFC65C` | `#FFC65C` |
+| Mép hộp trái / phải | `#FF6A3D` / `#E04F24` | `#FF6A3D` / `#E04F24` |
+| Thân hộp trái / phải | `#2563EB` / `#0F1F4B` | `#2563EB` / `#1B3FA0` |
+| Chữ | `#0F1F4B` | `#F5F7FC` |
+
+Cam và vàng chỉ dùng trong logo và hình minh họa của tài liệu (`docs/images`), không dùng làm màu giao diện.
+
+**File trong `wwwroot`:**
+
+- `vendora-light.png`, `vendora-dark.png` (2172×724, nền trong suốt), đổi theo theme bằng `.theme-logo-light/.theme-logo-dark`.
+- `favicon.png` (1254×1254), `favicon-vendora-light/dark.png` (64×64), `favicon.ico` (16, 32, 48, 64). Cỡ 16 và 32 trong `favicon.ico` dùng bản có khe hở rộng hơn để vẫn rõ hình.
+
+**Quy tắc dùng:**
+
+- Vùng trống quanh logo tối thiểu bằng nửa chiều cao biểu tượng hộp; ảnh PNG chỉ có sẵn một phần khoảng này.
+- Logo đầy đủ rộng tối thiểu 84px; nhỏ hơn thì chỉ dùng biểu tượng hộp.
+- Không đổi màu từng phần, kéo méo, xoay, thêm bóng hay đặt bản nền sáng lên nền tối.
 
 ## 7. Cần chốt
 
