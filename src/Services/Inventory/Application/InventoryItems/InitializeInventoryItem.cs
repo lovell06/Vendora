@@ -16,7 +16,8 @@ public static class InitializeInventoryItem
 
             if (await inventoryItemRepository.ExistsByProductVariantId(cmd.ProductVariantId, cancellationToken))
             {
-                logger.LogWarning("Inventory Item Creation rejected because product variant existed.");
+                logger.LogInformation(
+                    "Variant {VariantId} already has an inventory item. Nothing to do.", cmd.ProductVariantId);
 
                 return Result.Success();
             }
@@ -29,15 +30,13 @@ public static class InitializeInventoryItem
 
             if (result.IsFailure)
             {
-                logger.LogWarning(
-                    "Inventory Item Creation rejected because: {Error}",
-                    result.Error.Message);
-
                 return Result.Failure(result.Error);
             }
 
             inventoryItemRepository.Add(result.Value);
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Inventory item created for variant {VariantId}.", cmd.ProductVariantId);
 
             return Result.Success();
         }

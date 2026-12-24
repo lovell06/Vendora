@@ -25,8 +25,6 @@ public static class RegisterUser
 
             if (emailResult.IsFailure)
             {
-                logger.LogWarning("Registration rejected: {code}.", emailResult.Error.Code);
-
                 return Result.Failure(emailResult.Error);
             }
 
@@ -36,15 +34,11 @@ public static class RegisterUser
 
             if (passwordResult.IsFailure)
             {
-                logger.LogWarning("Registration rejected: {code}.", passwordResult.Error.Code);
-
                 return passwordResult;
             }
 
             if (string.IsNullOrWhiteSpace(command.FullName))
             {
-                logger.LogWarning("Registration rejected because full name empty.");
-
                 return Result.Failure(new Error
                 {
                     Code = "full_name_empty",
@@ -55,8 +49,6 @@ public static class RegisterUser
 
             if (string.IsNullOrWhiteSpace(command.PhoneNumber))
             {
-                logger.LogWarning("Registration rejected because phone number empty.");
-
                 return Result.Failure(new Error
                 {
                     Code = "phone_number_empty",
@@ -67,8 +59,6 @@ public static class RegisterUser
 
             if (await accountRepository.ExistsByEmailAsync(email, cancellationToken))
             {
-                logger.LogWarning("Registration rejected because email already exists.");
-
                 return Result.Failure(new Error
                 {
                     Code = "email_existed",
@@ -106,9 +96,9 @@ public static class RegisterUser
                 UserId: account.Id,
                 UserEmail: account.Email.Value), utcNow);
 
-            var affectedRows = await unitOfWork.SaveChangesAsync(cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
 
-            logger.LogInformation("{affectedRows} rows affected.", affectedRows);
+            logger.LogInformation("Account {AccountId} registered.", account.Id);
 
             return Result.Success();
         }

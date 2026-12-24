@@ -18,8 +18,6 @@ public static class DeleteProduct
 
             if (product is null || product.IsDeleted)
             {
-                logger.LogWarning("Product delete rejected because product not found.");
-
                 return Result.Failure(new Error
                 {
                     Code = "product_delete.not_found",
@@ -31,6 +29,8 @@ public static class DeleteProduct
             product.Delete(utcNow);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Product {ProductId} deleted.", product.Id);
 
             return Result.Success();
         }

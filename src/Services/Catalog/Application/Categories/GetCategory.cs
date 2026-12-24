@@ -12,8 +12,7 @@ public static class GetCategory
     }
 
     public sealed class Handler(
-        IQueryService getCategoryQueryService,
-        ILogger<Handler> logger) : IQueryHandler<Query, Response>
+        IQueryService getCategoryQueryService) : IQueryHandler<Query, Response>
     {
         public async Task<Result<Response>> Handle(Query query, CancellationToken cancellationToken)
         {
@@ -21,8 +20,6 @@ public static class GetCategory
 
             if (response is null)
             {
-                logger.LogWarning("Category retrieval rejected because category not found.");
-
                 return Result<Response>.Failure(new Error
                 {
                     Code = "category_retrieval.not_found",

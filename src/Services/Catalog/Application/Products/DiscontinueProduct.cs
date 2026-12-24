@@ -18,10 +18,6 @@ public static class DiscontinueProduct
 
             if (product is null || product.IsDeleted)
             {
-                logger.LogWarning(
-                    "Product discontinue rejected because the product {reason}",
-                    product is null ? "does not exist." : "is deleted.");
-
                 return Result.Failure(new Error
                 {
                     Code = "product_discontinue.failed",
@@ -33,6 +29,8 @@ public static class DiscontinueProduct
             product.Discontinue(utcNow);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Product {ProductId} discontinued.", product.Id);
 
             return Result.Success();
         }

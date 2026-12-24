@@ -18,14 +18,14 @@ public static class CreateCategory
 
             if (createdCategoryResult.IsFailure)
             {
-                logger.LogWarning("Category creation failed: {ErrorCode}", createdCategoryResult.Error.Code);
-
                 return Result.Failure(createdCategoryResult.Error);
             }
 
             categoryRepository.Add(createdCategoryResult.Value);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Category {CategoryId} created.", createdCategoryResult.Value.Id);
 
             return Result.Success();
         }

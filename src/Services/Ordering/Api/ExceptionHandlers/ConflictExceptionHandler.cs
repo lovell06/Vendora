@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -28,8 +29,10 @@ public sealed class ConflictExceptionHandler(ILogger<ConflictExceptionHandler> l
             return false;
         
         logger.LogWarning(
-            "{Method} {Path} returned 409 ({Code}).", 
-            httpContext.Request.Method, httpContext.Request.Path, error.Code);
+            "{Method} {Path} returned 409 {ErrorCode}: {Reason} (TraceId {TraceId})",
+            httpContext.Request.Method, httpContext.Request.Path, error.Code,
+            (exception.InnerException as PostgresException)?.MessageText ?? exception.Message,
+            Activity.Current?.Id ?? httpContext.TraceIdentifier);
 
         await error.ToHttpResult().ExecuteAsync(httpContext);
 

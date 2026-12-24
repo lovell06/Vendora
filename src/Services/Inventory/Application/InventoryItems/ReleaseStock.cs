@@ -11,6 +11,7 @@ public static class ReleaseStock
     public sealed class Handler(
         IInventoryItemRepository inventoryItemRepository,
         IUnitOfWork unitOfWork,
+        ILogger<Handler> logger,
         TimeProvider clock) : ICommandHandler<Command>
     {
         public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
@@ -22,6 +23,9 @@ public static class ReleaseStock
                 cancellationToken: cancellationToken);
 
             var dict = cmd.Items.ToDictionary(i => i.ProductVariantId);
+
+            foreach (var variantId in dict.Keys.Except(inventoryItems.Select(i => i.ProductVariantId)))
+                logger.LogWarning("Variant {VariantId} has no inventory item. Its stock was not released.", variantId);
 
             foreach (var inventoryItem in inventoryItems)
             {

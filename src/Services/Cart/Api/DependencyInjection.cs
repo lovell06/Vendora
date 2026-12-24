@@ -13,6 +13,7 @@ public static class DependencyInjection
                 .AddApplicationAuthorization();
             
             services.AddVendoraProblemDetails();
+            services.AddAuthorizationLogging();
             services.AddExceptionHandler<ConflictExceptionHandler>();
             services.AddExceptionHandler<UnhandledExceptionHandler>();
             services.AddHealthChecks()

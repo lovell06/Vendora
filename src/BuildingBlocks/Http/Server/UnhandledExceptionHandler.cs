@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
@@ -20,20 +21,24 @@ public sealed class UnhandledExceptionHandler(ILogger<UnhandledExceptionHandler>
         // Malformed body, route or query. In Development minimal APIs throw this instead of returning 400.
         if (exception is BadHttpRequestException badRequest)
         {
-            logger.LogWarning(badRequest, "Bad request on {Method} {Path}",
-                httpContext.Request.Method, httpContext.Request.Path);
+            // No stack trace: it is always the framework's. For JSON, the inner exception names the field.
+            logger.LogInformation("Bad request on {Method} {Path}: {Reason} (TraceId {TraceId})",
+                httpContext.Request.Method, httpContext.Request.Path,
+                (badRequest.InnerException as JsonException ?? (Exception)badRequest).Message, TraceId(httpContext));
 
             await TypedResults.Problem(statusCode: badRequest.StatusCode).ExecuteAsync(httpContext);
             return true;
         }
 
-        logger.LogError(exception, "Unhandled on {Method} {Path} (TraceId {TraceId})",
+        logger.LogError(exception, "Unhandled exception on {Method} {Path} (TraceId {TraceId})",
             httpContext.Request.Method, httpContext.Request.Path,
-            Activity.Current?.Id ?? httpContext.TraceIdentifier);
+            TraceId(httpContext));
 
         await Error.Unexpected(ProblemCodes.Unexpected, exception.Message)
             .ToHttpResult()
             .ExecuteAsync(httpContext);
         return true;
     }
+
+    private static string TraceId(HttpContext httpContext) => Activity.Current?.Id ?? httpContext.TraceIdentifier;
 }

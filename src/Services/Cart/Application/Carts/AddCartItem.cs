@@ -10,7 +10,6 @@ public static class AddCartItem
         ICartRepository cartRepository,
         IUnitOfWork unitOfWork,
         ICatalogServiceClient catalogServiceClient,
-        ILogger<Handler> logger,
         TimeProvider clock) : ICommandHandler<Command>
     {
         public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
@@ -25,10 +24,6 @@ public static class AddCartItem
 
             if (cart is null)
             {
-                logger.LogWarning(
-                    "Item adding reject because user {UserId} has not initialized a cart.",
-                    cmd.UserId);
-                
                 return Result.Failure(new Error
                 {
                     Code = "cart_add_item.not_found",
@@ -41,11 +36,6 @@ public static class AddCartItem
             
             if (itemInCart is not null)
             {
-                logger.LogWarning(
-                    "Item {ProductId} previously added by User {UserId}.",
-                    cmd.ProductVariantId,
-                    cmd.UserId);
-
                 itemInCart.IncreaseQuantity(cmd.Quantity, utcNow);
             }
             else

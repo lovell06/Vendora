@@ -28,8 +28,7 @@ public static class ListProducts
     }
 
     public sealed class Handler(
-        IQueryService queryService,
-        ILogger<Handler> logger) : IQueryHandler<Query, Response>
+        IQueryService queryService) : IQueryHandler<Query, Response>
     {
         public async Task<Result<Response>> Handle(Query query, CancellationToken cancellationToken)
         {
@@ -37,8 +36,6 @@ public static class ListProducts
 
             if (response is null)
             {
-                logger.LogWarning("List products rejected because category does not exist.");
-
                 return Result<Response>.Failure(new Error
                 {
                     Code = "list_product.failed",

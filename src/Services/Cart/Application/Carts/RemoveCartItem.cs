@@ -7,7 +7,6 @@ public static class RemoveCartItem
     public sealed class Handler(
     ICartRepository cartRepository,
     IUnitOfWork unitOfWork,
-    ILogger<Handler> logger,
     TimeProvider clock) : ICommandHandler<Command>
     {
         public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
@@ -18,10 +17,6 @@ public static class RemoveCartItem
 
             if (cart is null)
             {
-                logger.LogWarning(
-                    "Item removing reject because user {UserId} has not initialized a cart.",
-                    cmd.UserId);
-                
                 return Result.Failure(new Error
                 {
                     Code = "cart_remove_item.not_found",
@@ -34,10 +29,6 @@ public static class RemoveCartItem
             
             if (removedItem is null)
             {
-                logger.LogInformation(
-                    "Item {ProductId} has not added to cart.",
-                    cmd.ProductVariantId);
-                
                 return Result.Success();
             }
 

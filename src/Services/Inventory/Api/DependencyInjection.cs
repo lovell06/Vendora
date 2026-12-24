@@ -23,6 +23,7 @@ public static class DependencyInjection
                         : OpenApiOptions.CreateDefaultSchemaReferenceId(info);
                 })
                 .AddVendoraProblemDetails()
+                .AddAuthorizationLogging()
                 .AddExceptionHandler<ConflictExceptionHandler>()
                 .AddExceptionHandler<UnhandledExceptionHandler>();
         }

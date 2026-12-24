@@ -22,8 +22,6 @@ public static class AdjustInventoryItem
 
             if (inventoryItem is null)
             {
-                logger.LogWarning("Inventory Items Adjustment rejected because: Product is not existed.");
-
                 return Result.Failure(new Error
                 {
                     Code = "inventory_items_adjustment.not_found",
@@ -41,22 +39,20 @@ public static class AdjustInventoryItem
 
             if (createdAdjustmentResult.IsFailure)
             {
-                logger.LogWarning("Inventory Items Adjustment rejected because: Product is not existed.");
-
                 return Result.Failure(createdAdjustmentResult.Error);
             }
 
             var adjustmentResult = inventoryItem.AdjustStock(createdAdjustmentResult.Value, utcNow);
             if (adjustmentResult.IsFailure)
             {
-                logger.LogWarning(
-                    "Inventory Items Adjustment rejected because: {error}",
-                    adjustmentResult.Error.Message);
-
                 return Result.Failure(adjustmentResult.Error);
             }
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation(
+                "Stock of inventory item {InventoryItemId} changed by {QuantityChange} by user {UserId}.",
+                cmd.InventoryItemId, cmd.QuantityChange, cmd.CreatedBy);
 
             return Result.Success();
         }

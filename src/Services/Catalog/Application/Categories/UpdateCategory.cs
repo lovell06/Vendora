@@ -18,8 +18,6 @@ public static class UpdateCategory
 
             if (category is null)
             {
-                logger.LogWarning("Cateogory update rejected because category does not exist.");
-
                 return Result.Failure(new Error
                 {
                     Code = "category_update.failed",
@@ -31,6 +29,8 @@ public static class UpdateCategory
             category.Rename(cmd.Name, utcNow);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Category {CategoryId} updated.", category.Id);
 
             return Result.Success();
         }

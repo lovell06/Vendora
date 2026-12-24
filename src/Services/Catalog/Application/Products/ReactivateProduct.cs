@@ -18,10 +18,6 @@ public static class ReactivateProduct
 
             if (product is null || product.IsDeleted)
             {
-                logger.LogWarning(
-                    "Product activate rejected because the product {reason}",
-                    product is null ? "does not exist." : "is deleted.");
-
                 return Result.Failure(new Error
                 {
                     Code = "product_activate.failed",
@@ -33,6 +29,8 @@ public static class ReactivateProduct
             product.Reactivate(utcNow);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Product {ProductId} reactivated.", product.Id);
 
             return Result.Success();
         }

@@ -7,6 +7,7 @@ public static class PrepareOrder
     public sealed class Handler(
         IOrderRepository orderRepository,
         IUnitOfWork unitOfWork,
+        ILogger<Handler> logger,
         TimeProvider clock) : ICommandHandler<Command>
     {
         public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
@@ -29,6 +30,8 @@ public static class PrepareOrder
                 return Result.Failure(prepareOrderResult.Error);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Order {OrderId} is now {Status}.", order.Id, order.Status);
 
             return Result.Success();
         }

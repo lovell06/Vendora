@@ -51,15 +51,13 @@ public static class ReserveInventoryItems
                 catch (ConcurrencyConflictException) when (attempt < MaxAttempts)
                 {
                     logger.LogInformation(
-                        "Reserve conflict, retrying {attempt}/{maxAttempt} times.", attempt, MaxAttempts);
+                        "Stock changed while reserving. Retrying after attempt {Attempt} of {MaxAttempts}.",
+                        attempt, MaxAttempts);
 
                     await Task.Delay(TimeSpan.FromMilliseconds(Random.Shared.Next(1, 50) * attempt), cancellationToken);
                 }
                 catch (ConcurrencyConflictException)
                 {
-                    logger.LogWarning(
-                        "Reserve conflicted {maxAttempt} times.", MaxAttempts);
-
                     return Result.Failure(Errors.ConcurrencyConflict);
                 }
             }

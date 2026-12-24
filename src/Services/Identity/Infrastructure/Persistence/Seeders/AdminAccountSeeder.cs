@@ -16,9 +16,10 @@ public static class AdminAccountSeeder
         if (AdminExists(existingAccount, provider))
             return;
 
-        AddAdmin(context, provider, configuration, email);
+        var account = AddAdmin(context, provider, configuration, email);
 
         context.SaveChanges();
+        LogCreated(provider, account);
     }
 
     public static async Task SeedAsync(DbContext context, IServiceProvider provider, IConfiguration configuration, CancellationToken cancellationToken)
@@ -35,9 +36,10 @@ public static class AdminAccountSeeder
         if (AdminExists(existingAccount, provider))
             return;
 
-        AddAdmin(context, provider, configuration, email);
+        var account = AddAdmin(context, provider, configuration, email);
 
         await context.SaveChangesAsync(cancellationToken);
+        LogCreated(provider, account);
     }
 
     private static EmailAddress GetEmail(IConfiguration configuration)
@@ -58,12 +60,12 @@ public static class AdminAccountSeeder
             throw new InvalidOperationException("AdminAccount:Email belongs to a non-admin account.");
 
         provider.GetRequiredService<ILogger<ApplicationDbContext>>()
-            .LogWarning("This admin account existed.");
+            .LogInformation("Admin account {AccountId} already exists. Nothing to seed.", existingAccount.Id);
 
         return true;
     }
 
-    private static void AddAdmin(DbContext context, IServiceProvider provider, IConfiguration configuration, EmailAddress email)
+    private static Account AddAdmin(DbContext context, IServiceProvider provider, IConfiguration configuration, EmailAddress email)
     {
         var utcNow = provider.GetRequiredService<TimeProvider>().GetUtcNow();
         var password = GetRequiredValue(configuration, "Password");
@@ -85,6 +87,14 @@ public static class AdminAccountSeeder
 
         context.Set<Account>().Add(account);
         context.Set<User>().Add(createdUserResult.Value);
+
+        return account;
+    }
+
+    private static void LogCreated(IServiceProvider provider, Account account)
+    {
+        provider.GetRequiredService<ILogger<ApplicationDbContext>>()
+            .LogInformation("Admin account {AccountId} created.", account.Id);
     }
 
     private static string GetRequiredValue(IConfiguration configuration, string key)

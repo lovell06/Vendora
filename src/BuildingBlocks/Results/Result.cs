@@ -1,6 +1,6 @@
 namespace Vendora.BuildingBlocks.Results;
 
-public class Result
+public class Result : IResultBase
 {
     public bool IsSuccess { get; init; }
     public bool IsFailure => !IsSuccess;
@@ -26,7 +26,7 @@ public class Result
     }
 }
 
-public class Result<T>
+public class Result<T> : IResultBase
 {
     public bool IsSuccess { get; init; }
     public bool IsFailure => !IsSuccess;

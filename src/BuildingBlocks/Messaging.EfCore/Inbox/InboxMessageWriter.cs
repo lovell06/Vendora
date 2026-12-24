@@ -43,7 +43,15 @@ public sealed class InboxMessageWriter<TDbContext>(
                 }
             })
         {
-            logger.LogWarning("Message {id} received.", inboxMessage.Id);
+            // The broker may deliver a message more than once.
+            logger.LogInformation(
+                "Message {MessageId} ({MessageType}) was already received. Ignored.", envelope.Id, envelope.Type);
+            return;
         }
+
+        if (envelope.Error is not null)
+            logger.LogError(
+                "Message {MessageId} ({MessageType}) cannot be read and will not be processed: {Reason}",
+                envelope.Id, envelope.Type, envelope.Error);
     }
 }

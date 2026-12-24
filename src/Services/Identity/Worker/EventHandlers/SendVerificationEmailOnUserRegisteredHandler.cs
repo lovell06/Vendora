@@ -7,7 +7,8 @@ namespace Vendora.Services.Identity.Worker.EventHandlers;
 public sealed class SendVerificationEmailOnUserRegisteredHandler(
     IEmailVerificationTokenProvider emailVerificationTokenProvider,
     IEmailSender sender,
-    IOptions<WebOptions> webOptions) : IIntegrationEventHandler<UserRegisteredEvent>
+    IOptions<WebOptions> webOptions,
+    ILogger<SendVerificationEmailOnUserRegisteredHandler> logger) : IIntegrationEventHandler<UserRegisteredEvent>
 {
     public async Task HandleAsync(UserRegisteredEvent @event, CancellationToken ct)
     {
@@ -28,5 +29,7 @@ public sealed class SendVerificationEmailOnUserRegisteredHandler(
             body: VerificationEmail.PlainText(@event.UserEmail, verifyUrl, ttl),
             cancellationToken: ct,
             htmlBody: VerificationEmail.Html(@event.UserEmail, verifyUrl, ttl));
+
+        logger.LogInformation("Verification email sent to account {AccountId}.", @event.UserId);
     }
 }

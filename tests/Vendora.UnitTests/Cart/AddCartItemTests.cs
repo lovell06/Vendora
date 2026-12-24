@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Vendora.BuildingBlocks.Results;
 using Vendora.Services.Cart.Application.Abstractions.Clients;
@@ -60,7 +59,7 @@ public sealed class AddCartItemTests
     private Task<Result> AddAsync(int quantity)
     {
         var handler = new AddCartItem.Handler(
-            _carts, _unitOfWork, _catalog, NullLogger<AddCartItem.Handler>.Instance, TimeProvider.System);
+            _carts, _unitOfWork, _catalog, TimeProvider.System);
 
         return handler.Handle(
             new AddCartItem.Command(UserId, VariantId, quantity),

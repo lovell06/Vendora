@@ -12,8 +12,7 @@ public static class CheckInventoryAvailability
     }
 
     public sealed class Handler(
-        IQueryService queryService,
-        ILogger<Handler> logger) : IQueryHandler<Query, Response>
+        IQueryService queryService) : IQueryHandler<Query, Response>
     {
         public async Task<Result<Response>> Handle(Query query, CancellationToken cancellationToken)
         {
@@ -21,8 +20,6 @@ public static class CheckInventoryAvailability
 
             if (response is null)
             {
-                logger.LogWarning("Check Availability rejected because product is not existed.");
-
                 return Result<Response>.Failure(new Error
                 {
                     Code = "check_availability.not_found",

@@ -18,6 +18,7 @@ public static class CancelOrder
         IOrderRepository orderRepository,
         IUnitOfWork unitOfWork,
         IIntegrationEventOutbox integrationEventOutbox,
+        ILogger<Handler> logger,
         TimeProvider clock) : ICommandHandler<Command>
     {
         public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
@@ -48,6 +49,8 @@ public static class CancelOrder
             }, utcNow);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Order {OrderId} cancelled by user {UserId}.", order.Id, order.UserId);
 
             return Result.Success();
         }
