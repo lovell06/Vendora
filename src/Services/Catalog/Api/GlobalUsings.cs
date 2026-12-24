@@ -7,6 +7,7 @@ global using Microsoft.IdentityModel.Tokens;
 global using Scalar.AspNetCore;
 global using Vendora.BuildingBlocks.Messaging.Abstractions;
 global using Vendora.BuildingBlocks.Messaging.TypeRegistry;
+global using Vendora.BuildingBlocks.Http;
 global using Vendora.BuildingBlocks.Results;
 global using Vendora.Services.Catalog.Api;
 global using Vendora.Services.Catalog.Api.Categories;
