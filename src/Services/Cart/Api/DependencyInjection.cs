@@ -82,7 +82,14 @@ public static class DependencyInjection
 
         internal IServiceCollection AddApplicationAuthorization()
         {
-            return services.AddAuthorization();
+            return services.AddAuthorization(options =>
+            {
+                options.AddPolicy(AuthorizationPolicies.Customer, policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+                    policy.RequireRole(RoleNames.Customer);
+                });
+            });
         }
     }
 }

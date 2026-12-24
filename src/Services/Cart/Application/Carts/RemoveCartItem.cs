@@ -9,10 +9,14 @@ public static class RemoveCartItem
     IUnitOfWork unitOfWork,
     TimeProvider clock) : ICommandHandler<Command>
     {
-        public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
+        // Does not ask Catalog, so that an item that is no longer on sale can still be removed.
+        public Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
         {
-            var utcNow = clock.GetUtcNow();
+            return unitOfWork.SaveWithRetryAsync(() => RemoveAsync(cmd, cancellationToken), cancellationToken);
+        }
 
+        private async Task<Result> RemoveAsync(Command cmd, CancellationToken cancellationToken)
+        {
             var cart = await cartRepository.GetWithItemsAsync(cmd.UserId, cancellationToken);
 
             if (cart is null)
@@ -32,9 +36,7 @@ public static class RemoveCartItem
                 return Result.Success();
             }
 
-            cart.RemoveItem(removedItem, utcNow);
-
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            cart.RemoveItem(removedItem, clock.GetUtcNow());
 
             return Result.Success();
         }

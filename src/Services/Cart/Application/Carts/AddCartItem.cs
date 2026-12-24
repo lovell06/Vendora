@@ -14,12 +14,18 @@ public static class AddCartItem
     {
         public async Task<Result> Handle(Command cmd, CancellationToken cancellationToken)
         {
-            var utcNow = clock.GetUtcNow();
+            var variantResult = await catalogServiceClient.GetVariantAsync(cmd.ProductVariantId, cancellationToken);
+            if (variantResult.IsFailure)
+                return Result.Failure(variantResult.Error);
 
-            var isProductExists = await catalogServiceClient.ProductExistsByIdAsync(cmd.ProductVariantId, cancellationToken);
-            if (isProductExists.IsFailure)
-                return Result.Failure(isProductExists.Error);
+            if (!variantResult.Value.IsPurchasable)
+                return Result.Failure(CartErrors.ItemUnavailable);
 
+            return await unitOfWork.SaveWithRetryAsync(() => AddAsync(cmd, cancellationToken), cancellationToken);
+        }
+
+        private async Task<Result> AddAsync(Command cmd, CancellationToken cancellationToken)
+        {
             var cart = await cartRepository.GetWithItemsAsync(cmd.UserId, cancellationToken);
 
             if (cart is null)
@@ -32,28 +38,7 @@ public static class AddCartItem
                 });
             }
 
-            var itemInCart = cart.Items.SingleOrDefault(i => i.ProductVariantId == cmd.ProductVariantId);
-            
-            if (itemInCart is not null)
-            {
-                itemInCart.IncreaseQuantity(cmd.Quantity, utcNow);
-            }
-            else
-            {
-                var createItemResult = CartItem.Create(
-                    productVariantId: cmd.ProductVariantId,
-                    quantity: cmd.Quantity,
-                    createdAt: utcNow);
-
-                if (createItemResult.IsFailure)
-                    return Result.Failure(createItemResult.Error);
-
-                cart.AddItem(createItemResult.Value, utcNow);
-            }
-
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-
-            return Result.Success();
+            return cart.AddItem(cmd.ProductVariantId, cmd.Quantity, clock.GetUtcNow());
         }
     }
 }

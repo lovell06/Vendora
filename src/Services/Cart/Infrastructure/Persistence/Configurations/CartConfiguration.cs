@@ -24,6 +24,9 @@ public sealed class CartConfiguration : IEntityTypeConfiguration<CartAggregate>
             .HasColumnName("updated_at")
             .IsRequired(false);
 
+        // Maps to xmin, which PostgreSQL changes on every update of the row.
+        builder.Property(cart => cart.Version).IsRowVersion();
+
         builder.HasMany(cart => cart.Items)
             .WithOne()
             .HasForeignKey(item => item.CartId)

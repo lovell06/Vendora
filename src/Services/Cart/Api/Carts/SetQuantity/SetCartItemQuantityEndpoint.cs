@@ -9,7 +9,7 @@ public static class SetCartItemQuantityEndpoint
         public void MapSetCartItemQuantityEndpoint()
         {
             carts.MapPatch(SetCartItemQuantityRequest.Pattern, Handle)
-                .RequireAuthorization();
+                .RequireAuthorization(AuthorizationPolicies.Customer);
         }
     }
 
