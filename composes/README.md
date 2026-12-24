@@ -143,6 +143,24 @@ Stop the stack with `docker compose down`. PostgreSQL, RabbitMQ, and Azurite (`a
 
 To inspect event processing, query the service databases: `outbox_messages` (unpublished rows have `processed_at IS NULL`; `last_error` and `next_attempt_at` show retries) and `inbox_messages` (failed rows have `last_error`; rows with `dead_at` set are not retried).
 
+## Logs
+
+`docker compose logs -f <container>` shows what each service did. Every rejected or failed command has one line with its name, error code and `TraceId`, the same value as `traceId` in the API response:
+
+```text
+info: Vendora.BuildingBlocks.Cqrs.RequestLoggingBehavior[0]
+      PlaceOrder rejected: Validation inventory_item.insufficient_available_stock (TraceId 00-09c4…-00)
+```
+
+| Level | Used for |
+| --- | --- |
+| `Error` | Something is broken: an unhandled exception, another service failing, a message that will not be retried |
+| `Warning` | Worth a look: a 409 from the database, a user without the required role, a message that will be retried |
+| `Information` | Changes to business data, and rejected commands |
+| `Debug` | Rejected reads, such as an unknown product ID |
+
+SQL statements and outgoing HTTP calls are not logged. Database errors are reported once, by the code that handles them. To see the SQL of a service, set `Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command=Information` in one of its environment files.
+
 ## Troubleshooting
 
 | Symptom | What to check |
