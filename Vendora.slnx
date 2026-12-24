@@ -49,6 +49,11 @@
   <Folder Name="/ApiGateway/">
     <Project Path="src/ApiGateway/Vendora.ApiGateway.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vendora.IntegrationTests/Vendora.IntegrationTests.csproj" />
+    <Project Path="tests/Vendora.TestSupport/Vendora.TestSupport.csproj" />
+    <Project Path="tests/Vendora.UnitTests/Vendora.UnitTests.csproj" />
+  </Folder>
   <Folder Name="/Web/">
     <Project Path="src/Web/Vendora.Web.csproj" />
   </Folder>
