@@ -45,17 +45,21 @@ public class Account
     public Result EnsureCanSignIn()
     {
         if (Status is AccountStatus.Suspended)
+        {
             return Result.Failure(Error.Forbidden(
                 code: "login.account_suspended",
                 message: "This account is suspended."));
+        }
 
         if (Status is not AccountStatus.Active)
             return Result.Failure(Error.Unauthorized());
 
         if (!IsEmailVerified)
+        {
             return Result.Failure(Error.Forbidden(
                 code: "login.email_not_verified",
                 message: "Email is not verified."));
+        }
 
         return Result.Success();
     }
@@ -70,7 +74,7 @@ public class Account
     {
         if (EmailVerifiedAt.HasValue)
             return;
-        
+
         EmailVerifiedAt = verifiedAt;
         UpdatedAt = verifiedAt;
     }
@@ -79,7 +83,7 @@ public class Account
     {
         if (Status is AccountStatus.Deleted)
             return;
-        
+
         Status = AccountStatus.Deleted;
         UpdatedAt = updatedAt;
     }
@@ -95,15 +99,15 @@ public class Account
                     Message = "Cannot suspend a deleted account.",
                     Type = ErrorType.Conflict
                 });
-            
+
             case AccountStatus.Suspended:
                 return Result.Success();
-            
+
             case AccountStatus.Active:
                 Status = AccountStatus.Suspended;
                 UpdatedAt = updatedAt;
                 return Result.Success();
-            
+
             default:
                 throw new ArgumentOutOfRangeException(
                     nameof(Status),
@@ -123,15 +127,15 @@ public class Account
                     Message = "Cannot restore a suspended account.",
                     Type = ErrorType.Conflict
                 });
-            
+
             case AccountStatus.Active:
                 return Result.Success();
-            
+
             case AccountStatus.Deleted:
                 Status = AccountStatus.Active;
                 UpdatedAt = updatedAt;
                 return Result.Success();
-            
+
             default:
                 throw new ArgumentOutOfRangeException(
                     nameof(Status),
@@ -151,15 +155,15 @@ public class Account
                     Message = "Cannot reactivate a deleted account.",
                     Type = ErrorType.Conflict
                 });
-            
+
             case AccountStatus.Active:
                 return Result.Success();
-            
+
             case AccountStatus.Suspended:
                 Status = AccountStatus.Active;
                 UpdatedAt = updatedAt;
                 return Result.Success();
-            
+
             default:
                 throw new ArgumentOutOfRangeException(
                     nameof(Status),
