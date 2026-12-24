@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 640" role="img" aria-labelledby="t d">
+<title id="t">Vendora architecture</title>
+<desc id="d">Web and HTTP clients call the API Gateway, which routes to Identity, Catalog, Cart, Inventory and Ordering. Workers exchange events through RabbitMQ. Data lives in PostgreSQL, Redis and Azure Blob Storage.</desc>
+<style>
+text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:#0F172A}
+.b{font-weight:600} .h{font-weight:600;font-size:15px} .m{fill:#475569} .a{fill:#1E40AF} .on{fill:#FFFFFF} .ok{fill:#1E6B3A} .er{fill:#991B1B} .c{text-anchor:middle} .r{text-anchor:end}
+.k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:12.5px}
+.bg{fill:#F8FAFC;stroke:#CBD5E1} .card{fill:#FFFFFF;stroke:#CBD5E1} .soft{fill:#EFF6FF} .pri{fill:#2563EB} .okb{fill:#DDF3E3} .erb{fill:#FEF2F2}
+.e{fill:none;stroke:#64748B;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#2563EB;stroke-width:2} .hd{fill:#64748B} .hp{fill:#2563EB}
+</style><defs><marker id="h" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path class="hd" d="M0 0L8 4L0 8z"/></marker><marker id="hp" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="hp" d="M0 0L9 4.5L0 9z"/></marker></defs>
+<rect x=".5" y=".5" width="879" height="639" rx="16" class="bg"/>
+<rect x="24" y="24" width="404" height="58" rx="10" class="card"/>
+<text x="44" y="48" class="h">Blazor storefront and admin</text>
+<text x="44" y="68" class="m">Runs outside Compose, port 5111</text>
+<rect x="452" y="24" width="404" height="58" rx="10" class="card"/>
+<text x="472" y="48" class="h">Other HTTP clients</text>
+<text x="472" y="68" class="m">Scalar API reference at /scalar</text>
+<path d="M226 82V112" class="ep" marker-end="url(#hp)"/>
+<path d="M654 82V112" class="ep" marker-end="url(#hp)"/>
+<rect x="24" y="114" width="832" height="58" rx="10" class="pri"/>
+<text x="44" y="138" class="h on">API Gateway</text>
+<text x="44" y="158" class="on">YARP, port 8080</text>
+<text x="836" y="138" class="on r">Validates JWTs and rejects tokens revoked at logout</text>
+<text x="836" y="158" class="on r">Serves product images from /media</text>
+<path d="M104 172V200" class="ep" marker-end="url(#hp)"/>
+<rect x="24" y="202" width="160" height="216" rx="10" class="card"/>
+<text x="38" y="228" class="h">Identity</text>
+<text x="38" y="250" class="m">Accounts, sign-in,</text>
+<text x="38" y="267" class="m">email verification</text>
+<rect x="38" y="282" width="60" height="24" rx="6" class="soft"/>
+<text x="68" y="298" class="a b c">Api</text>
+<rect x="106" y="282" width="64" height="24" rx="6" class="soft"/>
+<text x="138" y="298" class="a b c">Worker</text>
+<text x="38" y="330" class="m">Calls over HTTP</text>
+<text x="38" y="347" class="b">None</text>
+<text x="38" y="386" class="m">Events</text>
+<text x="38" y="403" class="b">Sends and receives</text>
+<path d="M92 418V448" class="e d" marker-end="url(#h)"/>
+<path d="M116 448V420" class="e d" marker-end="url(#h)"/>
+<path d="M272 172V200" class="ep" marker-end="url(#hp)"/>
+<rect x="192" y="202" width="160" height="216" rx="10" class="card"/>
+<text x="206" y="228" class="h">Catalog</text>
+<text x="206" y="250" class="m">Products, variants,</text>
+<text x="206" y="267" class="m">categories, images</text>
+<rect x="206" y="282" width="60" height="24" rx="6" class="soft"/>
+<text x="236" y="298" class="a b c">Api</text>
+<rect x="274" y="282" width="64" height="24" rx="6" class="soft"/>
+<text x="306" y="298" class="a b c">Worker</text>
+<text x="206" y="330" class="m">Calls over HTTP</text>
+<text x="206" y="347" class="b">Inventory</text>
+<text x="206" y="386" class="m">Events</text>
+<text x="206" y="403" class="b">Sends</text>
+<path d="M272 418V448" class="e d" marker-end="url(#h)"/>
+<path d="M440 172V200" class="ep" marker-end="url(#hp)"/>
+<rect x="360" y="202" width="160" height="216" rx="10" class="card"/>
+<text x="374" y="228" class="h">Cart</text>
+<text x="374" y="250" class="m">Cart items and</text>
+<text x="374" y="267" class="m">quantities</text>
+<rect x="374" y="282" width="60" height="24" rx="6" class="soft"/>
+<text x="404" y="298" class="a b c">Api</text>
+<rect x="442" y="282" width="64" height="24" rx="6" class="soft"/>
+<text x="474" y="298" class="a b c">Worker</text>
+<text x="374" y="330" class="m">Calls over HTTP</text>
+<text x="374" y="347" class="b">Catalog</text>
+<text x="374" y="386" class="m">Events</text>
+<text x="374" y="403" class="b">Receives</text>
+<path d="M440 448V420" class="e d" marker-end="url(#h)"/>
+<path d="M608 172V200" class="ep" marker-end="url(#hp)"/>
+<rect x="528" y="202" width="160" height="216" rx="10" class="card"/>
+<text x="542" y="228" class="h">Inventory</text>
+<text x="542" y="250" class="m">Stock, adjustments,</text>
+<text x="542" y="267" class="m">reservations</text>
+<rect x="542" y="282" width="60" height="24" rx="6" class="soft"/>
+<text x="572" y="298" class="a b c">Api</text>
+<rect x="610" y="282" width="64" height="24" rx="6" class="soft"/>
+<text x="642" y="298" class="a b c">Worker</text>
+<text x="542" y="330" class="m">Calls over HTTP</text>
+<text x="542" y="347" class="b">None</text>
+<text x="542" y="386" class="m">Events</text>
+<text x="542" y="403" class="b">Receives</text>
+<path d="M608 448V420" class="e d" marker-end="url(#h)"/>
+<path d="M776 172V200" class="ep" marker-end="url(#hp)"/>
+<rect x="696" y="202" width="160" height="216" rx="10" class="card"/>
+<text x="710" y="228" class="h">Ordering</text>
+<text x="710" y="250" class="m">Order placement</text>
+<text x="710" y="267" class="m">and lifecycle</text>
+<rect x="710" y="282" width="60" height="24" rx="6" class="soft"/>
+<text x="740" y="298" class="a b c">Api</text>
+<rect x="778" y="282" width="64" height="24" rx="6" class="soft"/>
+<text x="810" y="298" class="a b c">Worker</text>
+<text x="710" y="330" class="m">Calls over HTTP</text>
+<text x="710" y="347" class="b">Cart, Catalog,</text>
+<text x="710" y="364" class="b">Inventory</text>
+<text x="710" y="386" class="m">Events</text>
+<text x="710" y="403" class="b">Sends</text>
+<path d="M776 418V448" class="e d" marker-end="url(#h)"/>
+<rect x="24" y="450" width="832" height="46" rx="10" class="card"/>
+<text x="44" y="478" class="h">RabbitMQ</text>
+<text x="836" y="478" class="m r">vendora.events topic exchange, one quorum queue per consuming service</text>
+<rect x="24" y="512" width="270" height="80" rx="10" class="card"/>
+<text x="40" y="537" class="h">PostgreSQL</text>
+<text x="40" y="559" class="m">One connection string per service,</text>
+<text x="40" y="577" class="m">with its own outbox or inbox</text>
+<rect x="305" y="512" width="270" height="80" rx="10" class="card"/>
+<text x="321" y="537" class="h">Redis</text>
+<text x="321" y="559" class="m">Token and email verification state,</text>
+<text x="321" y="577" class="m">used by Identity and the Gateway</text>
+<rect x="586" y="512" width="270" height="80" rx="10" class="card"/>
+<text x="602" y="537" class="h">Azure Blob Storage</text>
+<text x="602" y="559" class="m">Catalog product images,</text>
+<text x="602" y="577" class="m">emulated by Azurite locally</text>
+<path d="M24 618H60" class="ep"/><text x="68" y="622" class="m">HTTP</text>
+<path d="M130 618H166" class="e d"/><text x="174" y="622" class="m">Events, sent and received by Workers</text>
+</svg>

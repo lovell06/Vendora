@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 372" role="img" aria-labelledby="t d">
+<title id="t">Integration events</title>
+<desc id="d">identity.customer-registered goes to Identity and Cart; catalog.product-variant-added to Inventory; ordering.order-placed to Cart; ordering.order-cancelled to Inventory.</desc>
+<style>
+text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:#F8FAFC}
+.b{font-weight:600} .h{font-weight:600;font-size:15px} .m{fill:#A9B6C9} .a{fill:#DBEAFE} .on{fill:#0B0F19} .ok{fill:#8DD9A4} .er{fill:#FECACA} .c{text-anchor:middle} .r{text-anchor:end}
+.k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:12.5px}
+.bg{fill:#0B0F19;stroke:#334155} .card{fill:#111827;stroke:#334155} .soft{fill:#172A54} .pri{fill:#60A5FA} .okb{fill:#1B3A25} .erb{fill:#450A0A}
+.e{fill:none;stroke:#94A3B8;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#60A5FA;stroke-width:2} .hd{fill:#94A3B8} .hp{fill:#60A5FA}
+</style><defs><marker id="h" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path class="hd" d="M0 0L8 4L0 8z"/></marker><marker id="hp" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="hp" d="M0 0L9 4.5L0 9z"/></marker></defs>
+<rect x=".5" y=".5" width="879" height="371" rx="16" class="bg"/>
+<text x="24" y="36" class="m b">Published by</text>
+<text x="200" y="36" class="m b">Routing key</text>
+<text x="520" y="36" class="m b">Handled by</text>
+<rect x="24" y="80.0" width="130" height="48" rx="10" class="card"/>
+<text x="89" y="109.0" class="h c">Identity</text>
+<path d="M154 104.0H200" class="e"/><rect x="200" y="87.0" width="250" height="34" rx="17" class="soft"/>
+<text x="325" y="109.0" class="k a c">identity.customer-registered</text>
+<path d="M450 104.0H470Q484 104.0 484 90.0V90Q484 76 498 76H518" class="e" marker-end="url(#h)"/>
+<rect x="520" y="52" width="336" height="48" rx="10" class="card"/>
+<text x="536" y="81" class="b">Identity</text>
+<text x="612" y="81" class="m">Emails the verification link</text>
+<path d="M450 104.0H470Q484 104.0 484 118.0V118Q484 132 498 132H518" class="e" marker-end="url(#h)"/>
+<rect x="520" y="108" width="336" height="48" rx="10" class="card"/>
+<text x="536" y="137" class="b">Cart</text>
+<text x="612" y="137" class="m">Creates an empty cart</text>
+<rect x="24" y="172.0" width="130" height="48" rx="10" class="card"/>
+<text x="89" y="201.0" class="h c">Catalog</text>
+<path d="M154 196.0H200" class="e"/><rect x="200" y="179.0" width="250" height="34" rx="17" class="soft"/>
+<text x="325" y="201.0" class="k a c">catalog.product-variant-added</text>
+<path d="M450 196.0H518" class="e" marker-end="url(#h)"/>
+<rect x="520" y="172" width="336" height="48" rx="10" class="card"/>
+<text x="536" y="201" class="b">Inventory</text>
+<text x="612" y="201" class="m">Creates the stock record</text>
+<rect x="24" y="236.0" width="130" height="48" rx="10" class="card"/>
+<text x="89" y="265.0" class="h c">Ordering</text>
+<path d="M154 260.0H200" class="e"/><rect x="200" y="243.0" width="250" height="34" rx="17" class="soft"/>
+<text x="325" y="265.0" class="k a c">ordering.order-placed</text>
+<path d="M450 260.0H518" class="e" marker-end="url(#h)"/>
+<rect x="520" y="236" width="336" height="48" rx="10" class="card"/>
+<text x="536" y="265" class="b">Cart</text>
+<text x="612" y="265" class="m">Removes the ordered items</text>
+<rect x="24" y="300.0" width="130" height="48" rx="10" class="card"/>
+<text x="89" y="329.0" class="h c">Ordering</text>
+<path d="M154 324.0H200" class="e"/><rect x="200" y="307.0" width="250" height="34" rx="17" class="soft"/>
+<text x="325" y="329.0" class="k a c">ordering.order-cancelled</text>
+<path d="M450 324.0H518" class="e" marker-end="url(#h)"/>
+<rect x="520" y="300" width="336" height="48" rx="10" class="card"/>
+<text x="536" y="329" class="b">Inventory</text>
+<text x="612" y="329" class="m">Releases reserved stock</text>
+</svg>

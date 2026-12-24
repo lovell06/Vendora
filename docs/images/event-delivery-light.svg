@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" role="img" aria-labelledby="t d">
+<title id="t">Transactional outbox and inbox</title>
+<desc id="d">A use case saves business data and an event together. A Worker publishes it to RabbitMQ. The receiving Worker stores it in its inbox, then handles it in one transaction, with retries.</desc>
+<style>
+text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:#0F172A}
+.b{font-weight:600} .h{font-weight:600;font-size:15px} .m{fill:#475569} .a{fill:#1E40AF} .on{fill:#FFFFFF} .ok{fill:#1E6B3A} .er{fill:#991B1B} .c{text-anchor:middle} .r{text-anchor:end}
+.k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:12.5px}
+.bg{fill:#F8FAFC;stroke:#CBD5E1} .card{fill:#FFFFFF;stroke:#CBD5E1} .soft{fill:#EFF6FF} .pri{fill:#2563EB} .okb{fill:#DDF3E3} .erb{fill:#FEF2F2}
+.e{fill:none;stroke:#64748B;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#2563EB;stroke-width:2} .hd{fill:#64748B} .hp{fill:#2563EB}
+</style><defs><marker id="h" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path class="hd" d="M0 0L8 4L0 8z"/></marker><marker id="hp" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="hp" d="M0 0L9 4.5L0 9z"/></marker></defs>
+<rect x=".5" y=".5" width="879" height="429" rx="16" class="bg"/>
+<text x="24" y="36" class="m b">Sending service</text>
+<rect x="24" y="50" width="256" height="112" rx="10" class="card"/>
+<circle cx="48" cy="76" r="11" class="pri"/><text x="48" y="80.5" class="on b c">1</text>
+<text x="68" y="81" class="h">Use case commits</text>
+<text x="40" y="108" class="m">Business data and the event row</text>
+<text x="40" y="127" class="m">are saved in one transaction</text>
+<text x="40" y="146" class="k">outbox_messages</text>
+<path d="M280 106H310" class="ep" marker-end="url(#hp)"/>
+<rect x="312" y="50" width="256" height="112" rx="10" class="card"/>
+<circle cx="336" cy="76" r="11" class="pri"/><text x="336" y="80.5" class="on b c">2</text>
+<text x="356" y="81" class="h">Worker publishes</text>
+<text x="328" y="108" class="m">Reads due rows every second,</text>
+<text x="328" y="127" class="m">up to 50 at a time, and</text>
+<text x="328" y="146" class="m">marks each one processed</text>
+<path d="M568 106H598" class="ep" marker-end="url(#hp)"/>
+<rect x="600" y="50" width="256" height="112" rx="10" class="card"/>
+<circle cx="624" cy="76" r="11" class="pri"/><text x="624" y="80.5" class="on b c">3</text>
+<text x="644" y="81" class="h">RabbitMQ routes</text>
+<text x="616" y="108" class="m">The vendora.events exchange</text>
+<text x="616" y="127" class="m">routes by key to the queue of</text>
+<text x="616" y="146" class="m">each consuming service</text>
+<path d="M728 162V214" class="ep" marker-end="url(#hp)"/>
+<text x="24" y="202" class="m b">Receiving service</text>
+<rect x="600" y="216" width="256" height="112" rx="10" class="card"/>
+<circle cx="624" cy="242" r="11" class="pri"/><text x="624" y="246.5" class="on b c">4</text>
+<text x="644" y="247" class="h">Worker stores</text>
+<text x="616" y="274" class="m">Saves the message, ignores a</text>
+<text x="616" y="293" class="m">repeated id, then acknowledges</text>
+<text x="616" y="312" class="k">inbox_messages</text>
+<path d="M600 272H570" class="ep" marker-end="url(#hp)"/>
+<rect x="312" y="216" width="256" height="112" rx="10" class="card"/>
+<circle cx="336" cy="242" r="11" class="pri"/><text x="336" y="246.5" class="on b c">5</text>
+<text x="356" y="247" class="h">Worker handles</text>
+<text x="328" y="274" class="m">The handler and the processed</text>
+<text x="328" y="293" class="m">mark commit in one</text>
+<text x="328" y="312" class="m">transaction</text>
+<path d="M312 272H282" class="ep" marker-end="url(#hp)"/>
+<rect x="24" y="216" width="256" height="112" rx="10" class="okb"/>
+<text x="40" y="247" class="h ok">Done</text>
+<text x="40" y="274" class="ok">Delivery is at least once, so</text>
+<text x="40" y="293" class="ok">handlers must be idempotent</text>
+<rect x="24" y="346" width="832" height="60" rx="10" class="erb"/>
+<text x="40" y="371" class="b er">When step 2 or 5 fails</text>
+<text x="40" y="391" class="er">The row stays and is retried after 5 s, 10 s, 1 min, 2 min, then every hour. The inbox gives up after 10 attempts.</text>
+</svg>

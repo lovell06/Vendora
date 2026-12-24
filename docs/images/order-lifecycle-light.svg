@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" role="img" aria-labelledby="t d">
+<title id="t">Order lifecycle</title>
+<desc id="d">Pending, Confirmed, Preparing, Delivering, Completed. Pending can become Rejected. Pending, Confirmed and Preparing can become Cancelled.</desc>
+<style>
+text{font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:#0F172A}
+.b{font-weight:600} .h{font-weight:600;font-size:15px} .m{fill:#475569} .a{fill:#1E40AF} .on{fill:#FFFFFF} .ok{fill:#1E6B3A} .er{fill:#991B1B} .c{text-anchor:middle} .r{text-anchor:end}
+.k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:12.5px}
+.bg{fill:#F8FAFC;stroke:#CBD5E1} .card{fill:#FFFFFF;stroke:#CBD5E1} .soft{fill:#EFF6FF} .pri{fill:#2563EB} .okb{fill:#DDF3E3} .erb{fill:#FEF2F2}
+.e{fill:none;stroke:#64748B;stroke-width:1.5} .d{stroke-dasharray:5 4} .ep{fill:none;stroke:#2563EB;stroke-width:2} .hd{fill:#64748B} .hp{fill:#2563EB}
+</style><defs><marker id="h" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path class="hd" d="M0 0L8 4L0 8z"/></marker><marker id="hp" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="hp" d="M0 0L9 4.5L0 9z"/></marker></defs>
+<rect x=".5" y=".5" width="879" height="259" rx="16" class="bg"/>
+<rect x="24" y="32" width="144" height="82" rx="10" class="card"/>
+<text x="96" y="60" class="h c">Pending</text>
+<text x="96" y="81" class="c m">Created during</text>
+<text x="96" y="98" class="c m">placement</text>
+<path d="M168 73H194" class="ep" marker-end="url(#hp)"/>
+<rect x="196" y="32" width="144" height="82" rx="10" class="card"/>
+<text x="268" y="60" class="h c">Confirmed</text>
+<text x="268" y="81" class="c m">Stock reserved</text>
+<text x="268" y="98" class="c m">at placement</text>
+<path d="M340 73H366" class="ep" marker-end="url(#hp)"/>
+<rect x="368" y="32" width="144" height="82" rx="10" class="card"/>
+<text x="440" y="60" class="h c">Preparing</text>
+<text x="440" y="81" class="c m">Set by staff</text>
+<text x="440" y="98" class="c m"></text>
+<path d="M512 73H538" class="ep" marker-end="url(#hp)"/>
+<rect x="540" y="32" width="144" height="82" rx="10" class="card"/>
+<text x="612" y="60" class="h c">Delivering</text>
+<text x="612" y="81" class="c m">Set by staff</text>
+<text x="612" y="98" class="c m"></text>
+<path d="M684 73H710" class="ep" marker-end="url(#hp)"/>
+<rect x="712" y="32" width="144" height="82" rx="10" class="okb"/>
+<text x="784" y="60" class="h c ok">Completed</text>
+<text x="784" y="81" class="c ok">Set by staff</text>
+<text x="784" y="98" class="c m"></text>
+<rect x="24" y="174" width="144" height="62" rx="10" class="erb"/>
+<text x="96" y="200" class="h er c">Rejected</text>
+<text x="96" y="220" class="er c">Reservation fails</text>
+<rect x="196" y="174" width="316" height="62" rx="10" class="erb"/>
+<text x="354" y="200" class="h er c">Cancelled</text>
+<text x="354" y="220" class="er c">By the customer, releases reserved stock</text>
+<path d="M72 114V172" class="e d" marker-end="url(#h)"/>
+<path d="M268 114V172" class="e d" marker-end="url(#h)"/>
+<path d="M440 114V172" class="e d" marker-end="url(#h)"/>
+<path d="M120 114V130Q120 144 134 144H212Q226 144 226 158V172" class="e d" marker-end="url(#h)"/>
+</svg>
