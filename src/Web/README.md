@@ -6,9 +6,12 @@ A Blazor Interactive Server storefront for developers working on Vendora's front
 
 ## Run and explore
 
-Install the .NET SDK 10, then run from the **repository root**:
+Docker Compose runs Web together with the backend at [http://localhost:5111](http://localhost:5111); see the [Compose guide](../../composes/README.md). No .NET SDK is needed for that.
+
+To run Web from source while the backend stays in Compose, install the .NET SDK 10, then run from the **repository root**:
 
 ```sh
+docker compose stop web   # frees port 5111
 dotnet restore src/Web/Vendora.Web.csproj
 dotnet run --project src/Web/Vendora.Web.csproj --launch-profile http
 ```

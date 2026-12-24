@@ -1,6 +1,6 @@
-# Backend and Docker Compose
+# Docker Compose
 
-A guide for developers running Vendora's backend locally. The stack includes PostgreSQL, Redis, RabbitMQ, Azurite (Azure Blob Storage emulator for product images), five APIs, five workers, and the API Gateway.
+A guide for developers running Vendora locally. The stack includes PostgreSQL, Redis, RabbitMQ, Azurite (Azure Blob Storage emulator for product images), five APIs, five workers, the API Gateway, and Web.
 
 [Back to the project overview](../README.md). Commands below use a POSIX shell such as Bash/Zsh and run from the **repository root**, not from `composes/`.
 
@@ -8,7 +8,7 @@ A guide for developers running Vendora's backend locally. The stack includes Pos
 
 - A running Docker Engine or Docker Desktop.
 - The `docker compose` plugin with `include` support and Docker BuildKit with support for the `COPY --parents` instructions used by the Dockerfiles.
-- Available ports `8080`, `5432`, `6379`, `5672`, `15672`, and `10000`.
+- Available ports `5111`, `8080`, `5432`, `6379`, `5672`, `15672`, and `10000`.
 - .NET SDK 10 if you build or run source code outside containers; Dockerfiles supply the SDK for container builds.
 
 ## 1. Prepare local configuration
@@ -95,12 +95,23 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Compose starts PostgreSQL, Redis, RabbitMQ, Azurite, five APIs, five workers, and the API Gateway. Catalog API waits for Azurite to become healthy. **Web is not included in Compose**; run it separately using the [Web guide](../src/Web/README.md).
+Compose starts PostgreSQL, Redis, RabbitMQ, Azurite, five APIs, five workers, the API Gateway, and Web. Catalog API waits for Azurite to become healthy, and Web waits for the Gateway.
+
+Web is defined in [web/web.yaml](web/web.yaml) and needs no extra environment file. It calls the Gateway at `http://api-gateway:8080/` (`ApiGateway__BaseUrl`), because `127.0.0.1` inside the container is the container itself. The `web_data_protection_keys` volume keeps the keys that encrypt sign-in sessions, so recreating the container does not sign users out.
+
+After changing Web code, rebuild only Web:
+
+```sh
+docker compose up --build -d web
+```
+
+To run Web with the .NET SDK instead, stop the container first because both use port `5111`: `docker compose stop web`, then follow the [Web guide](../src/Web/README.md#run-and-explore).
 
 ## 3. Access and inspect
 
 | Service | Address from the development host |
 | --- | --- |
+| Web storefront | http://localhost:5111 |
 | API Gateway | http://localhost:8080 |
 | Gateway health | http://localhost:8080/health |
 | Scalar API Reference in Development | http://localhost:8080/scalar |
@@ -121,7 +132,7 @@ docker compose logs -f api-gateway identity-api identity-worker
 
 After startup, the Gateway health request should return HTTP 200. Open Scalar to check that API documents load through the Gateway. This is an additional connectivity check, not verification of data-changing operations or event processing.
 
-Stop the stack with `docker compose down`. PostgreSQL, RabbitMQ, and Azurite (`azurite_data`) data live in named volumes and are retained after this command; `docker compose down -v` removes them.
+Stop the stack with `docker compose down`. PostgreSQL, RabbitMQ, and Azurite (`azurite_data`) data and the Web session keys live in named volumes and are retained after this command; `docker compose down -v` removes them.
 
 To inspect event processing, query the service databases: `outbox_messages` (unpublished rows have `processed_at IS NULL`; `last_error` and `next_attempt_at` show retries) and `inbox_messages` (failed rows have `last_error`; rows with `dead_at` set are not retried).
 
@@ -139,6 +150,7 @@ To inspect event processing, query the service databases: `outbox_messages` (unp
 | Gateway is healthy but business operations fail | Check relevant API/worker health and logs; Gateway health does not check every dependency |
 | Catalog API does not start or creating a product fails at upload | Check `catalog/environments/azureblob.env`, that its account name/key match `AZURITE_ACCOUNTS`, and that the `object-storage` container is healthy. Catalog creates the `catalog-images` container (public blob read access) at startup, so Catalog API fails to start when Azurite is unreachable |
 | Product image URLs return 404 | Image URLs use `AzureBlobStorage:PublicBaseUrl` (`http://127.0.0.1:8080/media`). The Gateway maps `/media/{**key}` to `object-storage:10000/catalogdevaccount/catalog-images/{**key}`; the Azurite account name must be `catalogdevaccount` for this route to work |
+| Web fails to start with `port is already allocated` or `address already in use` | Another process uses port `5111`, usually Web started with `dotnet run`. Stop it, then run `docker compose up -d web` |
 | API rejects JWTs | Check issuer/audience, token expiry, and matching RSA keys |
 | Email or event synchronization does not work | Check the worker logs, SMTP, RabbitMQ credentials, queues in RabbitMQ Management, and the `outbox_messages`/`inbox_messages` tables |
 
