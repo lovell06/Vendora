@@ -9,7 +9,7 @@ public static class RemoveCartItemEndpoint
         public void MapRemoveCartItemEndpoint()
         {
             carts.MapDelete(RemoveCartItemRequest.Pattern, Handle)
-                .RequireAuthorization();
+                .RequireAuthorization(AuthorizationPolicies.Customer);
         }
     }
 

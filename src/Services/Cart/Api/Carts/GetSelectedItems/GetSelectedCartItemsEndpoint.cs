@@ -9,7 +9,7 @@ public static class GetSelectedCartItemsEndpoint
         public void MapGetSelectedCartItemsEndpoint()
         {
             carts.MapPost(GetSelectedCartItemsRequest.Pattern, Handle)
-                .RequireAuthorization();
+                .RequireAuthorization(AuthorizationPolicies.Customer);
         }
     }
 

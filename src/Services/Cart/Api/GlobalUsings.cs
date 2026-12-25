@@ -14,6 +14,7 @@ global using Vendora.Services.Cart.Api.Carts.GetSelectedItems;
 global using Vendora.Services.Cart.Api.Carts.ListItems;
 global using Vendora.Services.Cart.Api.Carts.RemoveItem;
 global using Vendora.Services.Cart.Api.Carts.SetQuantity;
+global using Vendora.Services.Cart.Api.Constants;
 global using Vendora.Services.Cart.Api.Extensions;
 global using Vendora.Services.Cart.Application;
 global using Vendora.Services.Cart.Application.Abstractions.Authentication;
