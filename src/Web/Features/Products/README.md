@@ -27,7 +27,7 @@ The quantity range of 1–99 is a UI limit; the backend (Inventory/Cart) decides
 
 ## Backend changes made for this screen
 
-- `GET /api/products/{id}`: 404 for a hidden or deleted product, and removed variants are left out; each variant now includes `id`, `inStock`, and `availableQuantity`; availability is checked per variant (`GET /api/inventory-items/{variantId}/availability`). A variant without an inventory record is treated as out of stock. Previously the product id was sent to the variant route.
+- `GET /api/products/{id}`: 404 for a hidden or deleted product, and removed variants are left out; each variant now includes `id`, `inStock`, and `availableQuantity`; Catalog asks Inventory about all variants in one call (`POST /internal/availability`). A variant without an inventory record is treated as out of stock.
 - `GET /api/products`: new optional `search` parameter (name contains, case-insensitive).
 
 ## Verification when making changes

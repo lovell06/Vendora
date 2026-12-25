@@ -36,7 +36,7 @@ public sealed class ProductAvailabilityTests(PostgresServer postgres)
         context.AddRange(cases.Select(c => c.product));
         await context.SaveChangesAsync(ct);
 
-        var listed = (await ListAsync(context, ct)).Products.Select(product => product.Id).ToHashSet();
+        var listed = (await ListAsync(context, ct)).Rows.Select(row => row.Product.Id).ToHashSet();
         var batch = (await new EfCoreListProductsByIdsQueryService(context)
                 .ExecuteAsync(new([.. cases.Select(c => c.product.Variants[0].Id)]), ct))
             .ProductVariants.ToDictionary(variant => variant.VariantId);
@@ -83,8 +83,12 @@ public sealed class ProductAvailabilityTests(PostgresServer postgres)
         var detail = await new EfCoreGetProductQueryService(context, Configuration).ExecuteAsync(new(product.Id), ct);
 
         Assert.Equal(1, list.TotalCount);
-        Assert.Equal((100m, 200m), (list.Products[0].MinPrice, list.Products[0].MaxPrice));
-        Assert.Equal(["A", "B"], detail!.Variants.Select(variant => variant.Sku).Order());
+        var row = Assert.Single(list.Rows);
+        Assert.Equal((100m, 200m), (row.Product.MinPrice, row.Product.MaxPrice));
+        Assert.Equal(product.CategoryId, row.Product.CategoryId);
+        // Stock of a removed variant must not make the product look in stock.
+        Assert.Equal(detail!.Variants.Select(variant => variant.Id).Order(), row.VariantIds.Order());
+        Assert.Equal(["A", "B"], detail.Variants.Select(variant => variant.Sku).Order());
     }
 
     [Fact]
@@ -105,7 +109,7 @@ public sealed class ProductAvailabilityTests(PostgresServer postgres)
         Assert.Equal(ListProductsByIds.Errors.SomeProductsNotFound, unknown.Error);
     }
 
-    private static async Task<ListProducts.Response> ListAsync(ApplicationDbContext context, CancellationToken ct) =>
+    private static async Task<ListProducts.ProductPage> ListAsync(ApplicationDbContext context, CancellationToken ct) =>
         (await new EfCoreListProductsQueryService(context, Configuration)
             .ExecuteAsync(new(CategoryId: null, Page: 1, Size: 50, Search: null), ct))!;
 

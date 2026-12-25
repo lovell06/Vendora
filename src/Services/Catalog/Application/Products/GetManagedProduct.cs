@@ -61,30 +61,19 @@ public static class GetManagedProduct
             if (product is null)
                 return Result<Response>.Failure(Errors.ProductNotFound);
 
-            var variants = new List<ProductVariantDto>(product.Variants.Count);
+            var availabilityResult = await inventoryClient.ListAvailabilityAsync(
+                [.. product.Variants.Select(variant => variant.Id)], cancellationToken);
 
-            foreach (var variant in product.Variants)
-            {
-                var availabilityResult = await inventoryClient.CheckAvailabilityAsync(variant.Id, cancellationToken);
+            if (availabilityResult.IsFailure)
+                return Result<Response>.Failure(availabilityResult.Error);
 
-                if (availabilityResult.IsSuccess)
+            var variants = product.Variants
+                .Select(variant =>
                 {
-                    variants.Add(variant with
-                    {
-                        InStock = availabilityResult.Value.IsAvailable,
-                        AvailableQuantity = availabilityResult.Value.AvailableQuantity
-                    });
-                }
-                // Variant has no inventory record yet: treat as out of stock.
-                else if (availabilityResult.Error.Type == ErrorType.NotFound)
-                {
-                    variants.Add(variant);
-                }
-                else
-                {
-                    return Result<Response>.Failure(availabilityResult.Error);
-                }
-            }
+                    var availableQuantity = availabilityResult.Value.GetValueOrDefault(variant.Id);
+                    return variant with { InStock = availableQuantity > 0, AvailableQuantity = availableQuantity };
+                })
+                .ToList();
 
             return Result<Response>.Success(new Response(product with { Variants = variants }));
         }
