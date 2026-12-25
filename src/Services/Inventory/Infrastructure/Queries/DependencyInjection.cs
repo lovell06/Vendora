@@ -9,6 +9,8 @@ public static class DependencyInjection
             services.AddScoped<GetInventoryItem.IQueryService, EfCoreGetInventoryItemQueryService>();
             services.AddScoped<ListInventoryItems.IQueryService, EfCoreListInventoryItemsQueryService>();
             services.AddScoped<CheckInventoryAvailability.IQueryService, EfCoreCheckAvailabilityQueryService>();
+            services.AddScoped<ListInventoryAdjustments.IQueryService, EfCoreListInventoryAdjustmentsQueryService>();
+            services.AddScoped<ListAvailability.IQueryService, EfCoreListAvailabilityQueryService>();
         
             return services;
         }

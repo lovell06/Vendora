@@ -13,5 +13,13 @@ public static class GroupMapper
         inventoryItems.MapAdjustInventoryItemEndpoint();
         inventoryItems.MapCheckAvailabilityEndpoint();
         inventoryItems.MapReserveInventoryItemEndpoint();
+        inventoryItems.MapListInventoryAdjustmentsEndpoint();
+    }
+
+    public static void MapInternalInventoryItems(this RouteGroupBuilder internalApi)
+    {
+        internalApi.WithTags("Internal");
+
+        internalApi.MapListAvailabilityEndpoint();
     }
 }

@@ -32,6 +32,13 @@ public static class InventoryItemErrors
         Type = ErrorType.Validation
     };
 
+    public static Error QuantityTooLarge => new()
+    {
+        Code = "inventory_item.quantity_too_large",
+        Message = "The stock would be larger than the system can store.",
+        Type = ErrorType.Validation
+    };
+
     public static Error InsufficientAvailableStock => new()
     {
         Code = "inventory_item.insufficient_available_stock",

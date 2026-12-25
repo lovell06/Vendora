@@ -8,7 +8,9 @@ public sealed class AdjustInventoryItemRequest
 
     public long InventoryItemId { get; init; }
     public int QuantityChange { get; init; }
-    public required string Reason { get; init; }
+
+    // Not required here, so that a missing reason gets the same error code as an empty one.
+    public string? Reason { get; init; }
 
     public AdjustInventoryItem.Command ToCommand(Guid createdBy)
     {

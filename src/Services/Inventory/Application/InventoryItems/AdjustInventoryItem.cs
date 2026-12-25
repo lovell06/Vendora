@@ -5,7 +5,7 @@ public static class AdjustInventoryItem
     public sealed record Command(
         long InventoryItemId,
         int QuantityChange,
-        string Reason,
+        string? Reason,
         Guid CreatedBy) : ICommand;
 
     public sealed class Handler(

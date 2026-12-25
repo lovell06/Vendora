@@ -17,7 +17,7 @@ namespace Vendora.Services.Inventory.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -80,13 +80,17 @@ namespace Vendora.Services.Inventory.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<Guid>("CreatedBy")
+                    b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
                     b.Property<long>("InventoryItemId")
                         .HasColumnType("bigint")
                         .HasColumnName("inventory_item_id");
+
+                    b.Property<long?>("OrderId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("order_id");
 
                     b.Property<int>("QuantityChange")
                         .HasColumnType("integer")
@@ -98,10 +102,22 @@ namespace Vendora.Services.Inventory.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("reason");
 
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("Manual")
+                        .HasColumnName("type");
+
                     b.HasKey("Id");
 
                     b.HasIndex("InventoryItemId", "CreatedAt", "Id")
                         .IsDescending(false, true, true);
+
+                    b.HasIndex("InventoryItemId", "OrderId", "Type")
+                        .IsUnique()
+                        .HasFilter("order_id IS NOT NULL");
 
                     b.ToTable("inventory_adjustments", (string)null);
                 });
