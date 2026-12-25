@@ -2,7 +2,7 @@ namespace Vendora.Services.Catalog.Infrastructure.Queries.Products;
 
 public sealed class EfCoreListProductsQueryService(ApplicationDbContext context, IConfiguration configuration) : ListProducts.IQueryService
 {
-    public async Task<ListProducts.Response?> ExecuteAsync(ListProducts.Query query, CancellationToken cancellationToken)
+    public async Task<ListProducts.ProductPage?> ExecuteAsync(ListProducts.Query query, CancellationToken cancellationToken)
     {
         var objectStorageBaseUrl = configuration["AzureBlobStorage:PublicBaseUrl"]
                                    ?? throw new InvalidOperationException(
@@ -54,6 +54,7 @@ public sealed class EfCoreListProductsQueryService(ApplicationDbContext context,
             .Select(prod => new
             {
                 prod.Id,
+                prod.CategoryId,
                 prod.Name,
                 MinPrice = prod.Variants
                     .Where(variant => variant.DeletedAt == null)
@@ -66,7 +67,11 @@ public sealed class EfCoreListProductsQueryService(ApplicationDbContext context,
                     .OrderByDescending(image => image.IsPrimary)
                     .ThenBy(image => image.SortOrder)
                     .Select(image => image.ObjectKey)
-                    .FirstOrDefault()
+                    .FirstOrDefault(),
+                VariantIds = prod.Variants
+                    .Where(variant => variant.DeletedAt == null)
+                    .Select(variant => variant.Id)
+                    .ToList()
             })
             .Skip((query.Page-1) * query.Size)
             .Take(query.Size)
@@ -74,18 +79,20 @@ public sealed class EfCoreListProductsQueryService(ApplicationDbContext context,
 
         var baseUrl = objectStorageBaseUrl.Trim('/');
         var products = rows
-            .Select(row => new ListProducts.ProductDto(
-                row.Id,
-                row.Name,
-                row.MinPrice,
-                row.MaxPrice,
-                row.Currency,
-                row.ImageObjectKey is null ? null : $"{baseUrl}/{row.ImageObjectKey.Trim('/')}"))
+            .Select(row => new ListProducts.ProductRow(
+                new ListProducts.ProductDto(
+                    row.Id,
+                    row.CategoryId,
+                    row.Name,
+                    row.MinPrice,
+                    row.MaxPrice,
+                    row.Currency,
+                    row.ImageObjectKey is null ? null : $"{baseUrl}/{row.ImageObjectKey.Trim('/')}"),
+                row.VariantIds))
             .ToList();
 
-        return new ListProducts.Response(
+        return new ListProducts.ProductPage(
             category,
-            query.Page,
             count,
             products);
     }

@@ -55,31 +55,19 @@ public static class GetProduct
                 });
             }
 
-            var variants = new List<ProductVariantDto>(product.Variants.Count);
+            var availabilityResult = await inventoryClient.ListAvailabilityAsync(
+                [.. product.Variants.Select(variant => variant.Id)], cancellationToken);
 
-            foreach (var variant in product.Variants)
-            {
-                var availabilityResult = await inventoryClient.CheckAvailabilityAsync(variant.Id, cancellationToken);
-
-                if (availabilityResult.IsSuccess)
-                {
-                    variants.Add(variant with
-                    {
-                        InStock = availabilityResult.Value.IsAvailable,
-                        AvailableQuantity = availabilityResult.Value.AvailableQuantity
-                    });
-                    continue;
-                }
-
-                // Variant has no inventory record yet: treat as out of stock.
-                if (availabilityResult.Error.Type == ErrorType.NotFound)
-                {
-                    variants.Add(variant);
-                    continue;
-                }
-
+            if (availabilityResult.IsFailure)
                 return Result<Response>.Failure(availabilityResult.Error);
-            }
+
+            var variants = product.Variants
+                .Select(variant =>
+                {
+                    var availableQuantity = availabilityResult.Value.GetValueOrDefault(variant.Id);
+                    return variant with { InStock = availableQuantity > 0, AvailableQuantity = availableQuantity };
+                })
+                .ToList();
 
             return Result<Response>.Success(new Response(product with { Variants = variants }));
         }

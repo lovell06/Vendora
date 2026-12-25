@@ -50,10 +50,8 @@ public sealed class ManagedProductQueryTests
     public async Task Detail_reports_stock_and_treats_a_variant_without_stock_record_as_out_of_stock()
     {
         var inventory = Substitute.For<IInventoryClient>();
-        inventory.CheckAvailabilityAsync(1, Arg.Any<CancellationToken>()).Returns(
-            Result<CheckAvailabilityResult>.Success(new() { IsAvailable = true, AvailableQuantity = 7 }));
-        inventory.CheckAvailabilityAsync(2, Arg.Any<CancellationToken>()).Returns(
-            Result<CheckAvailabilityResult>.Failure(Error.NotFound("inventory.not_found", "No record.")));
+        inventory.ListAvailabilityAsync(null!, Arg.Any<CancellationToken>()).ReturnsForAnyArgs(
+            Result<IReadOnlyDictionary<long, int>>.Success(new Dictionary<long, int> { [1] = 7, [2] = 0 }));
 
         var result = await GetAsync(inventory);
 
@@ -61,6 +59,7 @@ public sealed class ManagedProductQueryTests
         Assert.Equal(
             [(1L, true, 7), (2L, false, 0)],
             result.Value.Product.Variants.Select(v => (v.Id, v.InStock, v.AvailableQuantity)));
+        await inventory.ReceivedWithAnyArgs(1).ListAvailabilityAsync(null!, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -68,8 +67,8 @@ public sealed class ManagedProductQueryTests
     {
         var error = Error.Unexpected("inventory.unavailable", "Down.");
         var inventory = Substitute.For<IInventoryClient>();
-        inventory.CheckAvailabilityAsync(Arg.Any<long>(), Arg.Any<CancellationToken>())
-            .Returns(Result<CheckAvailabilityResult>.Failure(error));
+        inventory.ListAvailabilityAsync(null!, Arg.Any<CancellationToken>())
+            .ReturnsForAnyArgs(Result<IReadOnlyDictionary<long, int>>.Failure(error));
 
         Assert.Equal(error, (await GetAsync(inventory)).Error);
     }
