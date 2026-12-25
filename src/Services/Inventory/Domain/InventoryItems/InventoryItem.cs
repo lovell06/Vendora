@@ -44,42 +44,22 @@ public class InventoryItem
         });
     }
 
-    private Result IncreaseStock(int increasedQuantity, DateTimeOffset occurredAt)
-    {
-        if (increasedQuantity <= 0)
-            return Result.Failure(InventoryItemErrors.InvalidQuantity);
-        
-        OnHandQuantity += increasedQuantity;
-        UpdatedAt = occurredAt;
-
-        return Result.Success();
-    }
-
-    private Result DecreaseStock(int decreasedQuantity, DateTimeOffset occurredAt)
-    {
-        if (decreasedQuantity <= 0)
-            return Result.Failure(InventoryItemErrors.InvalidQuantity);
-
-        if (decreasedQuantity > AvailableQuantity)
-            return Result.Failure(InventoryItemErrors.InsufficientAvailableStock);
-
-        OnHandQuantity -= decreasedQuantity;
-        UpdatedAt = occurredAt;
-
-        return Result.Success();
-    }
-
     public Result AdjustStock(InventoryAdjustment inventoryAdjustment, DateTimeOffset occurredAt)
     {
+        // Added up as long, because the sum can be too large for an int.
+        var onHandQuantity = (long)OnHandQuantity + inventoryAdjustment.QuantityChange;
+
+        if (onHandQuantity < ReservedQuantity)
+            return Result.Failure(InventoryItemErrors.InsufficientAvailableStock);
+
+        if (onHandQuantity > int.MaxValue)
+            return Result.Failure(InventoryItemErrors.QuantityTooLarge);
+
+        OnHandQuantity = (int)onHandQuantity;
+        UpdatedAt = occurredAt;
         _adjustments.Add(inventoryAdjustment);
 
-        var quantityChange = inventoryAdjustment.QuantityChange;
-        return quantityChange switch
-        {
-            > 0 => IncreaseStock(quantityChange, occurredAt),
-            < 0 => DecreaseStock(Math.Abs(quantityChange), occurredAt),
-            _ => Result.Failure(InventoryItemErrors.QuantityChangeCannotBeZero)
-        };
+        return Result.Success();
     }
 
     public Result Reserve(int quantity, DateTimeOffset occurredAt)

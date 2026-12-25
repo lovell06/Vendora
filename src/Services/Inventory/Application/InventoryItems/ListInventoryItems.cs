@@ -2,7 +2,8 @@ namespace Vendora.Services.Inventory.Application.InventoryItems;
 
 public static class ListInventoryItems
 {
-    public sealed record Query(int Page, int Size) : IQuery<Response>;
+    // Sku matches any part of the SKU. MaxAvailable keeps the items that can sell at most that many.
+    public sealed record Query(int Page, int Size, string? Sku = null, int? MaxAvailable = null) : IQuery<Response>;
 
     public sealed record Response(IReadOnlyList<InventoryItemDto> InventoryItems, int Page, int TotalCount);
 
@@ -12,7 +13,8 @@ public static class ListInventoryItems
         long ProductVariantId,
         string Sku,
         int OnHandQuantity,
-        int ReservedQuantity);
+        int ReservedQuantity,
+        int AvailableQuantity);
 
     public interface IQueryService
     {
@@ -23,6 +25,9 @@ public static class ListInventoryItems
     {
         public async Task<Result<Response>> Handle(Query query, CancellationToken cancellationToken)
         {
+            if (!Paging.IsValid(query.Page, query.Size))
+                return Result<Response>.Failure(Paging.Invalid);
+
             return Result<Response>.Success(
                 await queryService.ExecuteAsync(query, cancellationToken));
         }

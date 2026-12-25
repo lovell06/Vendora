@@ -8,11 +8,15 @@ public sealed class ListInventoryItemsRequest
 
     public int Page { get; init; }
     public int Size { get; init; }
+    public string? Sku { get; init; }
+    public int? MaxAvailable { get; init; }
 
     public ListInventoryItems.Query ToQuery()
     {
         return new ListInventoryItems.Query(
             Page,
-            Size);
+            Size,
+            Sku,
+            MaxAvailable);
     }
 }
