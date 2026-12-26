@@ -15,4 +15,7 @@ public sealed class StoreInfoOptions
     public string TikTok { get; set; } = "";
     // Turn on once the static policy/support pages exist, so the footer never links to a 404.
     public bool ShowPolicyLinks { get; set; }
+
+    /// <summary>The hotline as a tel: link needs it.</summary>
+    public string HotlineDigits => new(Hotline.Where(c => char.IsDigit(c) || c == '+').ToArray());
 }

@@ -30,11 +30,11 @@
     }
     else if (_product is null && _notFound)
     {
-        <StatusPage Code="404" Title="@L["Product not found"]" Description="@L["This product is unavailable or may have been removed. Return home to explore other products."]" Icon="@Icons.Material.Outlined.SearchOff" MinimalOnMobile="true" />
+        <StatusPage Title="@L["Product not found"]" Description="@L["This product is unavailable or may have been removed. Return home to explore other products."]" ImageUrl="@Assets["images/not-found.webp"]" />
     }
     else if (_product is null)
     {
-        <StatusPage Code="503" Title="@L["We couldn’t load this product"]" Description="@(_error ?? L["Please try again in a moment."])" Icon="@Icons.Material.Outlined.CloudOff" MinimalOnMobile="true" />
+        <StatusPage Tone="BrandTone.Yellow" Title="@L["We couldn’t load this product"]" Description="@(_error ?? L["Please try again in a moment."])" Icon="@AppIcons.CloudOff" />
     }
     else
     {
@@ -338,7 +338,7 @@
         {
             var result = await Cart.AddAsync(long.Parse(_selectedVariant.Id), _quantity);
             if (result.Ok)
-                Snackbar.Add($"{_quantity} × {_product.Name} added to your cart.", Severity.Success);
+                Snackbar.Add(L["Added {0} × {1} to your cart.", _quantity, _product.Name], Severity.Success);
             else
                 Snackbar.Add(result.Error ?? L["Unable to add this product."], Severity.Error);
         }

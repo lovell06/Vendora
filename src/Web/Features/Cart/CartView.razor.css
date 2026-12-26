@@ -8,7 +8,7 @@
 .cart-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 48px 24px; }
 .cart-state h2 { margin: 0; font-size: var(--type-title); font-weight: 600; }
 .cart-state p, .cart-inline-error { margin: 0; color: var(--md-on-surface-variant); }
-.cart-inline-error { padding: 8px 0; color: var(--md-error, #B3261E); }
+.cart-inline-error { padding: 8px 0; color: var(--md-error); }
 .cart-view ::deep .cart-progress { margin: 0 -20px; width: auto; }
 
 /* Floating panel: header and footer stay put, only the list scrolls. */

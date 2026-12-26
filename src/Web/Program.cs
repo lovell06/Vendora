@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
+using MudBlazor;
 using MudBlazor.Services;
 using Vendora.Web.Authentication;
 using Vendora.Web.Components;
@@ -23,7 +24,13 @@ builder.Logging.AddSimpleConsole(options =>
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddMudServices();
+builder.Services.AddMudServices(options =>
+{
+    options.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomCenter;
+    options.SnackbarConfiguration.ShowTransitionDuration = 200;
+    // motion.js plays the closing motion after the snackbar is gone, so MudBlazor removes it at once.
+    options.SnackbarConfiguration.HideTransitionDuration = 0;
+});
 
 // UI language: English by default, Vietnamese optional. The choice is kept in the culture cookie and
 // picked up by the circuit when it starts, so switching reloads the page.

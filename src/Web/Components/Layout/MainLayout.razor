@@ -1,18 +1,24 @@
-﻿@inherits LayoutComponentBase
+@* The storefront: header, page, footer and, below 840px, the bottom navigation. *@
+@inherits LayoutComponentBase
+@inject UserSession Session
+@inject CartState Cart
 
 <div class="store-shell">
     <SkipLink TargetId="main-content" />
     <StoreHeader />
-    <main id="main-content" class="main-content" tabindex="-1">
+    <main id="main-content" class="store-main" tabindex="-1">
         @Body
     </main>
     <StoreFooter />
+    <StoreBottomNav />
 </div>
-
 <ConnectionAlert />
 
-<div id="blazor-error-ui" data-nosnippet>
-    @L["An unhandled error has occurred."]
-    <a href="." class="reload">@L["Reload"]</a>
-    <span class="dismiss">🗙</span>
-</div>
+@code {
+    // The cart count in the header is loaded once here, so pages do not have to.
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.EnsureLoadedAsync();
+        if (Session.IsCustomer) await Cart.RefreshAsync();
+    }
+}

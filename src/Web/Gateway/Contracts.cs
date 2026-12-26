@@ -6,8 +6,10 @@ public sealed record CategoryDto(int Id, string Name);
 
 public sealed record CategoryListDto(int Page, int TotalCount, IReadOnlyList<CategoryDto> Categories);
 
+// InStock is null when Inventory did not answer, so "unknown" is not shown as "out of stock".
 public sealed record ProductSummaryDto(
-    long Id, string Name, decimal MinPrice, decimal MaxPrice, string Currency, string? ImageUrl);
+    long Id, string Name, decimal MinPrice, decimal MaxPrice, string Currency, string? ImageUrl,
+    int CategoryId, bool? InStock);
 
 public sealed record ProductListDto(
     CategoryDto? Category, int Page, int TotalCount, IReadOnlyList<ProductSummaryDto> Products);

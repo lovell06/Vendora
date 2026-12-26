@@ -1,15 +1,22 @@
-<div class="empty-state" role="status">
-    <MudIcon Icon="@Icon" Class="empty-state__icon" aria-hidden="true" />
-    <h2 class="empty-state__title">@Title</h2>
+@* One message in place of content: nothing found, could not load, page not found. Page fills a whole page and uses an h1. *@
+<div class="empty-state @(Page ? "empty-state--page" : null)" role="@(Alert ? "alert" : "status")">
+    <ShapePhoto Class="empty-state__art" Shape="Shape" Tone="Tone" Icon="@Icon" ImageUrl="@ImageUrl" Cutout="true" Eager="true" />
+    @if (Page) { <h1 class="text-headline">@Title</h1> }
+    else { <h2 class="text-title-large">@Title</h2> }
     @if (!string.IsNullOrWhiteSpace(Description))
     {
-        <p class="empty-state__desc">@Description</p>
+        <p>@Description</p>
     }
     @ChildContent
 </div>
 
 @code {
-    [Parameter] public string Icon { get; set; } = Icons.Material.Outlined.Inbox;
+    [Parameter] public string Icon { get; set; } = AppIcons.Inbox;
+    [Parameter] public string? ImageUrl { get; set; }
+    [Parameter] public ShapeKind Shape { get; set; } = ShapeKind.Cookie;
+    [Parameter] public BrandTone Tone { get; set; } = BrandTone.Sky;
+    [Parameter] public bool Page { get; set; }
+    [Parameter] public bool Alert { get; set; }
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public string? Description { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }

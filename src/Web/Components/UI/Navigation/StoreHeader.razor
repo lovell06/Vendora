@@ -1,76 +1,49 @@
-@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.WebUtilities
 @implements IDisposable
 @inject UserSession Session
-@inject SignOutService SignOut
 @inject NavigationManager Navigation
 
-<header class="store-header">
-    <div class="store-header-inner">
+<header class="store-header @(ShowsSearchOnPhones ? "store-header--search" : null)">
+    <div class="store-header__inner">
         <BrandLink />
-        <nav class="store-header-nav" aria-label="@L["Account"]">
-            <LanguagePicker />
-            <ThemePicker />
-            @if (!Session.IsLoaded)
+        <form class="store-search" role="search" @onsubmit="Search" @onsubmit:preventDefault>
+            <MudIcon Icon="@AppIcons.Search" aria-hidden="true" />
+            <label class="visually-hidden" for="store-search">@L["Search products"]</label>
+            <input id="store-search" type="search" placeholder="@L["Search products…"]" autocomplete="off" enterkeyhint="search" @bind="_query" />
+            <button type="button" class="icon-button store-search__clear" aria-label="@L["Clear search"]" @onclick="ClearSearch"><MudIcon Icon="@AppIcons.Close" Size="Size.Small" aria-hidden="true" /></button>
+        </form>
+        <nav class="store-header__links" aria-label="@L["Main navigation"]">
+            <AppButton Variant="ButtonVariant.Text" Href="/products">@L["Products"]</AppButton>
+            @if (Session.IsLoaded && !Session.IsAuthenticated)
             {
-                <span class="avatar-skeleton skeleton-shimmer" aria-hidden="true"></span>
+                <AppButton Variant="ButtonVariant.Text" Href="@LoginHref">@L["Sign in"]</AppButton>
             }
-            else if (Session.IsAuthenticated)
-            {
-                @if (Session.IsCustomer) { <CartButton /> }
-                <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Dense="true" Class="account-menu">
-                    <ActivatorContent>
-                        <button type="button" class="avatar-btn" aria-label="@L["Account menu"]" aria-haspopup="menu" @onclick="@(e => context.ToggleAsync(e))">
-                            <UserAvatar Email="@Session.Current?.Email" Size="32" />
-                        </button>
-                    </ActivatorContent>
-                    <ChildContent>
-                        <div class="menu-user-header">
-                            <span class="menu-user-email">@Session.Current?.Email</span>
-                            <span class="menu-user-role">@RoleLabel@(Session.Current?.Role == "Employee" ? " · " + L["View only"] : "")</span>
-                        </div>
-                        <MudDivider />
-                        <MudMenuItem Href="/account" Icon="@Icons.Material.Outlined.Person">@L["Profile"]</MudMenuItem>
-                        <AuthorizeView Roles="Admin,Employee">
-                            <MudMenuItem Href="/admin" Icon="@Icons.Material.Outlined.AdminPanelSettings">@L["Admin area"]</MudMenuItem>
-                        </AuthorizeView>
-                        <MudDivider />
-                        <MudMenuItem Icon="@Icons.Material.Outlined.Logout" IconColor="Color.Error" OnClick="SignOutAsync">@L["Sign out"]</MudMenuItem>
-                    </ChildContent>
-                </MudMenu>
-            }
-            else
-            {
-                <MudButton Href="/register" Variant="Variant.Text" Color="Color.Default" Size="Size.Small" Class="app-button register-link">@L["Register"]</MudButton>
-                <MudButton Href="@LoginHref" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="app-button sign-in-link">@L["Sign in"]</MudButton>
-            }
-            @if (ChildContent is not null) { @ChildContent }
         </nav>
+        <div class="store-header__actions">
+            @if (Session.IsCustomer) { <CartButton /> }
+            <button type="button" class="icon-button icon-button--tonal" popovertarget="account-menu" aria-label="@L["Account and settings"]"><MudIcon Icon="@AppIcons.Person" aria-hidden="true" /></button>
+        </div>
+        <AccountMenu />
     </div>
 </header>
 
 @code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
+    private string _query = "";
+
+    // Phones have little room above the products, so the search box shows only where people browse.
+    private bool ShowsSearchOnPhones => CurrentPath is "" or "home" or "products";
+
+    private string CurrentPath => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/').ToLowerInvariant();
 
     // Sign in brings the visitor back to the page they were on (except from the home page).
-    private string LoginHref
-    {
-        get
-        {
-            var here = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
-            return here == "/" ? "/login" : $"/login?returnUrl={Uri.EscapeDataString(here)}";
-        }
-    }
-
-    private string RoleLabel => Session.Current?.Role switch
-    {
-        "Admin" => L["Administrator"],
-        "Employee" => L["Staff"],
-        _ => L["Customer"]
-    };
+    private string LoginHref => LoginLink.For(Navigation);
 
     protected override void OnInitialized()
     {
         Session.Changed += OnSessionChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+        ReadQuery();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -80,15 +53,33 @@
         StateHasChanged();
     }
 
-    private void OnSessionChanged() => _ = InvokeAsync(StateHasChanged);
+    private void Search() => Navigation.NavigateTo(ProductsLink.For(search: _query));
 
-    private async Task SignOutAsync()
+    private void ClearSearch()
     {
-        await SignOut.SignOutAsync();
+        var wasSearching = CurrentPath == "products" && _query.Length > 0;
+        _query = "";
+        if (wasSearching) Navigation.NavigateTo(ProductsLink.For());
     }
+
+    // The box always shows the search of the current page, also after Back and Forward.
+    private void ReadQuery()
+    {
+        var parameters = QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query);
+        _query = CurrentPath == "products" && parameters.TryGetValue(ProductsLink.SearchParameter, out var search) ? search.ToString() : "";
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        ReadQuery();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnSessionChanged() => _ = InvokeAsync(StateHasChanged);
 
     public void Dispose()
     {
         Session.Changed -= OnSessionChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
     }
 }

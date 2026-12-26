@@ -1,99 +1,34 @@
 @inherits LayoutComponentBase
-@implements IAsyncDisposable
-@inject IBrowserViewportService ViewportService
+@implements IDisposable
 @inject UserSession Session
-@inject SignOutService SignOut
 
-@* Plain wrapper so the scoped ::deep rules in AdminLayout.razor.css have an element to anchor to. *@
+@* Wide screens show the menu as a column. Below 840px the same element is a panel that AdminPageHeader opens. *@
 <div class="admin-shell">
-<MudLayout>
-    <MudAppBar Elevation="0" Dense="true" Class="admin-appbar">
-        <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start"
-                       OnClick="ToggleDrawer" aria-label="@L["Open or close menu"]" />
-        <a href="/admin" class="admin-brand" aria-label="Vendora Admin"><span class="admin-brand__name">Vendora</span><span class="admin-brand__tag">Admin</span></a>
-        @if (!IsAdmin)
-        {
-            <StatusChip Kind="StatusKind.Warning" Label="@L["View only"]" Class="admin-viewonly" />
-        }
-        <MudSpacer />
-        <div class="admin-tools">
-            <LanguagePicker />
-            <ThemePicker />
+    <SkipLink TargetId="main-content" />
+    <nav id="admin-menu" popover class="admin-menu" aria-label="@L["Admin area"]">
+        <BrandLink Href="/admin" />
+        <NavLink class="admin-menu__link" href="/admin" Match="NavLinkMatch.All"><MudIcon Icon="@AppIcons.Dashboard" aria-hidden="true" />@L["Overview"]</NavLink>
+        <NavLink class="admin-menu__link" href="/admin/products"><MudIcon Icon="@AppIcons.Sell" aria-hidden="true" />@L["Products"]</NavLink>
+        <NavLink class="admin-menu__link" href="/admin/categories"><MudIcon Icon="@AppIcons.Category" aria-hidden="true" />@L["Categories"]</NavLink>
+        <div class="admin-menu__end">
+            <a class="admin-menu__link" href="/"><MudIcon Icon="@AppIcons.Storefront" aria-hidden="true" />@L["Back to store"]</a>
+            <button type="button" class="admin-menu__link" popovertarget="account-menu"><MudIcon Icon="@AppIcons.Person" aria-hidden="true" />@L["Account and settings"]</button>
         </div>
-        <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Dense="true">
-            <ActivatorContent>
-                <button type="button" class="admin-account-btn" aria-label="@L["Account menu"]" aria-haspopup="menu" @onclick="@(e => context.ToggleAsync(e))">
-                    <UserAvatar Email="@Session.Current?.Email" Size="32" />
-                    <span class="admin-account-email d-none d-sm-inline">@Session.DisplayName</span>
-                </button>
-            </ActivatorContent>
-            <ChildContent>
-                <MudMenuItem Href="/account" Icon="@Icons.Material.Outlined.Person">@L["Profile"]</MudMenuItem>
-                <MudMenuItem Href="/" Icon="@Icons.Material.Outlined.Storefront">@L["Back to store"]</MudMenuItem>
-                <MudDivider />
-                <MudMenuItem Icon="@Icons.Material.Outlined.Logout" OnClick="SignOutAsync">@L["Sign out"]</MudMenuItem>
-            </ChildContent>
-        </MudMenu>
-    </MudAppBar>
-
-    <MudDrawer @bind-Open="_drawerOpen" Elevation="0" Variant="_isNarrow ? DrawerVariant.Temporary : DrawerVariant.Persistent"
-               ClipMode="DrawerClipMode.Always" Class="admin-drawer">
-        <div @onclick="CloseIfNarrow"><AdminNavMenu /></div>
-    </MudDrawer>
-
-    <MudMainContent>
-        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="admin-content">
-            <SessionExpiryBanner />
-            @Body
-        </MudContainer>
-    </MudMainContent>
-</MudLayout>
+        <AccountMenu InAdmin="true" Class="account-menu--admin" />
+    </nav>
+    <main id="main-content" class="admin-main" tabindex="-1">
+        <SessionExpiryBanner />
+        @if (Session.Current?.Role == "Employee")
+        {
+            <StatusChip Kind="StatusKind.Warning" Label="@L["View only"]" Class="admin-view-only" />
+        }
+        @Body
+    </main>
 </div>
+<ConnectionAlert />
 
 @code {
-    private bool _drawerOpen = true;
-    private bool _isNarrow;
-
-    private bool IsAdmin => Session.Current?.Role == "Admin";
-
-    protected override void OnInitialized()
-    {
-        Session.Changed += OnSessionChanged;
-    }
-
-    private readonly Guid _viewportId = Guid.NewGuid();
-    private bool _subscribed;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender) return;
-        try
-        {
-            await ViewportService.SubscribeAsync(_viewportId, OnViewportChanged, fireImmediately: true);
-            _subscribed = true;
-        }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
-    }
-
-    // Re-render only when crossing the 960px boundary; an unconditional StateHasChanged here loops forever.
-    private void OnViewportChanged(BrowserViewportEventArgs args)
-    {
-        var narrow = args.Breakpoint < Breakpoint.Md;
-        if (!args.IsImmediate && narrow == _isNarrow) return;
-        _isNarrow = narrow;
-        _drawerOpen = !narrow;
-        _ = InvokeAsync(StateHasChanged);
-    }
-
+    protected override void OnInitialized() => Session.Changed += OnSessionChanged;
     private void OnSessionChanged() => _ = InvokeAsync(StateHasChanged);
-    private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
-    private void CloseIfNarrow() { if (_isNarrow) _drawerOpen = false; }
-    private Task SignOutAsync() => SignOut.SignOutAsync();
-
-    public async ValueTask DisposeAsync()
-    {
-        Session.Changed -= OnSessionChanged;
-        if (!_subscribed) return;
-        try { await ViewportService.UnsubscribeAsync(_viewportId); } catch (Exception) { /* circuit is closing */ }
-    }
+    public void Dispose() => Session.Changed -= OnSessionChanged;
 }

@@ -1,0 +1,175 @@
+@page "/products"
+@inject GatewayClient Gateway
+@inject ISnackbar Snackbar
+@inject UserSession Session
+
+<PageTitle>@Heading | Vendora</PageTitle>
+
+<div class="page-container products-page" aria-busy="@(_loading ? "true" : "false")">
+    @if (_missingCategory)
+    {
+        <StatusPage Title="@L["We couldn’t find this category"]" Description="@L["It may have been renamed or removed. Browse all products instead."]" ImageUrl="@Assets["images/not-found.webp"]" />
+    }
+    else if (_error is not null)
+    {
+        <ErrorState Page="true" Title="@L["We couldn’t load products"]" Message="@_error" OnRetry="LoadAsync" />
+    }
+    else if (_loadedFor is null)
+    {
+        <div role="status" aria-label="@L["Loading products"]">
+            <div class="banner-skeleton skeleton-shimmer"></div>
+            <div class="chips-skeleton">
+                @for (var i = 0; i < 3; i++) { <span class="skeleton-shimmer"></span> }
+            </div>
+            <ProductGrid>
+                @for (var i = 0; i < 8; i++) { <ProductCardSkeleton @key="i" /> }
+            </ProductGrid>
+        </div>
+    }
+    else
+    {
+        @if (_search.Length > 0)
+        {
+            <div class="search-heading">
+                <h1>@Heading</h1>
+                <p class="text-muted tabular" aria-live="polite">@CountText</p>
+            </div>
+        }
+        else
+        {
+            <div class="banner aurora @Style.Field.FieldClass()">
+                <h1 class="text-display-small">@Heading</h1>
+                <p class="tabular" aria-live="polite">@CountText</p>
+                <ShapePhoto Class="banner__art" Shape="Style.Shape" Tone="Style.FieldTone" ImageUrl="@_products.FirstOrDefault()?.ImageUrl" Icon="@AppIcons.Storefront" Eager="true" />
+            </div>
+        }
+
+        <nav class="category-filter" aria-label="@L["Product categories"]">
+            <div class="filter-chips">
+                <a class="filter-chip" href="@ProductsLink.For(search: _search)" aria-current="@(_categoryId is null ? "true" : null)">
+                    @if (_categoryId is null) { <MudIcon Icon="@AppIcons.Check" aria-hidden="true" /> }
+                    @L["All"]
+                </a>
+                @foreach (var category in _categories)
+                {
+                    <a class="filter-chip" @key="category.Id" href="@ProductsLink.For(category.Id, _search)" aria-current="@(category.Id == _categoryId ? "true" : null)">
+                        @if (category.Id == _categoryId) { <MudIcon Icon="@AppIcons.Check" aria-hidden="true" /> }
+                        @category.Name
+                    </a>
+                }
+            </div>
+        </nav>
+
+        @if (_products.Count == 0)
+        {
+            <EmptyState Page="false" Icon="@AppIcons.Search" Title="@L["No products found"]" Description="@L["Try a shorter keyword, or browse all products."]">
+                <AppButton Href="/products">@L["Clear search and filters"]</AppButton>
+            </EmptyState>
+        }
+        else
+        {
+            <ProductCards Products="_products" Categories="@(_categoryId is null ? _categories : [])" />
+            @if (_products.Count < _totalCount)
+            {
+                <div class="load-more">
+                    <AppButton Variant="ButtonVariant.Tonal" Large="true" OnClick="LoadMoreAsync" Busy="@_loadingMore" BusyText="@L["Loading…"]">
+                        @L["Show {0} more", Math.Min(PageSize, _totalCount - _products.Count)]
+                    </AppButton>
+                </div>
+            }
+        }
+    }
+</div>
+
+@code {
+    private const int PageSize = 24;
+
+    [SupplyParameterFromQuery(Name = ProductsLink.CategoryParameter)] private string? CategoryParameter { get; set; }
+    [SupplyParameterFromQuery(Name = ProductsLink.SearchParameter)] private string? SearchParameter { get; set; }
+
+    private IReadOnlyList<CategoryDto> _categories = [];
+    private readonly List<ProductSummaryDto> _products = [];
+    private int _totalCount;
+    private int _page;
+    private bool _loading;
+    private bool _loadingMore;
+    private bool _missingCategory;
+    private string? _error;
+
+    // What the page shows now. While another list loads, the current one stays on the page.
+    private int? _categoryId;
+    private string _search = "";
+    private string? _loadedFor;
+    private string? _requested;
+
+    private CategoryDto? Selected => _categories.FirstOrDefault(category => category.Id == _categoryId);
+    private CategoryStyle Style => _categoryId is { } id ? CategoryStyle.For(id) : CategoryStyle.All;
+    private string Heading => _search.Length > 0 ? L["Results for “{0}”", _search] : Selected?.Name ?? L["All products"];
+    private string CountText => _totalCount == 1 ? L["1 item"] : L["{0} items", _totalCount];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_requested == Key) return;
+        _requested = Key;
+        await LoadAsync();
+    }
+
+    private string Key => $"{CategoryParameter}\n{SearchParameter?.Trim()}";
+
+    private async Task LoadAsync()
+    {
+        // Pressing two filters quickly starts two loads; only the last one may fill the page.
+        var key = Key;
+        var search = SearchParameter?.Trim() ?? "";
+        int? categoryId = int.TryParse(CategoryParameter, out var id) ? id : null;
+        _loading = true;
+        try
+        {
+            if (!string.IsNullOrEmpty(CategoryParameter) && categoryId is null) { Show(null, missingCategory: true); return; }
+
+            await Session.EnsureLoadedAsync();
+            var categories = _categories.Count == 0 ? Gateway.ListCategoriesAsync() : null;
+            var products = await Gateway.ListProductsAsync(categoryId, search, 1, PageSize);
+            if (categories is not null && await categories is { Ok: true, Value: { } list }) _categories = list.Categories;
+            if (key != _requested) return;
+
+            if (products is { Ok: true, Value: { } page }) Show(page);
+            else if (products.NotFound && categoryId is not null) Show(null, missingCategory: true);
+            else Show(null, error: products.Error ?? L["Please try again in a moment."]);
+        }
+        finally { if (key == _requested) _loading = false; }
+
+        void Show(ProductListDto? page, bool missingCategory = false, string? error = null)
+        {
+            _loadedFor = key;
+            _categoryId = categoryId;
+            _search = search;
+            _missingCategory = missingCategory;
+            _error = error;
+            _page = 1;
+            _products.Clear();
+            _products.AddRange(page?.Products ?? []);
+            _totalCount = page?.TotalCount ?? 0;
+        }
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        var key = _loadedFor;
+        _loadingMore = true;
+        try
+        {
+            var result = await Gateway.ListProductsAsync(_categoryId, _search, _page + 1, PageSize);
+            if (key != _loadedFor) return;
+            if (result is { Ok: true, Value: { } page })
+            {
+                // A product added meanwhile moves the pages by one, so the same product can come back.
+                _products.AddRange(page.Products.Where(product => _products.All(shown => shown.Id != product.Id)));
+                _totalCount = page.TotalCount;
+                _page++;
+            }
+            else Snackbar.Add(result.Error ?? L["We couldn’t load products"], Severity.Error);
+        }
+        finally { _loadingMore = false; }
+    }
+}

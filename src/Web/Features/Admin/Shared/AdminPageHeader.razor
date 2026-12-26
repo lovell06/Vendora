@@ -1,7 +1,7 @@
 <header class="admin-header">
     @if (Breadcrumbs is { Count: > 0 })
     {
-        <nav class="admin-header__crumbs" aria-label="Breadcrumb">
+        <nav class="admin-header__crumbs" aria-label="@L["Breadcrumb"]">
             @for (var i = 0; i < Breadcrumbs.Count; i++)
             {
                 var crumb = Breadcrumbs[i];
@@ -14,6 +14,7 @@
     <div class="admin-header__row">
         <div class="admin-header__titles">
             <div class="admin-header__title-line">
+                <button type="button" class="icon-button admin-header__menu" popovertarget="admin-menu" aria-label="@L["Open admin menu"]"><MudIcon Icon="@AppIcons.Menu" aria-hidden="true" /></button>
                 <h1 class="admin-header__title">@Title</h1>
                 @Status
             </div>

@@ -1,0 +1,32 @@
+.bottom-nav { display: none; }
+
+@media (max-width: 839px) {
+  .bottom-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    padding: 8px 8px max(12px, env(safe-area-inset-bottom));
+    background: var(--md-surface-container);
+  }
+  .bottom-nav a {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    min-height: 52px;
+    color: var(--md-on-surface);
+    font-size: var(--type-caption);
+    font-weight: 600;
+  }
+  .bottom-nav__icon {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 32px;
+    border-radius: 16px;
+    transition: background-color .2s;
+  }
+  .bottom-nav a[aria-current] .bottom-nav__icon { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+}

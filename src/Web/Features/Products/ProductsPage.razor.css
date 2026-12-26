@@ -1,0 +1,32 @@
+.products-page { padding-bottom: 64px; transition: opacity .2s; }
+/* The delay keeps quick answers from flickering */
+.products-page[aria-busy="true"]:not(:has(.banner-skeleton)) { opacity: .6; transition-delay: .2s; }
+
+.banner {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-height: 220px;
+  padding: clamp(24px, 3.6vw, 52px);
+  border-radius: var(--shape-extra-large);
+}
+.banner :is(h1, p) { position: relative; z-index: 1; max-width: 60%; margin: 0; }
+.banner ::deep .banner__art { position: absolute; top: -14%; right: 5%; height: 128%; aspect-ratio: 1; }
+.banner ::deep .banner__art img { width: 56%; }
+
+.search-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-top: 24px; }
+.search-heading :is(h1, p) { margin: 0; }
+
+.category-filter { margin-block: 20px; }
+.load-more { display: grid; place-items: center; margin-top: 28px; }
+
+.banner-skeleton { height: 220px; border-radius: var(--shape-extra-large); }
+.chips-skeleton { display: flex; gap: 8px; margin-block: 20px; }
+.chips-skeleton span { width: 110px; height: 44px; border-radius: 12px; }
+
+@media (max-width: 839px) {
+  .banner { min-height: 180px; }
+  .banner :is(h1, p) { max-width: 58%; }
+  .banner ::deep .banner__art { right: -16%; }
+  .banner-skeleton { height: 180px; }
+}

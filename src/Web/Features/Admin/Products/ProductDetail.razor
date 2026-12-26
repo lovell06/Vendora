@@ -15,7 +15,7 @@
 }
 else if (_notFound)
 {
-    <StatusPage Code="404" Title="@L["Product not found"]" Icon="@Icons.Material.Outlined.SearchOff"
+    <StatusPage Title="@L["Product not found"]" ImageUrl="@Assets["images/not-found.webp"]"
                 Description="@L["The product does not exist or was deleted. You can restore it if you know its ID."]" />
     <p class="pd-back"><a href="/admin/products">← @L["Back to products"]</a></p>
     @if (CanEdit && _id > 0)

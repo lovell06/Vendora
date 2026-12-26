@@ -1,0 +1,16 @@
+/* A popover is drawn above the page, outside the header, so it is placed from the edges of the window. */
+.account-menu {
+  position: fixed;
+  inset: calc(var(--layout-header-height) - 4px) max(12px, calc((100vw - var(--layout-content-max)) / 2 + var(--layout-gutter) - 8px)) auto auto;
+  width: 288px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - var(--layout-header-height) - 16px);
+  overflow-y: auto;
+}
+
+/* In the admin area the button is at the bottom of the side menu. */
+.account-menu--admin { inset: auto auto 16px 12px; }
+
+.account-menu__who { display: grid; padding: 10px 16px 8px; }
+.account-menu__email { font-weight: 640; overflow-wrap: anywhere; }
+.menu-item > span { display: flex; align-items: center; gap: 14px; }

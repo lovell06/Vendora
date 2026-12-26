@@ -19,6 +19,6 @@
     {
         if (culture == Cultures.Current) return;
         var here = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
-        Navigation.NavigateTo($"culture/set?culture={culture}&redirectUri={Uri.EscapeDataString(here)}", forceLoad: true);
+        Navigation.NavigateTo(Cultures.SwitchLink(culture, here), forceLoad: true);
     }
 }

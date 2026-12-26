@@ -1,0 +1,95 @@
+@* Product cards for data from the Catalog API, including what happens when "add to cart" is pressed. *@
+@inject GatewayClient Gateway
+@inject UserSession Session
+@inject CartState Cart
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject IBrowserViewportService Viewport
+@inject NavigationManager Navigation
+
+<ProductGrid>
+    @foreach (var (product, index) in Products.Select((product, index) => (product, index)))
+    {
+        <ProductCard @key="product.Id" Name="@product.Name" Category="@CategoryName(product.CategoryId)"
+                     Style="CategoryStyle.For(product.CategoryId)" Featured="@(FeatureFirst && index == 0)"
+                     PriceText="@PriceFormatter.FormatFrom(product.MinPrice, product.MaxPrice, product.Currency)"
+                     ImageUrl="@product.ImageUrl" DetailsHref="@($"/products/{product.Id}")" InStock="product.InStock"
+                     Busy="@(_busyProductId == product.Id)"
+                     OnAddToCart="@(Session.IsStaff ? default : EventCallback.Factory.Create<MouseEventArgs>(this, () => AddToCart(product)))" />
+    }
+</ProductGrid>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ProductSummaryDto> Products { get; set; } = [];
+
+    /// <summary>Names to show under the products. Leave empty when all products are in the same category.</summary>
+    [Parameter] public IReadOnlyList<CategoryDto> Categories { get; set; } = [];
+    [Parameter] public bool FeatureFirst { get; set; }
+
+    private long? _busyProductId;
+
+    private string? CategoryName(int id) => Categories.FirstOrDefault(category => category.Id == id)?.Name;
+
+    private async Task AddToCart(ProductSummaryDto summary)
+    {
+        if (_busyProductId is not null) return;
+        if (!Session.IsAuthenticated)
+        {
+            Navigation.NavigateTo(LoginLink.For(Navigation));
+            return;
+        }
+        _busyProductId = summary.Id;
+        try
+        {
+            var detail = await Gateway.GetProductAsync(summary.Id);
+            if (!detail.Ok || detail.Value is null)
+            {
+                Snackbar.Add(detail.Error ?? L["Unable to add this product."], Severity.Error);
+                return;
+            }
+            var variants = detail.Value.Variants;
+            if (variants.Count != 1)
+            {
+                Snackbar.Add(L["Choose an option for this product first."], Severity.Info);
+                Navigation.NavigateTo($"/products/{summary.Id}");
+                return;
+            }
+            var variant = variants[0];
+            if (!variant.InStock)
+            {
+                Snackbar.Add(L["This product is out of stock."], Severity.Warning);
+                return;
+            }
+
+            var quantity = 1;
+            if (await Viewport.GetCurrentBreakpointAsync() == Breakpoint.Xs)
+            {
+                if (await AskQuantityAsync(summary, variant) is not { } selected) return;
+                quantity = selected;
+            }
+
+            var added = await Cart.AddAsync(variant.Id, quantity);
+            if (added.Ok) Snackbar.Add(L["Added {0} × {1} to your cart.", quantity, summary.Name], Severity.Success);
+            else Snackbar.Add(added.Error ?? L["Unable to add this product."], Severity.Error);
+        }
+        finally { _busyProductId = null; }
+    }
+
+    private async Task<int?> AskQuantityAsync(ProductSummaryDto summary, ProductVariantDto variant)
+    {
+        var parameters = new DialogParameters<AddToCartSheet>
+        {
+            { sheet => sheet.Name, summary.Name },
+            { sheet => sheet.ImageUrl, summary.ImageUrl },
+            { sheet => sheet.PriceText, PriceFormatter.Format(variant.Price, summary.Currency) }
+        };
+        var options = new DialogOptions
+        {
+            Position = DialogPosition.BottomCenter, FullWidth = true, MaxWidth = MaxWidth.False,
+            NoHeader = true, BackdropClick = true, CloseOnEscapeKey = true,
+            CloseOnNavigation = true, BackgroundClass = "cart-sheet-backdrop"
+        };
+        var dialog = await DialogService.ShowAsync<AddToCartSheet>(L["Add to cart"], parameters, options);
+        return await dialog.Result is { Canceled: false, Data: int selected } ? selected : null;
+    }
+}

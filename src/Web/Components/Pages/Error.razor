@@ -2,7 +2,7 @@
 @layout StatusLayout
 
 <PageTitle>@L["Something went wrong"] | Vendora</PageTitle>
-<StatusPage Code="500" Title="@L["Something went wrong"]" Description="@L["We couldn’t load this page. Please return home and try again in a moment."]" Icon="@Icons.Material.Outlined.ErrorOutline" />
+<StatusPage Title="@L["Something went wrong"]" Description="@L["We couldn’t load this page. Please return home and try again in a moment."]" />
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
