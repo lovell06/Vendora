@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Mime;
+using Vendora.Services.Identity.Application.Abstractions.Email;
 
 namespace Vendora.Services.Identity.Worker.Emails;
 
@@ -9,6 +11,12 @@ namespace Vendora.Services.Identity.Worker.Emails;
 public static class VerificationEmail
 {
     public const string Subject = "Verify your Vendora account";
+
+    // The logo. Mail clients do not show SVG, so it is a JPEG sent inside the email.
+    public static readonly InlineImage Header = new(
+        ContentId: "header@vendora",
+        ContentType: MediaTypeNames.Image.Jpeg,
+        Content: ReadHeader());
 
     public static string BuildVerifyUrl(string webBaseUrl, Guid userId, string token) =>
         $"{webBaseUrl.TrimEnd('/')}/verify-email?userId={userId}&token={Uri.EscapeDataString(token)}";
@@ -43,44 +51,47 @@ public static class VerificationEmail
           <meta name="viewport" content="width=device-width, initial-scale=1">
           <title>{Subject}</title>
         </head>
-        <body style="margin:0;padding:0;background-color:#f4f4f5;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f5;padding:32px 16px;">
+        <body style="margin:0;padding:0;background-color:#eff2ff;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eff2ff;padding:32px 16px;">
             <tr>
               <td align="center">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#ffffff;border-radius:12px;border:1px solid #e4e4e7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#ffffff;border-radius:32px;overflow:hidden;font-family:'Roboto Flex',Roboto,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#1a1b21;">
+                  <tr>
+                    <td style="padding:0;font-size:0;line-height:0;">
+                      <img src="cid:{Header.ContentId}" width="560" alt="Vendora" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:32px 32px 0 0;">
+                    </td>
+                  </tr>
                   <tr>
                     <td style="padding:32px 32px 0 32px;">
-                      <h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;font-weight:600;">Verify your email</h1>
-                      <p style="margin:0 0 8px 0;font-size:15px;line-height:1.6;color:#3f3f46;">Hi there,</p>
-                      <p style="margin:0 0 24px 0;font-size:15px;line-height:1.6;color:#3f3f46;">
-                        Thanks for signing up for Vendora with <strong>{safeEmail}</strong>.
+                      <h1 style="margin:0 0 12px 0;font-size:28px;line-height:1.25;font-weight:700;color:#0f1f4b;">Verify your email</h1>
+                      <p style="margin:0 0 8px 0;font-size:16px;line-height:1.6;color:#46464c;">Hi there,</p>
+                      <p style="margin:0 0 24px 0;font-size:16px;line-height:1.6;color:#46464c;">
+                        Thanks for signing up for Vendora with <strong style="color:#1a1b21;">{safeEmail}</strong>.
                         Press the button below to verify your email address.
                       </p>
                     </td>
                   </tr>
                   <tr>
                     <td style="padding:0 32px;">
-                      <table role="presentation" cellpadding="0" cellspacing="0">
+                      <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;">
                         <tr>
-                          <td align="center" bgcolor="#18181b" style="border-radius:8px;">
-                            <a href="{safeUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">Verify email</a>
+                          <td align="center" bgcolor="#2563eb" style="border-radius:28px;">
+                            <a href="{safeUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:18px 36px;font-size:17px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:28px;">Verify email</a>
                           </td>
                         </tr>
                       </table>
-                      <p style="margin:16px 0 0 0;font-size:13px;line-height:1.5;color:#71717a;">
-                        This link expires in <strong style="color:#3f3f46;">{safeTtl}</strong> and can only be used once.
+                      <p style="margin:18px 0 0 0;font-size:14px;line-height:1.5;color:#5b5b62;">
+                        This link expires in <strong style="color:#1a1b21;">{safeTtl}</strong> and can only be used once.
                       </p>
-                      <p style="margin:16px 0 0 0;font-size:12px;line-height:1.5;color:#71717a;">If the button doesn't work, copy this link into your browser:</p>
-                      <p style="margin:4px 0 0 0;font-size:12px;line-height:1.5;word-break:break-all;"><a href="{safeUrl}" target="_blank" rel="noopener" style="color:#2563eb;text-decoration:underline;">{safeUrl}</a></p>
+                      <p style="margin:18px 0 0 0;font-size:13px;line-height:1.5;color:#5b5b62;">If the button doesn't work, copy this link into your browser:</p>
+                      <p style="margin:4px 0 0 0;font-size:13px;line-height:1.5;word-break:break-all;"><a href="{safeUrl}" target="_blank" rel="noopener" style="color:#2563eb;text-decoration:underline;">{safeUrl}</a></p>
                     </td>
                   </tr>
                   <tr>
-                    <td style="padding:24px 32px 28px 32px;">
-                      <hr style="border:none;border-top:1px solid #e4e4e7;margin:0 0 16px 0;">
-                      <p style="margin:0 0 12px 0;font-size:12px;line-height:1.6;color:#a1a1aa;">
+                    <td style="padding:28px 32px 32px 32px;">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background-color:#f7f6fb;border-radius:20px;padding:16px 20px;font-size:13px;line-height:1.6;color:#5b5b62;">
                         If you did not create a Vendora account, you can ignore this email.
-                      </p>
-                      <p style="margin:0;font-size:13px;font-weight:600;color:#3f3f46;">Vendora</p>
+                      </td></tr></table>
                     </td>
                   </tr>
                 </table>
@@ -90,6 +101,16 @@ public static class VerificationEmail
         </body>
         </html>
         """;
+    }
+
+    private static byte[] ReadHeader()
+    {
+        using var stream = typeof(VerificationEmail).Assembly.GetManifestResourceStream("Emails.header.jpg")
+                           ?? throw new InvalidOperationException("The email header image is missing from the assembly.");
+        using var content = new MemoryStream();
+        stream.CopyTo(content);
+
+        return content.ToArray();
     }
 
     private static string FormatTtl(TimeSpan ttl)

@@ -28,7 +28,8 @@ public sealed class SendVerificationEmailOnUserRegisteredHandler(
             subject: VerificationEmail.Subject,
             body: VerificationEmail.PlainText(@event.UserEmail, verifyUrl, ttl),
             cancellationToken: ct,
-            htmlBody: VerificationEmail.Html(@event.UserEmail, verifyUrl, ttl));
+            htmlBody: VerificationEmail.Html(@event.UserEmail, verifyUrl, ttl),
+            inlineImages: [VerificationEmail.Header]);
 
         logger.LogInformation("Verification email sent to account {AccountId}.", @event.UserId);
     }

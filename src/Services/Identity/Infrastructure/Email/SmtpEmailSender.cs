@@ -10,7 +10,8 @@ public class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
         string subject,
         string body,
         CancellationToken cancellationToken,
-        string? htmlBody = null)
+        string? htmlBody = null,
+        IReadOnlyList<InlineImage>? inlineImages = null)
     {
         using var smtpClient = new SmtpClient();
         smtpClient.Host = _smtpOptions.Host;
@@ -33,10 +34,22 @@ public class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
         // Plain text stays as the fallback for clients that do not render HTML.
         if (htmlBody is not null)
         {
-            message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+            var htmlView = AlternateView.CreateAlternateViewFromString(
                 htmlBody,
                 Encoding.UTF8,
-                MediaTypeNames.Text.Html));
+                MediaTypeNames.Text.Html);
+
+            foreach (var image in inlineImages ?? [])
+            {
+                htmlView.LinkedResources.Add(new LinkedResource(
+                    new MemoryStream(image.Content),
+                    image.ContentType)
+                {
+                    ContentId = image.ContentId
+                });
+            }
+
+            message.AlternateViews.Add(htmlView);
         }
 
         await smtpClient.SendMailAsync(message, cancellationToken);

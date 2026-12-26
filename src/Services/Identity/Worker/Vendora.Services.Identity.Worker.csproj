@@ -13,6 +13,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Emails\header.jpg" LogicalName="Emails.header.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Infrastructure\Vendora.Services.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\Application\Vendora.Services.Identity.Application.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Messaging.RabbitMq\Vendora.BuildingBlocks.Messaging.RabbitMq.csproj" />
