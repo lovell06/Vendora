@@ -1,3 +1,5 @@
+using Vendora.Web.Gateway.Admin;
+
 namespace Vendora.Web.Features.Admin.Products.Shared;
 
 /// <summary>A photo chosen on this device, kept in memory until it is uploaded.</summary>
@@ -6,11 +8,14 @@ public sealed class ProductPhoto
     public required string FileName { get; init; }
     public required string ContentType { get; init; }
     public required byte[] Data { get; init; }
-
-    /// <summary>A small version as a data URL.</summary>
     public required string Preview { get; init; }
+    public byte[]? Cutout { get; set; }
+    public bool UseCutout { get; set; }
+
+    public ProductImageFile ToFile() => new(FileName, ContentType, () => new MemoryStream(Data), Cutout, UseCutout);
 }
 
-/// <summary>What ProductPhotoGrid shows for one photo, whether it is on the server or still on this device.</summary>
-/// <param name="Key">Identifies the photo while the order changes.</param>
-public sealed record PhotoTile(object Key, string Url);
+public enum CutoutStatus { None, Removing, Failed, Ready }
+
+/// <summary>Key identifies a draft or saved photo while the order changes.</summary>
+public sealed record PhotoTile(object Key, string Url, bool IsCutout, bool CanChoose, CutoutStatus Status);

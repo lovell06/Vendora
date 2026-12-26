@@ -41,9 +41,10 @@ else
                 @foreach (var category in _categories.Take(MaxCategories))
                 {
                     var style = CategoryStyle.For(category.Id);
+                    var newest = NewestIn(category.Id);
                     <a class="category" @key="category.Id" href="@ProductsLink.For(category.Id)">
                         <ShapePhoto Class="category__photo" Shape="style.Shape" HoverShape="style.HoverShape" Tone="style.Tone"
-                                    ImageUrl="@NewestIn(category.Id)?.ImageUrl" Icon="@AppIcons.Category" />
+                                    ImageUrl="@newest?.ImageUrl" Cutout="@(newest?.ImageIsCutout == true)" Icon="@AppIcons.Category" />
                         @category.Name
                     </a>
                 }
@@ -70,7 +71,7 @@ else
                         <h2 class="text-headline">@product.Name</h2>
                         <p class="tabular">@PriceFormatter.FormatFrom(product.MinPrice, product.MaxPrice, product.Currency)</p>
                         <AppButton Variant="@(wide ? ButtonVariant.Navy : ButtonVariant.White)" Href="@($"/products/{product.Id}")">@L["View product"]</AppButton>
-                        <ShapePhoto Class="spotlight__art" Shape="@(wide ? ShapeKind.Gem : ShapeKind.Flower)" Tone="@(wide ? BrandTone.Blue : BrandTone.Yellow)" ImageUrl="@product.ImageUrl" />
+                        <ShapePhoto Class="spotlight__art" Shape="@(wide ? ShapeKind.Gem : ShapeKind.Flower)" Tone="@(wide ? BrandTone.Blue : BrandTone.Yellow)" ImageUrl="@product.ImageUrl" Cutout="product.ImageIsCutout" />
                     </div>
                 }
             </div>

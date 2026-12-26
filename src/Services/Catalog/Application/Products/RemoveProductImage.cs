@@ -20,7 +20,7 @@ public static class RemoveProductImage
             if (product is null || product.IsDeleted)
                 return Result.Failure(UpdateProduct.Errors.ProductNotFound);
 
-            var objectKey = product.Images.SingleOrDefault(image => image.Id == cmd.ImageId)?.ObjectKey;
+            var objectKeys = product.Images.SingleOrDefault(image => image.Id == cmd.ImageId)?.ObjectKeys ?? [];
 
             var result = product.RemoveImage(cmd.ImageId, clock.GetUtcNow());
             if (result.IsFailure)
@@ -31,7 +31,7 @@ public static class RemoveProductImage
             logger.LogInformation("Image {ImageId} removed from product {ProductId}.", cmd.ImageId, product.Id);
 
             // Only after the commit: a file without a row is harmless, a row without a file is a broken image.
-            await ProductImageFiles.DeleteAsync(objectStorage, [objectKey!], logger);
+            await ProductImageFiles.DeleteAsync(objectStorage, objectKeys, logger);
 
             return Result.Success();
         }

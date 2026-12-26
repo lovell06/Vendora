@@ -82,12 +82,27 @@ public sealed class AdminGatewayClient(GatewayTransport transport)
     // The form owns the streams and closes them when it is disposed.
     private static void AddImages(MultipartFormDataContent form, IReadOnlyList<ProductImageFile> images)
     {
-        foreach (var image in images)
+        for (var i = 0; i < images.Count; i++)
         {
-            var part = new StreamContent(image.OpenRead());
-            part.Headers.ContentType = new MediaTypeHeaderValue(image.ContentType);
-            form.Add(part, "Images", image.FileName);
+            var image = images[i];
+            var index = i.ToString(CultureInfo.InvariantCulture);
+            AddOriginal(form, "Images", image);
+            if (image.Cutout is { } bytes)
+            {
+                var part = new ByteArrayContent(bytes);
+                part.Headers.ContentType = new MediaTypeHeaderValue("image/webp");
+                form.Add(part, "Cutouts", $"cutout-{index}.webp");
+                form.Add(new StringContent(index), "CutoutImageIndexes");
+            }
+            if (image.UseCutout) form.Add(new StringContent(index), "DisplayCutoutIndexes");
         }
+    }
+
+    private static void AddOriginal(MultipartFormDataContent form, string field, ProductImageFile image)
+    {
+        var part = new StreamContent(image.OpenRead());
+        part.Headers.ContentType = new MediaTypeHeaderValue(image.ContentType);
+        form.Add(part, field, image.FileName);
     }
 
     public Task<ApiResult<NoContent>> UpdateProductAsync(
@@ -130,11 +145,24 @@ public sealed class AdminGatewayClient(GatewayTransport transport)
 
     // ---- Images ----
 
-    public async Task<ApiResult<NoContent>> AddImagesAsync(long productId, IReadOnlyList<ProductImageFile> images, CancellationToken ct = default)
+    public async Task<ApiResult<byte[]>> PreviewCutoutAsync(ProductImageFile image, CancellationToken ct)
+    {
+        using var form = new MultipartFormDataContent();
+        AddOriginal(form, "image", image);
+        return await transport.SendFormForBytesAsync(HttpMethod.Post, "api/products/images/cutout", form, ct);
+    }
+
+    public Task<ApiResult<NoContent>> AddCutoutAsync(long productId, long imageId, CancellationToken ct) =>
+        transport.SendAsync<NoContent>(HttpMethod.Post, $"api/products/{productId}/images/{imageId}/cutout", auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> SetImageDisplayAsync(long productId, long imageId, bool useCutout, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Put, $"api/products/{productId}/images/{imageId}/display", new { useCutout }, auth: true, ct: ct);
+
+    public async Task<ApiResult<AddedImagesDto>> AddImagesAsync(long productId, IReadOnlyList<ProductImageFile> images, CancellationToken ct = default)
     {
         using var form = new MultipartFormDataContent();
         AddImages(form, images);
-        return await transport.SendFormAsync<NoContent>(HttpMethod.Post, $"api/products/{productId}/images", form, ct: ct);
+        return await transport.SendFormAsync<AddedImagesDto>(HttpMethod.Post, $"api/products/{productId}/images", form, ct: ct);
     }
 
     // orderedImageIds must name every image of the product. The first one becomes the main image.

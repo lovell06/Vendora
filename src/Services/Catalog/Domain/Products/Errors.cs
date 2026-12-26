@@ -137,6 +137,13 @@ public static class Errors
         Type = ErrorType.NotFound
     };
 
+    public static readonly Error ProductImageCutoutMissing = new()
+    {
+        Code = "product_image.cutout_missing",
+        Message = "The background of this image has not been removed yet.",
+        Type = ErrorType.Conflict
+    };
+
     public static readonly Error LastProductImage = new()
     {
         Code = "product.last_image",

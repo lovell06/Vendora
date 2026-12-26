@@ -41,7 +41,7 @@ Insert this Razor fragment inside an `EditForm` in a component that already defi
 
 ## Product cards and grids
 
-[ProductCard.razor](Catalog/ProductCard.razor) requires `Name` and `PriceText`; the feature formats prices before passing them in. Optional parameters are `Category`, `Style` (from `CategoryStyle.For(categoryId)`), `ImageUrl`, `ImageAlt`, `DetailsHref`, `InStock`, `Featured` (the large first card), `Busy`, and `OnAddToCart`.
+[ProductCard.razor](Catalog/ProductCard.razor) requires `Name` and `PriceText`; the feature formats prices before passing them in. Optional parameters are `Category`, `Style` (from `CategoryStyle.For(categoryId)`), `ImageUrl`, `ImageIsCutout`, `ImageAlt`, `DetailsHref`, `InStock`, `Featured` (the large first card), `Busy`, and `OnAddToCart`.
 
 Missing/broken images display a fallback; changing `ImageUrl` resets the error state. `InStock` is nullable: unknown availability does not produce an out-of-stock label. The cart button appears only when a callback is supplied. An out-of-stock product shows a label in its place. The feature owns cart requests and result feedback.
 
@@ -53,7 +53,7 @@ Insert this example into a component with a `products` collection exposing the r
     {
         <ProductCard @key="product.Id" Name="@product.Name"
                      PriceText="@product.FormattedPrice"
-                     ImageUrl="@product.ImageUrl" />
+                     ImageUrl="@product.ImageUrl" ImageIsCutout="product.ImageIsCutout" />
     }
 </ProductGrid>
 ```
@@ -151,7 +151,9 @@ Tokens live in `wwwroot/app.css`. Each theme-dependent color is written once as 
 | `.form-columns` | A form with a narrow side column on wide screens |
 | `.side-panel` | A dialog that slides in from the right |
 
-A photo always goes through `ShapePhoto`, also in tables and in the cart (`Plain` leaves out the shape), so a change to how photos look is made in one place.
+Use `ShapePhoto` for every product photo. Pass the selected URL and its `Cutout` flag together, even on small thumbnails. A cutout keeps its transparent edges over the category shape. An original uses a rounded frame. `Plain` omits the shape for compact rows and thumbnails. The file extension alone cannot tell you which layout to use.
+
+Product summaries supply `ImageUrl` and `ImageIsCutout`. In product details, call `ImageOf` once for the variant and use the returned photo's `Url` and `IsCutout`. Managed photos also expose `OriginalUrl` and `CutoutUrl` for the [admin comparison dialog](../../Features/Admin/Products/Shared/PhotoDisplayDialog.razor). `ShowAsCutout` handles transparent originals in admin previews.
 
 ## Feedback components
 

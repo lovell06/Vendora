@@ -13,6 +13,9 @@ public sealed class CreateProductRequest
     public bool IsVisible { get; init; }
     public required IReadOnlyList<CreateProduct.ProductVariantDto> ProductVariants { get; init; }
     public required IReadOnlyList<IFormFile> Images { get; init; }
+    public IReadOnlyList<IFormFile>? Cutouts { get; init; }
+    public IReadOnlyList<int>? CutoutImageIndexes { get; init; }
+    public IReadOnlyList<int>? DisplayCutoutIndexes { get; init; }
 
     public CreateProduct.Command ToCommand()
     {
@@ -30,6 +33,7 @@ public sealed class CreateProductRequest
                     file.ContentType,
                     file.Length,
                     index == 0))
-            ]);
+            ],
+            CutoutUploads.Create(Cutouts, CutoutImageIndexes, DisplayCutoutIndexes));
     }
 }

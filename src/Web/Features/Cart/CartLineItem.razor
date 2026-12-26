@@ -3,7 +3,7 @@
     <input type="checkbox" class="cart-line__check" checked="@Selected" disabled="@(!Line.CanBuy)"
            @onchange="@(e => OnSelect.InvokeAsync((bool)(e.Value ?? false)))"
            aria-label="@(string.IsNullOrWhiteSpace(Line.VariantName) ? L["Select {0}", Line.ProductName] : L["Select {0}, {1}", Line.ProductName, Line.VariantName])" />
-    <ShapePhoto Class="cart-line__photo" ImageUrl="@Line.ImageUrl" Shape="Style.Shape" Tone="Style.Tone" />
+    <ShapePhoto Class="cart-line__photo" ImageUrl="@Line.Image?.Url" Cutout="@(Line.Image?.IsCutout == true)" Shape="Style.Shape" Tone="Style.Tone" />
     <div class="cart-line__info">
         @if (Line.ProductId is { } productId && Line.IsForSale) { <a class="cart-line__name" href="@($"/products/{productId}")">@Line.ProductName</a> }
         else { <span class="cart-line__name">@Line.ProductName</span> }

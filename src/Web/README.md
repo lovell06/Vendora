@@ -49,6 +49,11 @@ The `http` profile sets the environment to `Development`. The `https` profile in
 All data comes from the API Gateway through `GatewayClient` (`/api/products`, `/api/categories`, `/api/auth/*`, `/api/carts/*`, `/api/products/batch`). Errors use the backend's `{ code, message, type }` body and the message is shown to the user.
 
 Sign-in stores the access and refresh tokens in the browser's protected session storage (per tab) through `UserSession`; the access token is sent as a `Bearer` header on cart and admin calls. The backend has no refresh endpoint, so when a token expires (or the API answers 401) the user is signed out. Because the session lives in the browser, `App.razor` renders without prerendering (`InteractiveServerRenderMode(prerender: false)`). 
+
+### Product photos
+
+Catalog returns the URL to show together with `imageIsCutout` on product lists and `isCutout` on individual photos. Pass both through to [ShapePhoto](Components/UI/Shapes/ShapePhoto.razor) on every screen, including cart and stock rows. The store only downloads the selected version. The [Admin guide](Features/Admin/README.md#photos) explains when the original and the background-free version are saved and how to switch between them.
+
 ### Cart
 
 The cart is read from and written to the Cart service. `CartState` keeps it for the circuit and looks up names, prices, and whether an item is still for sale through `POST /api/products/batch`. That endpoint has no photos and no stock, so an open cart also loads each product once with `GET /api/products/{id}`.

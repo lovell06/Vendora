@@ -10,7 +10,7 @@ public sealed record CartLine(
     // The next three come from the product itself and are null until it is loaded.
     public int? AvailableQuantity { get; init; }
     public int? CategoryId { get; init; }
-    public string? ImageUrl { get; init; }
+    public ProductImageDto? Image { get; init; }
 
     public bool HasPrice => UnitPrice is not null && Currency is not null;
     public bool IsOutOfStock => AvailableQuantity <= 0;
@@ -133,7 +133,7 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
         return line with
         {
             CategoryId = product.Category.Id,
-            ImageUrl = product.ImageOf(variant),
+            Image = product.ImageOf(variant),
             AvailableQuantity = variant?.AvailableQuantity
         };
     }

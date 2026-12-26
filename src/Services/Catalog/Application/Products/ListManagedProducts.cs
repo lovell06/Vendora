@@ -33,6 +33,7 @@ public static class ListManagedProducts
         decimal MaxPrice,
         string Currency,
         string? ImageUrl,
+        bool ImageIsCutout,
         int VariantCount,
         string Status,
         bool IsVisible,

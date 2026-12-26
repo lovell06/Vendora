@@ -436,6 +436,34 @@ public class Product
             : Result.Success();
     }
 
+    // Replaces an earlier cutout. Does not change which of the two the store shows.
+    public Result SetImageCutout(long imageId, string objectKey, long sizeBytes, DateTimeOffset updatedAt)
+    {
+        var image = _images.SingleOrDefault(image => image.Id == imageId);
+        if (image is null)
+            return Result.Failure(Errors.ProductImageNotFound);
+
+        image.SetCutout(objectKey, sizeBytes);
+        UpdatedAt = updatedAt;
+
+        return Result.Success();
+    }
+
+    public Result ShowImageCutout(long imageId, bool useCutout, DateTimeOffset updatedAt)
+    {
+        var image = _images.SingleOrDefault(image => image.Id == imageId);
+        if (image is null)
+            return Result.Failure(Errors.ProductImageNotFound);
+
+        var result = image.ShowCutout(useCutout);
+        if (result.IsFailure)
+            return result;
+
+        UpdatedAt = updatedAt;
+
+        return Result.Success();
+    }
+
     public Result AssignImageToVariant(
         ProductImage image, 
         ProductVariant variant, 

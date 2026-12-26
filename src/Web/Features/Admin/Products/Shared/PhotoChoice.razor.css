@@ -4,7 +4,7 @@
 .photo-choice p { margin: 8px 0 0; }
 .photo-choice label { position: relative; width: 64px; height: 64px; border-radius: 18px; cursor: pointer; }
 .photo-choice input { position: absolute; opacity: 0; }
-.photo-choice img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; opacity: .6; transition: opacity .2s; }
-.photo-choice label:hover img, .photo-choice label:has(:checked) img { opacity: 1; }
+.photo-choice ::deep .shape-photo { width: 100%; height: 100%; border-radius: inherit; opacity: .6; transition: opacity .2s; }
+.photo-choice label:is(:hover, :has(:checked)) ::deep .shape-photo { opacity: 1; }
 .photo-choice label:has(:checked) { box-shadow: 0 0 0 3px var(--md-primary); }
 .photo-choice label:has(:focus-visible) { outline: 3px solid var(--md-primary); outline-offset: 5px; }

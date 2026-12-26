@@ -1,4 +1,6 @@
 @page "/admin/products/{Id:long}"
+@implements IDisposable
+@inject ILogger<ProductEdit> Logger
 @inject AdminGatewayClient Admin
 @inject ProductActions Actions
 @inject IDialogService Dialogs
@@ -67,8 +69,9 @@ else
                 <ul class="variant-rows">
                     @foreach (var variant in Variants)
                     {
+                        var image = _product.ImageOf(variant.Id);
                         <li @key="variant.Id">
-                            <ShapePhoto Plain="true" ImageUrl="@_product.ImageOf(variant.Id)" />
+                            <ShapePhoto Plain="true" ImageUrl="@image?.Url" Cutout="@(image?.ShowAsCutout == true)" />
                             <div class="variant-rows__name">
                                 <strong>@variant.Name</strong>
                                 <span class="text-muted text-small tabular">@L["{0}, {1} left", variant.Sku, variant.AvailableQuantity]</span>
@@ -93,8 +96,11 @@ else
         <aside class="form-columns__side">
             <section class="card" aria-labelledby="photos-title">
                 <h2 class="text-title-large" id="photos-title">@L["Photos"]</h2>
-                <ProductPhotoGrid @key="IsDeleted" Photos="_photos" Disabled="IsDeleted" OnAdd="AddPhotoAsync" OnMove="MovePhotoAsync" OnRemove="RemovePhotoAsync" />
-                <p class="text-muted text-small">@L["1 to 10 JPG, PNG or WebP photos, up to 5 MB each. Changes to photos are saved at once."]</p>
+                <ProductPhotoGrid @key="(Id, IsDeleted)" Photos="Photos" Disabled="IsDeleted" OnAdd="AddPhotoAsync" OnMove="MovePhotoAsync"
+                                  OnRemove="RemovePhotoAsync" OnCutout="@(key => _cutouts.Add((long)key))" OnChoose="ChoosePhotoAsync" />
+                <p class="text-muted text-small">@L["1 to 10 JPG, PNG or WebP photos, up to 5 MB each. Changes to photos are saved at once."]
+                    @if (!IsDeleted) { @(" " + L["Backgrounds are removed automatically. Review the photos before saving."]) }
+                </p>
             </section>
             @if (!IsDeleted)
             {
@@ -113,7 +119,11 @@ else
     private ManagedProductDto? _product;
     private ProductInfo _info = new();
     private readonly Dictionary<long, decimal?> _prices = []; // typed but not saved yet, by variant
-    private IReadOnlyList<PhotoTile> _photos = [];
+    private readonly SemaphoreSlim _loadLock = new(1);
+    private CutoutQueue<long> _cutouts = default!;
+    private readonly HashSet<long> _ready = [];
+    private IReadOnlyList<ManagedProductImageDto> _images = [];
+    private bool _disposed;
     private long _loadedId;
     private bool _notFound;
     private bool _saving;
@@ -128,9 +138,12 @@ else
     private List<ManagedVariantDto> NewPrices => Variants.Where(variant => PriceOf(variant) != variant.Price).ToList();
     private bool IsDirty => _product is not null && !IsDeleted && (!_info.Matches(_product) || NewPrices.Count > 0);
 
+    protected override void OnInitialized() => _cutouts = new(RemoveBackgroundAsync, () => InvokeAsync(StateHasChanged), Logger);
+
     protected override async Task OnParametersSetAsync()
     {
         if (_loadedId == Id) return;
+        ClearCutouts();
         _loadedId = Id;
         _product = null;
         _prices.Clear();
@@ -140,8 +153,19 @@ else
     // Also runs after every change that is saved at once (photos, variants, state). What is typed but not saved stays.
     private async Task LoadAsync()
     {
+        // Photo processing and a manual change can both finish while a refresh is in flight.
+        await _loadLock.WaitAsync();
+        try { await ReadProductAsync(); }
+        finally { _loadLock.Release(); }
+    }
+
+    private async Task ReadProductAsync()
+    {
+        if (_disposed) return;
         _error = null;
-        var result = await Admin.GetProductAsync(Id);
+        var id = Id;
+        var result = await Admin.GetProductAsync(id);
+        if (_disposed || id != Id) return;
         _notFound = result.NotFound;
         if (!result.Ok || result.Value is null)
         {
@@ -153,7 +177,8 @@ else
         var infoChanged = _product is not null && !_info.Matches(_product);
         _product = result.Value;
         if (!infoChanged) _info = ProductInfo.From(_product);
-        _photos = _product.Images.Select(image => new PhotoTile(image.Id, image.Url)).ToList();
+        _images = _product.Images;
+        if (IsDeleted) ClearCutouts();
     }
 
     private Task ReloadAsync() => InvokeAsync(async () =>
@@ -216,7 +241,7 @@ else
     {
         var dialog = await Dialogs.ShowAsync<VariantDialog>(null, new DialogParameters<VariantDialog>
         {
-            { x => x.ProductId, Id }, { x => x.Variant, variant }, { x => x.Photos, _photos }
+            { x => x.ProductId, Id }, { x => x.Variant, variant }, { x => x.Photos, Photos }
         }, new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
         if (await dialog.Result is not { Canceled: false, Data: string name }) return null;
         await LoadAsync();
@@ -259,34 +284,110 @@ else
 
     // ---- Photos ----
 
-    private Task AddPhotoAsync(ProductPhoto photo) =>
-        ChangePhotosAsync(Admin.AddImagesAsync(Id, [new ProductImageFile(photo.FileName, photo.ContentType, () => new MemoryStream(photo.Data))]));
+    private IReadOnlyList<PhotoTile> Photos => _images.Select(image => new PhotoTile(
+        image.Id, image.Url, image.ShowAsCutout, image.CutoutUrl is not null,
+        _ready.Contains(image.Id) ? CutoutStatus.Ready : _cutouts.Status(image.Id))).ToList();
 
-    private Task MovePhotoAsync((int From, int To) move)
+    private async Task AddPhotoAsync(ProductPhoto photo)
     {
-        var photos = _photos.ToList();
+        var id = Id;
+        var result = await Admin.AddImagesAsync(id, [photo.ToFile()]);
+        if (_disposed || id != Id) return;
+        await RefreshPhotosAsync(result);
+        if (_disposed || id != Id || IsDeleted || result.Value is null) return;
+        foreach (var imageId in result.Value.ImageIds) _cutouts.Add(imageId);
+    }
+
+    private async Task<bool> RemoveBackgroundAsync(long imageId, CancellationToken ct)
+    {
+        var result = await Admin.AddCutoutAsync(Id, imageId, ct);
+        ct.ThrowIfCancellationRequested();
+        if (!result.Ok) return false;
+
+        await LoadAsync();
+        ct.ThrowIfCancellationRequested();
+        var (index, image) = _images.Index().FirstOrDefault(entry => entry.Item.Id == imageId);
+        if (image?.CutoutUrl is null) return false;
+
+        _ready.Add(imageId);
+        Snackbar.Add(L["Photo {0}: background removed", index + 1], Severity.Success, options =>
+        {
+            options.VisibleStateDuration = 8000;
+            options.Action = L["Choose"];
+            options.OnClick = _ => InvokeAsync(() => ChoosePhotoAsync(imageId));
+        }, key: SnackbarKey(imageId));
+        return true;
+    }
+
+    private async Task ChoosePhotoAsync(object key)
+    {
+        var imageId = (long)key;
+        var image = _images.FirstOrDefault(photo => photo.Id == imageId);
+        if (_disposed || IsDeleted || image?.CutoutUrl is null) return;
+
+        var id = Id;
+        var style = CategoryStyle.For(_product!.Category.Id);
+        var useCutout = _ready.Remove(imageId) || image.IsCutout;
+        Snackbar.RemoveByKey(SnackbarKey(imageId));
+        StateHasChanged();
+        var choice = await PhotoDisplayDialog.AskAsync(Dialogs, style, image.CutoutUrl, image.OriginalUrl, useCutout);
+        if (_disposed || id != Id || IsDeleted || choice is null || choice == image.IsCutout) return;
+        var result = await Admin.SetImageDisplayAsync(id, imageId, choice.Value);
+        if (_disposed || id != Id) return;
+        await RefreshPhotosAsync(result);
+        StateHasChanged();
+    }
+
+    private async Task MovePhotoAsync((int From, int To) move)
+    {
+        var photos = _images.ToList();
         var moved = photos[move.From];
         photos.RemoveAt(move.From);
         photos.Insert(move.To, moved);
-        _photos = photos; // Show the new order while it is being saved.
-        return ChangePhotosAsync(Admin.ArrangeImagesAsync(Id, photos.Select(photo => (long)photo.Key).ToList()));
+        _images = photos; // Show the new order while it is being saved.
+        await RefreshPhotosAsync(await Admin.ArrangeImagesAsync(Id, photos.Select(photo => photo.Id).ToList()));
     }
 
     private async Task RemovePhotoAsync(int index)
     {
-        if (_photos.Count == 1)
+        if (_images.Count == 1)
         {
             Snackbar.Add(L["A product must keep at least one image."], Severity.Warning);
             return;
         }
+        var id = Id;
+        var imageId = _images[index].Id;
         if (!await Dialogs.ConfirmAsync(L["Delete this photo?"], L["It cannot be brought back."], L["Delete photo"], danger: true)) return;
-        await ChangePhotosAsync(Admin.RemoveImageAsync(Id, (long)_photos[index].Key));
+        if (_disposed || id != Id || IsDeleted) return;
+        _cutouts.Remove(imageId);
+        _ready.Remove(imageId);
+        Snackbar.RemoveByKey(SnackbarKey(imageId));
+        await RefreshPhotosAsync(await Admin.RemoveImageAsync(Id, imageId));
     }
 
-    private async Task ChangePhotosAsync(Task<ApiResult<NoContent>> change)
+    private async Task RefreshPhotosAsync(ApiResult result)
     {
-        var result = await change;
-        if (!result.Ok) Snackbar.Add(result.PayloadTooLarge ? L["The upload is too large."] : result.Error ?? L["The action failed."], Severity.Error);
+        if (!result.Ok)
+        {
+            var message = result.Code == "product_image.cutout_missing" ? L["The background of this image has not been removed yet."]
+                : result.PayloadTooLarge ? L["The upload is too large."] : result.Error ?? L["The action failed."];
+            Snackbar.Add(message, Severity.Error);
+        }
         await LoadAsync();
+    }
+
+    private static string SnackbarKey(long imageId) => $"cutout-{imageId}";
+
+    private void ClearCutouts()
+    {
+        _cutouts.CancelAll();
+        foreach (var imageId in _ready) Snackbar.RemoveByKey(SnackbarKey(imageId));
+        _ready.Clear();
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        ClearCutouts();
     }
 }

@@ -12,7 +12,8 @@ public static class CreateProduct
         string Currency,
         bool IsVisible,
         IReadOnlyList<ProductVariantDto> ProductVariants,
-        IReadOnlyList<ProductImageUploadDto> ProductImageUploads) : ICommand<Response>;
+        IReadOnlyList<ProductImageUploadDto> ProductImageUploads,
+        ProductCutoutUploads? Cutouts = null) : ICommand<Response>;
 
     public sealed record Response(long ProductId);
 
@@ -83,6 +84,7 @@ public static class CreateProduct
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
+            var prefix = $"products/{product.Id}";
             var commitStarted = false;
             var addedImageKeys = new List<string>();
             try
@@ -96,10 +98,13 @@ public static class CreateProduct
                     var objectKey = await objectStorage.StoreAsync(
                         content: fileContent,
                         contentType: file.ContentType,
-                        prefix: $"products/{product.Id}",
+                        prefix: prefix,
                         ct: cancellationToken);
 
                     addedImageKeys.Add(objectKey);
+
+                    var cutout = await ProductImageFiles.StoreCutoutAsync(
+                        objectStorage, command.Cutouts, index, file, objectKey, prefix, addedImageKeys, cancellationToken);
 
                     var createProductImageResult = ProductImage.Create(
                         productId: product.Id,
@@ -108,8 +113,10 @@ public static class CreateProduct
                         sizeBytes: file.SizeBytes,
                         isPrimary: file.IsPrimary,
                         sortedOrder: index + 1,
-                        creationDate: utcNow
-                    );
+                        creationDate: utcNow,
+                        cutoutObjectKey: cutout?.ObjectKey,
+                        cutoutSizeBytes: cutout?.SizeBytes,
+                        useCutout: command.Cutouts?.DisplayIndexes.Contains(index) ?? false);
 
                     if (createProductImageResult.IsFailure)
                         return Result<Response>.Failure(createProductImageResult.Error);
@@ -212,7 +219,8 @@ public static class CreateProduct
         {
             var images = command.ProductImageUploads;
 
-            var imagesError = ProductImageFiles.Validate(images, existingCount: 0);
+            var imagesError = ProductImageFiles.Validate(images, existingCount: 0)
+                              ?? ProductImageFiles.ValidateCutouts(command.Cutouts, images);
             if (imagesError is not null)
                 return imagesError;
 

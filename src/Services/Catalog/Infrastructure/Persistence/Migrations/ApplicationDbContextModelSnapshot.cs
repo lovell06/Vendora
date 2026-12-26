@@ -17,7 +17,7 @@ namespace Vendora.Services.Catalog.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -185,6 +185,15 @@ namespace Vendora.Services.Catalog.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("CutoutObjectKey")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("cutout_object_key");
+
+                    b.Property<long?>("CutoutSizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("cutout_size_bytes");
+
                     b.Property<bool>("IsPrimary")
                         .HasColumnType("boolean")
                         .HasColumnName("is_primary");
@@ -207,6 +216,12 @@ namespace Vendora.Services.Catalog.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("sort_order");
 
+                    b.Property<bool>("UseCutout")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("use_cutout");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId")
@@ -217,7 +232,10 @@ namespace Vendora.Services.Catalog.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProductId", "SortOrder")
                         .IsUnique();
 
-                    b.ToTable("product_images", (string)null);
+                    b.ToTable("product_images", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_product_images_cutout", "(cutout_object_key IS NULL) = (cutout_size_bytes IS NULL) AND (NOT use_cutout OR cutout_object_key IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Vendora.Services.Catalog.Domain.Products.ProductVariant", b =>

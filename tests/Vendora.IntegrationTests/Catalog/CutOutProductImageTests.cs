@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
+using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -20,12 +21,16 @@ using Vendora.Services.Catalog.Application.Products;
 
 namespace Vendora.IntegrationTests.Catalog;
 
-// The real API with its token checks and policies. Only Imaging is replaced.
+// The real API with its token checks and policies. Imaging is replaced, and commands that need a database are recorded.
 public sealed class CutOutProductImageTests : IAsyncLifetime
 {
     private readonly RSA _key = RSA.Create(2048);
     private readonly string _publicKeyPath = Path.GetTempFileName();
     private readonly FakeBackgroundRemover _imaging = new();
+    private readonly Recorder<AddProductImages.Command, Result<AddProductImages.Response>> _added =
+        new(Result<AddProductImages.Response>.Success(new([7])));
+    private readonly Recorder<CreateProduct.Command, Result<CreateProduct.Response>> _created =
+        new(Result<CreateProduct.Response>.Success(new(5)));
     private WebApplication _app = null!;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -46,6 +51,8 @@ public sealed class CutOutProductImageTests : IAsyncLifetime
 
         builder.Services.AddApplicationLayer().AddApiLayer(builder.Configuration);
         builder.Services.AddSingleton<IImageBackgroundRemover>(_imaging);
+        builder.Services.AddSingleton<IPipelineBehavior<AddProductImages.Command, Result<AddProductImages.Response>>>(_added);
+        builder.Services.AddSingleton<IPipelineBehavior<CreateProduct.Command, Result<CreateProduct.Response>>>(_created);
 
         _app = builder.Build();
         _app.UseVendoraProblemDetails();
@@ -121,6 +128,101 @@ public sealed class CutOutProductImageTests : IAsyncLifetime
         await AssertProblemAsync(await PostAsync("Admin", field: "other"), HttpStatusCode.BadRequest, "request.invalid");
     }
 
+    [Theory]
+    [InlineData("Employee", HttpStatusCode.Forbidden)]
+    [InlineData("Customer", HttpStatusCode.Forbidden)]
+    [InlineData(null, HttpStatusCode.Unauthorized)]
+    public async Task Only_an_admin_may_change_a_saved_image(string? role, HttpStatusCode expected)
+    {
+        var cutout = await SendAsync(role, HttpMethod.Post, "/api/products/5/images/7/cutout", null);
+        var display = await SendAsync(
+            role, HttpMethod.Put, "/api/products/5/images/7/display", JsonContent.Create(new { useCutout = true }));
+
+        Assert.Equal((expected, expected), (cutout.StatusCode, display.StatusCode));
+    }
+
+    [Fact]
+    public async Task Display_needs_a_choice()
+    {
+        var response = await SendAsync(
+            "Admin", HttpMethod.Put, "/api/products/5/images/7/display", JsonContent.Create(new { }));
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "request.invalid");
+    }
+
+    [Fact]
+    public async Task New_images_may_come_with_cutouts()
+    {
+        using var added = ImageForm(withCutouts: true);
+        using var created = ProductForm(withCutouts: true);
+
+        Assert.True((await SendAsync("Admin", HttpMethod.Post, "/api/products/5/images", added)).IsSuccessStatusCode);
+        Assert.True((await SendAsync("Admin", HttpMethod.Post, "/api/products/create", created)).IsSuccessStatusCode);
+
+        foreach (var cutouts in new[] { _added.Received!.Cutouts!, _created.Received!.Cutouts! })
+        {
+            Assert.Equal([("image/webp", 3L), ("image/webp", 4L)], cutouts.Files.Select(f => (f.ContentType, f.SizeBytes)));
+            Assert.Equal([1, 0], cutouts.ImageIndexes);
+            Assert.Equal([0, 1], cutouts.DisplayIndexes);
+        }
+    }
+
+    [Fact]
+    public async Task New_images_may_come_without_cutouts()
+    {
+        using var added = ImageForm(withCutouts: false);
+        using var created = ProductForm(withCutouts: false);
+
+        Assert.True((await SendAsync("Admin", HttpMethod.Post, "/api/products/5/images", added)).IsSuccessStatusCode);
+        Assert.True((await SendAsync("Admin", HttpMethod.Post, "/api/products/create", created)).IsSuccessStatusCode);
+
+        Assert.Equal((2, 2), (_added.Received!.Images.Count, _created.Received!.ProductImageUploads.Count));
+        foreach (var cutouts in new[] { _added.Received.Cutouts!, _created.Received.Cutouts! })
+            Assert.Equal((0, 0, 0), (cutouts.Files.Count, cutouts.ImageIndexes.Count, cutouts.DisplayIndexes.Count));
+    }
+
+    private static MultipartFormDataContent ImageForm(bool withCutouts)
+    {
+        var form = new MultipartFormDataContent();
+        AddFile("Images", "image/jpeg", 10);
+        AddFile("Images", "image/jpeg", 20);
+
+        if (withCutouts)
+        {
+            AddFile("Cutouts", "image/webp", 3);
+            AddFile("Cutouts", "image/webp", 4);
+            form.Add(new StringContent("1"), "CutoutImageIndexes");
+            form.Add(new StringContent("0"), "CutoutImageIndexes");
+            form.Add(new StringContent("0"), "DisplayCutoutIndexes");
+            form.Add(new StringContent("1"), "DisplayCutoutIndexes");
+        }
+
+        return form;
+
+        void AddFile(string field, string contentType, int size)
+        {
+            var file = new ByteArrayContent(new byte[size]);
+            file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+            form.Add(file, field, "photo");
+        }
+    }
+
+    private static MultipartFormDataContent ProductForm(bool withCutouts)
+    {
+        var form = ImageForm(withCutouts);
+        foreach (var (name, value) in new[]
+                 {
+                     ("Name", "Phone"), ("Brand", "Acme"), ("CategoryId", "1"), ("Currency", "VND"), ("IsVisible", "true"),
+                     ("ProductVariants[0].Sku", "SKU-1"), ("ProductVariants[0].Name", "Black"), ("ProductVariants[0].Price", "100"),
+                     ("ProductVariants[0].ImageIndexes[0]", "0")
+                 })
+        {
+            form.Add(new StringContent(value), name);
+        }
+
+        return form;
+    }
+
     private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string code)
     {
         Assert.Equal(status, response.StatusCode);
@@ -138,7 +240,12 @@ public sealed class CutOutProductImageTests : IAsyncLifetime
         using var form = new MultipartFormDataContent();
         form.Add(file, field, "photo");
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/products/images/cutout") { Content = form };
+        return await SendAsync(role, HttpMethod.Post, "/api/products/images/cutout", form);
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(string? role, HttpMethod method, string path, HttpContent? content)
+    {
+        using var request = new HttpRequestMessage(method, path) { Content = content };
         if (role is not null)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken(role));
 
@@ -152,6 +259,20 @@ public sealed class CutOutProductImageTests : IAsyncLifetime
         Claims = new Dictionary<string, object> { ["sub"] = "1", ["role"] = role },
         SigningCredentials = new SigningCredentials(new RsaSecurityKey(_key), SecurityAlgorithms.RsaSha256)
     });
+
+    // Answers in place of the handler.
+    private sealed class Recorder<TCommand, TResponse>(TResponse answer) : IPipelineBehavior<TCommand, TResponse>
+        where TCommand : notnull
+    {
+        public TCommand? Received { get; private set; }
+
+        public Task<TResponse> Handle(
+            TCommand request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+        {
+            Received = request;
+            return Task.FromResult(answer);
+        }
+    }
 
     private sealed class FakeBackgroundRemover : IImageBackgroundRemover
     {

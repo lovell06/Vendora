@@ -1,0 +1,21 @@
+<MudDialog>
+    <TitleContent>@L["Removing background…"]</TitleContent>
+    <DialogContent>
+        <p class="text-muted mb-4">@L["Some photos are still being processed. You can wait or create the product now with the originals for those photos."]</p>
+        <div class="options options--list">
+            <button type="button" class="option" @onclick="@(() => Dialog.Close(DialogResult.Ok(true)))">
+                <MudIcon Icon="@AppIcons.Hourglass" aria-hidden="true" /> @L["Wait for the photos"]
+            </button>
+            <button type="button" class="option" @onclick="@(() => Dialog.Close(DialogResult.Ok(false)))">
+                <MudIcon Icon="@AppIcons.Image" aria-hidden="true" /> @L["Use the original photos"]
+            </button>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <AppButton Variant="ButtonVariant.Text" OnClick="@(() => Dialog.Cancel())">@L["Close"]</AppButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+}

@@ -34,7 +34,14 @@ public static class GetManagedProduct
         bool InStock = false,
         int AvailableQuantity = 0);
 
-    public sealed record ProductImageDto(long Id, string Url, int SortOrder);
+    // Url is the version that the store shows: OriginalUrl, or CutoutUrl when IsCutout is true.
+    public sealed record ProductImageDto(
+        long Id,
+        string Url,
+        int SortOrder,
+        bool IsCutout,
+        string OriginalUrl,
+        string? CutoutUrl);
 
     public sealed record CategoryDto(int Id, string Name);
 

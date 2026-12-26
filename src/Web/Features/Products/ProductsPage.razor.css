@@ -12,7 +12,8 @@
 }
 .banner :is(h1, p) { position: relative; z-index: 1; max-width: 60%; margin: 0; }
 .banner ::deep .banner__art { position: absolute; top: -14%; right: 5%; height: 128%; aspect-ratio: 1; }
-.banner ::deep .banner__art img { width: 56%; }
+.banner ::deep .banner__art.shape-photo--framed img { width: 56%; }
+.banner ::deep .banner__art:not(.shape-photo--framed) img { width: 78%; height: 78%; }
 
 .search-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-top: 24px; }
 .search-heading :is(h1, p) { margin: 0; }

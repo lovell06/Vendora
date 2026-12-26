@@ -34,8 +34,9 @@ public sealed class EfCoreGetProductQueryService(ApplicationDbContext context, I
                     0)).ToList(),
                 product.Images.Select(image => new GetProduct.ProductImageDto(
                     image.Id,
-                    $"{publicBaseUrl}/{image.ObjectKey.Trim('/')}",
-                    image.SortOrder)).ToList()))
+                    $"{publicBaseUrl}/{(image.UseCutout ? image.CutoutObjectKey! : image.ObjectKey).Trim('/')}",
+                    image.SortOrder,
+                    image.UseCutout)).ToList()))
             .SingleOrDefaultAsync(cancellationToken);
     }
 }

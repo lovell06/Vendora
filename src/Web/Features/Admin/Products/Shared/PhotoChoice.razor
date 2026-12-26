@@ -12,7 +12,7 @@
             {
                 <label @key="photo.Key">
                     <input type="checkbox" checked="@Selected.Contains(photo.Key)" aria-label="@L["Photo {0}", index + 1]" @onchange="@(e => Toggle(photo.Key, e.Value is true))" />
-                    <img src="@photo.Url" alt="" width="64" height="64" />
+                    <ShapePhoto Plain="true" ImageUrl="@photo.Url" Cutout="photo.IsCutout" />
                 </label>
             }
         </div>

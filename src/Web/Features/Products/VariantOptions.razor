@@ -2,10 +2,11 @@
 <div class="options">
     @foreach (var variant in Product.Variants)
     {
+        var image = Product.ImageOf(variant);
         <label class="option @(variant.InStock ? null : "option--off")" @key="variant.Id">
             <input type="radio" name="@_name" checked="@(variant.Id == SelectedId)" disabled="@(OnlyInStock && !variant.InStock)"
                    @onchange="@(() => SelectedIdChanged.InvokeAsync(variant.Id))" />
-            <ShapePhoto Plain="true" ImageUrl="@Product.ImageOf(variant)" />
+            <ShapePhoto Plain="true" ImageUrl="@image?.Url" Cutout="@(image?.IsCutout == true)" />
             <span class="option__text">
                 <strong>@variant.Name</strong>
                 <small class="tabular">@(variant.InStock ? PriceFormatter.Format(variant.Price, Product.Currency) : L["Out of stock"])</small>

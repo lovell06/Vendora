@@ -70,7 +70,7 @@ else
                     <tr @key="row.VariantId">
                         <td class="cell-full">
                             <div class="cell-item">
-                                <ShapePhoto Plain="true" ImageUrl="@row.ImageUrl" />
+                                <ShapePhoto Plain="true" ImageUrl="@row.Image?.Url" Cutout="@(row.Image?.ShowAsCutout == true)" />
                                 <div>
                                     <p>
                                         @if (row.ProductName is null) { <span class="cell-name">@row.Sku</span> }

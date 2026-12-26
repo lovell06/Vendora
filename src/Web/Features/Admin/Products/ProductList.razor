@@ -61,7 +61,7 @@ else
                     <tr @key="product.Id">
                         <td class="cell-full">
                             <div class="cell-item">
-                                <ShapePhoto Plain="true" ImageUrl="@product.ImageUrl" />
+                                <ShapePhoto Plain="true" ImageUrl="@product.ImageUrl" Cutout="product.ImageIsCutout" />
                                 <div>
                                     <p><a class="cell-name" href="@($"/admin/products/{product.Id}")">@product.Name</a></p>
                                     <p class="text-muted text-small tabular">@(product.VariantCount == 1 ? L["1 option"] : L["{0} options", product.VariantCount])</p>

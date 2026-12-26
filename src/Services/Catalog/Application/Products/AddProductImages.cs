@@ -4,7 +4,10 @@ namespace Vendora.Services.Catalog.Application.Products;
 
 public static class AddProductImages
 {
-    public sealed record Command(long ProductId, IReadOnlyList<ProductImageUpload> Images) : ICommand<Response>;
+    public sealed record Command(
+        long ProductId,
+        IReadOnlyList<ProductImageUpload> Images,
+        ProductCutoutUploads? Cutouts = null) : ICommand<Response>;
 
     public sealed record Response(IReadOnlyList<long> ImageIds);
 
@@ -25,27 +28,34 @@ public static class AddProductImages
                 return Result<Response>.Failure(UpdateProduct.Errors.ProductNotFound);
 
             // Checked before the first upload, so that a bad request leaves no files behind.
-            var validationError = ProductImageFiles.Validate(cmd.Images, product.Images.Count);
+            var validationError = ProductImageFiles.Validate(cmd.Images, product.Images.Count)
+                                  ?? ProductImageFiles.ValidateCutouts(cmd.Cutouts, cmd.Images);
             if (validationError is not null)
                 return Result<Response>.Failure(validationError);
 
+            var prefix = $"products/{product.Id}";
             var commitStarted = false;
             var addedImages = new List<ProductImage>();
             var addedImageKeys = new List<string>();
 
             try
             {
-                foreach (var file in cmd.Images)
+                for (var index = 0; index < cmd.Images.Count; index++)
                 {
+                    var file = cmd.Images[index];
+
                     await using var content = file.OpenReadStream();
 
                     var objectKey = await objectStorage.StoreAsync(
                         content: content,
                         contentType: file.ContentType,
-                        prefix: $"products/{product.Id}",
+                        prefix: prefix,
                         ct: cancellationToken);
 
                     addedImageKeys.Add(objectKey);
+
+                    var cutout = await ProductImageFiles.StoreCutoutAsync(
+                        objectStorage, cmd.Cutouts, index, file, objectKey, prefix, addedImageKeys, cancellationToken);
 
                     var imageResult = ProductImage.Create(
                         productId: product.Id,
@@ -54,7 +64,10 @@ public static class AddProductImages
                         sizeBytes: file.SizeBytes,
                         isPrimary: product.Images.Count == 0,
                         sortedOrder: product.Images.Count + 1,
-                        creationDate: utcNow);
+                        creationDate: utcNow,
+                        cutoutObjectKey: cutout?.ObjectKey,
+                        cutoutSizeBytes: cutout?.SizeBytes,
+                        useCutout: cmd.Cutouts?.DisplayIndexes.Contains(index) ?? false);
 
                     if (imageResult.IsFailure)
                         return Result<Response>.Failure(imageResult.Error);

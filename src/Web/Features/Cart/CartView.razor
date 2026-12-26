@@ -75,7 +75,7 @@
         Cart.OperationFailed += OnOperationFailed;
         // The panel already has everything to show: load again only after it has opened, so that the work does not
         // compete with the motion for frames.
-        if (Mode == CartViewMode.Overlay && Cart.Lines.Count > 0 && Cart.Lines.All(line => line.ImageUrl is not null)) await Task.Delay(550);
+        if (Mode == CartViewMode.Overlay && Cart.Lines.Count > 0 && Cart.Lines.All(line => line.Image is not null)) await Task.Delay(550);
         await LoadAsync();
     }
 

@@ -35,7 +35,7 @@
 .spotlight p { margin: 0; font-size: 1.125rem; font-weight: 640; }
 .spotlight > :not(.spotlight__art) { position: relative; z-index: 1; }
 .spotlight ::deep .spotlight__art { position: absolute; right: -4%; bottom: -14%; width: min(66%, 440px); aspect-ratio: 1; }
-.spotlight ::deep .spotlight__art img { width: 58%; }
+.spotlight ::deep .spotlight__art.shape-photo--framed img { width: 58%; }
 
 .home-facts { padding-top: 0; }
 .home-facts ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 48px); margin: 0; padding: 0; list-style: none; }
