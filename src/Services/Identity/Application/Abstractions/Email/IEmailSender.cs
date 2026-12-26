@@ -7,5 +7,6 @@ public interface IEmailSender
         string subject, 
         string body, 
         CancellationToken cancellationToken,
-        string? htmlBody = null);
+        string? htmlBody = null,
+        IReadOnlyList<InlineImage>? inlineImages = null);
 }

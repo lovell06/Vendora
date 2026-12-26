@@ -1,5 +1,8 @@
 <h1>
-<img src="docs/images/banner.svg" width="880" alt="Vendora: an e-commerce backend and storefront on .NET 10, built with Blazor, ASP.NET Core, PostgreSQL, Redis, RabbitMQ and Azure Blob Storage.">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+  <img src="docs/images/banner-light.svg" width="880" alt="Vendora: an online store and the services behind it, on .NET 10 with Blazor, PostgreSQL, Redis, RabbitMQ and Azure Blob Storage.">
+</picture>
 </h1>
 
 Vendora is an e-commerce project for developers building commerce services and a storefront. Customers browse the catalog, manage a cart, and sign in through a Blazor frontend; admins manage products and categories. The backend is split into five services that you reach through one API Gateway.
@@ -45,14 +48,14 @@ The catalog starts empty. Enable the seeded admin account in `composes/identity/
 
 ## Architecture
 
+<p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-architecture-dark.svg">
-  <img src="docs/images/figure-1-architecture-light.svg" width="880" alt="Architecture: Web and other HTTP clients call the API Gateway, which routes to Identity, Catalog, Cart, Inventory and Ordering. Cart calls Catalog, Catalog calls Inventory, and Ordering calls Cart, Catalog and Inventory over HTTP. Service Workers exchange events through RabbitMQ. Data is stored in PostgreSQL, Redis and Azure Blob Storage.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg">
+  <img src="docs/images/architecture-light.svg" width="880" alt="Architecture: Web and other HTTP clients call the API Gateway, which checks the token and routes to Identity, Catalog, Cart, Inventory and Ordering. Over HTTP, Ordering calls Cart, Catalog and Inventory, Cart calls Catalog, and Catalog calls Inventory and Imaging. The Workers of the five routed services exchange events through RabbitMQ. Data is stored in PostgreSQL, Redis and Azure Blob Storage.">
 </picture>
+</p>
 
-[Imaging](src/Services/Imaging/README.md), which removes the background of product photos, is not in the figure. Only Catalog calls it, and it is a single `Api` project without a database or events.
-
-Each of the other services has five projects:
+An envelope marks the services that send or handle events. [Imaging](src/Services/Imaging/README.md) has no route in the Gateway: only Catalog calls it, and it is a single `Api` project without a database or events. Each of the other services has five projects:
 
 | Project | Responsibility |
 | --- | --- |
@@ -68,19 +71,34 @@ Identity keeps sign-in data (email, password hash, role, status) in `accounts` a
 
 `Order` and `InventoryItem` use PostgreSQL `xmin` for optimistic concurrency.
 
+### Product photos
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/product-photos-dark.svg">
+  <img src="docs/images/product-photos-light.svg" width="880" alt="Product photos: Imaging cuts the product out of a photo, Catalog keeps the original and the cutout, and the admin picks which one the store shows.">
+</picture>
+</p>
+
+The original file is never replaced, so an admin can switch back at any time. When Imaging is off, products can still be saved with their original photos.
+
 ## Events between services
 
+<p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-2-event-map-dark.svg">
-  <img src="docs/images/figure-2-event-map-light.svg" width="880" alt="Event map: identity.customer-registered makes Identity email the verification link and Cart create an empty cart. catalog.product-variant-added makes Inventory create the stock record. ordering.order-placed makes Cart remove the ordered items. ordering.order-cancelled makes Inventory release reserved stock.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/events-dark.svg">
+  <img src="docs/images/events-light.svg" width="880" alt="Event map: identity.customer-registered makes Identity email the verification link and Cart create an empty cart. catalog.product-variant-added makes Inventory create the stock record. ordering.order-placed makes Cart remove the ordered items. ordering.order-cancelled makes Inventory release the reserved stock.">
 </picture>
+</p>
 
 A service never publishes directly from a request. It saves the event next to its business data, and Workers handle delivery:
 
+<p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-3-event-delivery-dark.svg">
-  <img src="docs/images/figure-3-event-delivery-light.svg" width="880" alt="Event delivery: the use case saves data and event in one transaction, the Worker publishes it, RabbitMQ routes it, the receiving Worker stores it in its inbox and then handles it in one transaction. Failures are retried after 5 seconds, 10 seconds, 1 minute, 2 minutes, then hourly; the inbox stops after 10 attempts. Example outbox and inbox rows are shown.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/event-delivery-dark.svg">
+  <img src="docs/images/event-delivery-light.svg" width="880" alt="Event delivery, with ordering.order-placed as the example: Ordering saves the order and the event in one transaction, its Worker publishes the event to RabbitMQ, and the Worker of Cart stores it in the inbox, then removes the ordered items in one transaction. Failed steps run again after 5 seconds, 10 seconds, 1 minute, 2 minutes, then every hour. The inbox stops after 10 attempts; the outbox keeps going.">
 </picture>
+</p>
 
 Both patterns live in [`BuildingBlocks/Messaging.EfCore`](src/BuildingBlocks/Messaging.EfCore). Tune them with the `Outbox` and `Inbox` configuration sections. Routing keys and queue names are in [`Contracts/Messaging`](src/Contracts/Messaging).
 
@@ -89,12 +107,20 @@ Both patterns live in [`BuildingBlocks/Messaging.EfCore`](src/BuildingBlocks/Mes
 
 ## Order lifecycle
 
+<p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-4-order-lifecycle-dark.svg">
-  <img src="docs/images/figure-4-order-lifecycle-light.svg" width="880" alt="Order lifecycle: Pending, Confirmed, Preparing, Delivering, Completed. A Pending order is Rejected when the stock reservation fails. The customer can cancel a Pending, Confirmed or Preparing order. A table lists the request, actor, stock effect and event of each action.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/order-lifecycle-dark.svg">
+  <img src="docs/images/order-lifecycle-light.svg" width="880" alt="Order lifecycle: Pending, Confirmed, Preparing, Delivering, Completed. The customer can cancel an order until it ships. When there is not enough stock, the order is Rejected.">
 </picture>
+</p>
 
 Placing an order reads the selected cart items, takes current prices from Catalog, and reserves stock in Inventory, all over HTTP. If the reservation succeeds, the order is saved as `Confirmed`. Staff are users with the `Admin` or `Employee` role.
+
+| Action | Request | Who | Stock | Event |
+| --- | --- | --- | --- | --- |
+| Place | `POST /api/orders/place` | Signed-in user | Reserved | `ordering.order-placed` |
+| Prepare, deliver, complete | `POST /api/orders/prepare`, `/deliver`, `/complete` | Staff | Unchanged | None |
+| Cancel | `POST /api/orders/cancel` | The customer who placed it | Released | `ordering.order-cancelled` |
 
 ## API
 
@@ -195,4 +221,4 @@ Checked against the source on 2026-12-24.
 
 ## License
 
-This repository has no project-wide license. The bundled Roboto Flex font is under the [SIL Open Font License 1.1](src/Web/wwwroot/fonts/roboto-flex/LICENSE.txt). The model that removes image backgrounds, downloaded by the Imaging Dockerfile, is under the Apache License 2.0. The interface icons come from [Material Symbols](https://github.com/google/material-design-icons), under the Apache License 2.0. The diagrams embed subsets of [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License 1.1.
+This repository has no project-wide license. The bundled Roboto Flex font is under the [SIL Open Font License 1.1](src/Web/wwwroot/fonts/roboto-flex/LICENSE.txt). The model that removes image backgrounds, downloaded by the Imaging Dockerfile, is under the Apache License 2.0. The icons of the interface and the diagrams come from [Material Symbols](https://github.com/google/material-design-icons), under the Apache License 2.0. The diagrams embed subsets of the same Roboto Flex. The coffee photo is a [sample image of scikit-image](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee), released under CC0.
