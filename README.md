@@ -103,7 +103,7 @@ All requests go through the Gateway at `http://localhost:8080`.
 | Route group | Service | What it does | Access |
 | --- | --- | --- | --- |
 | `/api/auth` | Identity | Register, sign in, verify email, sign out | Public; signing out needs a token |
-| `/api/users` | Identity | Create employee accounts | Admin |
+| `/api/users` | Identity | Read and update your own name and phone number at `/me`; create employee accounts | `/me` needs a signed-in user; the rest needs Admin |
 | `/api/products` | Catalog | Browse products and variants; create, update, hide, show, discontinue, reactivate, delete, restore; add, change and remove variants; add, reorder and remove images; preview or save an image without its background, and choose which version the store shows | Reading is public, except `/manage`, which also returns hidden and deleted products; `/manage` and changes need Admin |
 | `/api/categories` | Catalog | Browse categories; create, update, delete, restore | Reading is public; changes need Admin |
 | `/api/carts` | Cart | List, add, update, and remove items | Customer |

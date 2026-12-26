@@ -57,6 +57,16 @@ public static class RegisterUser
                 });
             }
 
+            if (!PhoneNumber.TryCreate(command.PhoneNumber, out _))
+            {
+                return Result.Failure(new Error
+                {
+                    Code = "phone_number_invalid",
+                    Message = "Phone number is invalid.",
+                    Type = ErrorType.Validation
+                });
+            }
+
             if (await accountRepository.ExistsByEmailAsync(email, cancellationToken))
             {
                 return Result.Failure(new Error

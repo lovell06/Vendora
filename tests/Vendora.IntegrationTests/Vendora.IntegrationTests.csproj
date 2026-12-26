@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\src\Services\Cart\Infrastructure\Vendora.Services.Cart.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Catalog\Api\Vendora.Services.Catalog.Api.csproj" />
     <ProjectReference Include="..\..\src\Services\Catalog\Infrastructure\Vendora.Services.Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Services\Identity\Api\Vendora.Services.Identity.Api.csproj" />
     <ProjectReference Include="..\..\src\Services\Identity\Infrastructure\Vendora.Services.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Inventory\Infrastructure\Vendora.Services.Inventory.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Ordering\Infrastructure\Vendora.Services.Ordering.Infrastructure.csproj" />

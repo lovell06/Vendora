@@ -23,11 +23,12 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(user => user.FullName)
             .HasColumnName("full_name")
-            .HasMaxLength(256)
+            .HasMaxLength(User.MaxFullNameLength)
             .IsRequired();
 
         builder.Property(user => user.PhoneNumber)
             .HasColumnName("phone_number")
+            .HasConversion(phoneNumber => phoneNumber.Value, value => PhoneNumber.FromTrusted(value))
             .HasMaxLength(20)
             .IsRequired();
 

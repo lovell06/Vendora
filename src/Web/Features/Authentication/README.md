@@ -28,7 +28,7 @@ Set the Gateway address with `ApiGateway__BaseUrl` (setting `ApiGateway:BaseUrl`
 | File | Responsibility |
 | --- | --- |
 | [Login.razor](Login/Login.razor) | Requires a valid email and a password; honors `?returnUrl=` |
-| [Register.razor](Register/Register.razor) | Name up to 100 characters, valid email, phone number, password of at least 8 characters, matching confirmation |
+| [Register.razor](Register/Register.razor) | Name up to 100 characters, valid email, phone number of 9 to 15 digits that may start with `+`, password of at least 8 characters, matching confirmation |
 | [VerifyEmail.razor](VerifyEmail/VerifyEmail.razor) | Reads `userId` and `token` from the query string; calls the API only on button press |
 | [AuthLayout.razor](Shared/AuthLayout.razor) | Branding, themes, and form layout |
 
