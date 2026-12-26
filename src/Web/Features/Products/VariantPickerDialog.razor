@@ -1,0 +1,23 @@
+@* Asks which variant to add when a product card stands for several. Returns the variant ID. *@
+<MudDialog>
+    <TitleContent>@L["Choose an option"]</TitleContent>
+    <DialogContent>
+        <p class="picker-name text-muted">@Product.Name</p>
+        <VariantOptions Product="Product" @bind-SelectedId="_selectedId" OnlyInStock="true" />
+    </DialogContent>
+    <DialogActions>
+        <AppButton Variant="ButtonVariant.Text" OnClick="@(() => Dialog.Cancel())">@L["Cancel"]</AppButton>
+        <AppButton StartIcon="@AppIcons.ShoppingBag" OnClick="@(() => Dialog.Close(DialogResult.Ok(_selectedId)))">@L["Add to cart"]</AppButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>A product with at least one variant in stock.</summary>
+    [Parameter, EditorRequired] public ProductDetailDto Product { get; set; } = default!;
+
+    private long _selectedId;
+
+    protected override void OnInitialized() => _selectedId = Product.Variants.First(variant => variant.InStock).Id;
+}

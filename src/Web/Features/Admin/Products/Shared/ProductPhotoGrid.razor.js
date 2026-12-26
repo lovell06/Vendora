@@ -1,10 +1,10 @@
-// Pointer-based reordering for the product image grid (mouse, pen and touch).
+// Pointer-based reordering for the product photo grid (mouse, pen and touch).
 // The lifted tile follows the pointer and the other tiles slide to show where it will land.
 // On release the new order is sent to .NET; when Blazor moves the DOM nodes, the temporary
 // transforms are cleared in the same frame (MutationObserver), so nothing jumps.
 //
-// Mouse / pen: drag after moving 5px. Touch: press and hold ~220ms (a quick swipe still scrolls),
-// or drag the handle right away. Esc cancels. Buttons inside a tile keep working as clicks.
+// Mouse / pen: drag after moving 5px. Touch: press and hold ~220ms (a quick swipe still scrolls).
+// Esc cancels. Buttons inside a tile keep working as clicks.
 
 const HOLD_MS = 220;
 const MOVE_TOLERANCE = 8;
@@ -15,7 +15,7 @@ export function attach(grid, dotNet) {
     if (!grid || grid.__sortable) return;
     const state = { pending: null, drag: null, settling: false };
 
-    const items = () => [...grid.querySelectorAll(':scope > .pip-item')];
+    const items = () => [...grid.querySelectorAll(':scope > .photo-tile')];
 
     const clearStyles = () => {
         for (const el of items()) {
@@ -107,13 +107,12 @@ export function attach(grid, dotNet) {
 
     const onDown = e => {
         if (state.drag || state.settling) return;
-        const item = e.target.closest('.pip-item');
+        const item = e.target.closest('.photo-tile');
         if (!item || item.parentElement !== grid) return;
         if (e.target.closest('button, a, input')) return;      // action buttons stay clickable
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         const p = { id: e.pointerId, item, type: e.pointerType, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY };
         state.pending = p;
-        if (e.target.closest('.pip-handle')) { e.preventDefault(); begin(p, e.clientX, e.clientY); return; }
         if (p.type === 'touch') p.timer = setTimeout(() => { if (state.pending === p) begin(p, p.lx, p.ly); }, HOLD_MS);
     };
 
@@ -165,7 +164,7 @@ export function attach(grid, dotNet) {
 // Called by .NET when the reorder was rejected or applied without moving nodes.
 export function reset(grid) {
     if (!grid) return;
-    for (const el of grid.querySelectorAll(':scope > .pip-item')) {
+    for (const el of grid.querySelectorAll(':scope > .photo-tile')) {
         el.style.transition = 'none';
         el.style.transform = '';
         el.classList.remove('is-lifted');

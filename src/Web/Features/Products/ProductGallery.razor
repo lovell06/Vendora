@@ -1,40 +1,14 @@
-<section class="product-gallery" aria-label="@L["Product gallery"]">
-    <div class="gallery-main-card">
-        <div class="gallery-image">
-            @if (ActiveImage is { } image && !_failedUrls.Contains(image.Url))
-            {
-                <img @key="image.Url" src="@image.Url" alt="@image.Alt" width="600" height="600"
-                     fetchpriority="high" @onerror="() => _failedUrls.Add(image.Url)" class="gallery-img-active" />
-            }
-            else
-            {
-                <div class="gallery-fallback">
-                    <MudIcon Icon="@Icons.Material.Outlined.ImageNotSupported" Size="Size.Large" aria-hidden="true" />
-                    <span>@L["Image unavailable"]</span>
-                </div>
-            }
-        </div>
-        <div class="gallery-counter-pill" aria-live="polite" aria-atomic="true">
-            @(ActiveIndex + 1) / @Images.Count
-        </div>
-    </div>
+@* The large photo of a product on the colours of its category, with the other photos below. *@
+<section class="gallery aurora @Field.FieldClass()" aria-label="@L["Product photos"]">
+    <ShapePhoto Class="gallery__photo" ImageUrl="@Active?.Url" Alt="@Alt" PhotoId="@PhotoId" Shape="Shape" Tone="Tone" Eager="true" />
     @if (Images.Count > 1)
     {
-        <div class="gallery-thumbnails" role="group" aria-label="@L["Choose product image"]">
-            @foreach (var thumbnail in Images)
+        <div class="gallery__thumbnails" role="group" aria-label="@L["Choose a photo"]">
+            @foreach (var (image, index) in Images.Select((image, index) => (image, index)))
             {
-                var isSelected = thumbnail.Id == ActiveImage?.Id;
-                <button @key="thumbnail.Id" type="button" class="gallery-thumbnail @(isSelected ? "gallery-thumbnail--selected" : "")"
-                        aria-label="@L["View {0}", thumbnail.Alt]" aria-pressed="@(isSelected ? "true" : "false")"
-                        @onclick="() => ActiveImageIdChanged.InvokeAsync(thumbnail.Id)">
-                    @if (!_failedUrls.Contains(thumbnail.Url))
-                    {
-                        <img src="@thumbnail.Url" alt="" width="72" height="72" loading="lazy" @onerror="() => _failedUrls.Add(thumbnail.Url)" />
-                    }
-                    else
-                    {
-                        <MudIcon Icon="@Icons.Material.Outlined.ImageNotSupported" Size="Size.Small" aria-hidden="true" />
-                    }
+                <button type="button" @key="image.Id" aria-label="@L["Photo {0} of {1}", index + 1, Images.Count]" aria-pressed="@(image.Id == Active?.Id ? "true" : "false")"
+                        @onclick="@(() => ActiveIdChanged.InvokeAsync(image.Id))">
+                    <img src="@image.Url" alt="" width="68" height="68" loading="lazy" decoding="async" />
                 </button>
             }
         </div>
@@ -42,10 +16,14 @@
 </section>
 
 @code {
-    [Parameter, EditorRequired] public IReadOnlyList<ProductImage> Images { get; set; } = [];
-    [Parameter] public string? ActiveImageId { get; set; }
-    [Parameter] public EventCallback<string> ActiveImageIdChanged { get; set; }
-    private readonly HashSet<string> _failedUrls = [];
-    private ProductImage? ActiveImage => Images.FirstOrDefault(image => image.Id == ActiveImageId) ?? Images.FirstOrDefault();
-    private int ActiveIndex => Images.ToList().FindIndex(image => image.Id == ActiveImage?.Id);
+    [Parameter, EditorRequired] public IReadOnlyList<ProductImageDto> Images { get; set; } = [];
+    [Parameter] public long? ActiveId { get; set; }
+    [Parameter] public EventCallback<long> ActiveIdChanged { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+    [Parameter] public string? PhotoId { get; set; }
+    [Parameter] public ShapeKind Shape { get; set; }
+    [Parameter] public BrandTone Field { get; set; }
+    [Parameter] public BrandTone Tone { get; set; }
+
+    private ProductImageDto? Active => Images.FirstOrDefault(image => image.Id == ActiveId) ?? Images.FirstOrDefault();
 }

@@ -1,0 +1,56 @@
+@* Search box of a list. It reports the text shortly after the last key, or at once on Enter. *@
+@implements IDisposable
+<div class="search-field @Class" role="search">
+    <MudIcon Icon="@AppIcons.Search" aria-hidden="true" />
+    <input type="search" placeholder="@Label" aria-label="@Label" autocomplete="off" enterkeyhint="search"
+           @bind="_text" @bind:event="oninput" @bind:after="WaitAsync" @onkeydown="OnKeyDown" />
+    <button type="button" class="icon-button" aria-label="@L["Clear search"]" @onclick="ClearAsync"><MudIcon Icon="@AppIcons.Close" Size="Size.Small" aria-hidden="true" /></button>
+</div>
+
+@code {
+    private const int DelayMs = 350;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string _text = "";
+    private string _reported = "";
+    private CancellationTokenSource? _waiting;
+
+    protected override void OnParametersSet()
+    {
+        // The page repeats what was reported. Only a change from elsewhere, such as Back, replaces what is being typed.
+        if (Value == _reported) return;
+        _text = _reported = Value;
+    }
+
+    private async Task WaitAsync()
+    {
+        _waiting?.Cancel();
+        _waiting = new CancellationTokenSource();
+        try { await Task.Delay(DelayMs, _waiting.Token); }
+        catch (OperationCanceledException) { return; }
+        await ReportAsync();
+    }
+
+    private async Task ReportAsync()
+    {
+        _waiting?.Cancel();
+        var text = _text.Trim();
+        if (text == _reported) return;
+        _reported = text;
+        await ValueChanged.InvokeAsync(text);
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Enter" ? ReportAsync() : Task.CompletedTask;
+
+    private Task ClearAsync()
+    {
+        _text = "";
+        return ReportAsync();
+    }
+
+    public void Dispose() => _waiting?.Cancel();
+}

@@ -1,0 +1,80 @@
+@* Every change of the stock of one variant, newest first. *@
+@inject AdminGatewayClient Admin
+@inject UserSession Session
+
+<MudDialog Class="side-panel" AriaLabel="@L["Stock history"]">
+    <DialogContent>
+        <div class="side-panel__header">
+            <h2 class="text-title-large">@L["Stock history"]</h2>
+            <button type="button" class="icon-button" aria-label="@L["Close"]" @onclick="@(() => Dialog.Cancel())"><MudIcon Icon="@AppIcons.Close" aria-hidden="true" /></button>
+        </div>
+        <div class="side-panel__body">
+            <p class="text-muted">@Description</p>
+            @if (_error is not null)
+            {
+                <ErrorState Title="@L["Could not load the history."]" Message="@_error" OnRetry="@(() => LoadAsync(_page))" />
+            }
+            else if (_history is null)
+            {
+                <TableSkeleton Rows="4" />
+            }
+            else if (_history.Adjustments.Count == 0)
+            {
+                <EmptyState Icon="@AppIcons.History" Title="@L["No changes yet"]" Description="@L["Every time stock comes in or goes out, it is written here."]" />
+            }
+            else
+            {
+                <ul class="history">
+                    @foreach (var change in _history.Adjustments)
+                    {
+                        <li class="card" @key="change.Id">
+                            <strong class="tabular">@(change.QuantityChange > 0 ? "+" : "−")@Math.Abs(change.QuantityChange)</strong>
+                            <div>
+                                <p>@change.Reason</p>
+                                <p class="text-muted text-small tabular">@Kind(change), @Who(change), @DateFormatter.Format(change.CreatedAt)</p>
+                            </div>
+                        </li>
+                    }
+                </ul>
+                <Pager Page="_page" PageSize="PageSize" TotalCount="_history.TotalCount" PageChanged="LoadAsync" />
+            }
+        </div>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    private const int PageSize = 20;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter, EditorRequired] public StockRow Row { get; set; } = default!;
+
+    private StockAdjustmentListDto? _history;
+    private int _page = 1;
+    private string? _error;
+
+    private string Description => Row.ProductName is null ? Row.Sku : $"{Row.ProductName}, {Row.VariantName} · {Row.Sku}";
+
+    protected override Task OnInitializedAsync() => LoadAsync(1);
+
+    private async Task LoadAsync(int page)
+    {
+        _page = page;
+        _error = null;
+        var result = await Admin.ListStockAdjustmentsAsync(Row.VariantId, page, PageSize);
+        if (result.Ok) _history = result.Value;
+        else _error = result.Error;
+    }
+
+    private string Kind(StockAdjustmentDto change) => change.Type switch
+    {
+        "Shipment" => L["Shipped order"],
+        "Return" => L["Returned order"],
+        _ => L["Adjusted by hand"]
+    };
+
+    // The API returns only the account ID of who made the change.
+    private string Who(StockAdjustmentDto change) =>
+        change.CreatedBy is null ? L["the system"]
+        : change.CreatedBy == Session.Current?.UserId ? L["you"]
+        : L["another administrator"];
+}

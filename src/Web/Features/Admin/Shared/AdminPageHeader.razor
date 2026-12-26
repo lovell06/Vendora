@@ -1,41 +1,22 @@
 <header class="admin-header">
-    @if (Breadcrumbs is { Count: > 0 })
+    <button type="button" class="icon-button admin-header__menu" popovertarget="admin-menu" aria-label="@L["Open admin menu"]"><MudIcon Icon="@AppIcons.Menu" aria-hidden="true" /></button>
+    @if (BackHref is not null)
     {
-        <nav class="admin-header__crumbs" aria-label="@L["Breadcrumb"]">
-            @for (var i = 0; i < Breadcrumbs.Count; i++)
-            {
-                var crumb = Breadcrumbs[i];
-                if (i > 0) { <span aria-hidden="true">/</span> }
-                if (crumb.Href is not null && i < Breadcrumbs.Count - 1) { <a href="@crumb.Href">@crumb.Text</a> }
-                else { <span aria-current="@(i == Breadcrumbs.Count - 1 ? "page" : null)">@crumb.Text</span> }
-            }
-        </nav>
+        <a class="icon-button" href="@BackHref" aria-label="@L["Back"]"><MudIcon Icon="@AppIcons.ArrowBack" aria-hidden="true" /></a>
     }
-    <div class="admin-header__row">
-        <div class="admin-header__titles">
-            <div class="admin-header__title-line">
-                <button type="button" class="icon-button admin-header__menu" popovertarget="admin-menu" aria-label="@L["Open admin menu"]"><MudIcon Icon="@AppIcons.Menu" aria-hidden="true" /></button>
-                <h1 class="admin-header__title">@Title</h1>
-                @Status
-            </div>
-            @if (!string.IsNullOrWhiteSpace(Description))
-            {
-                <p class="admin-header__desc">@Description</p>
-            }
-        </div>
-        @if (Actions is not null)
-        {
-            <div class="admin-header__actions">@Actions</div>
-        }
-    </div>
+    <h1 class="text-headline">@Title</h1>
+    @if (ChildContent is not null)
+    {
+        <div class="admin-header__actions">@ChildContent</div>
+    }
 </header>
 
 @code {
-    public sealed record Crumb(string Text, string? Href = null);
-
     [Parameter, EditorRequired] public string Title { get; set; } = "";
-    [Parameter] public string? Description { get; set; }
-    [Parameter] public IReadOnlyList<Crumb>? Breadcrumbs { get; set; }
-    [Parameter] public RenderFragment? Status { get; set; }
-    [Parameter] public RenderFragment? Actions { get; set; }
+
+    /// <summary>The list this page belongs to; shows a back arrow.</summary>
+    [Parameter] public string? BackHref { get; set; }
+
+    /// <summary>Tags, search and buttons on the other side of the title. On phones they go below it.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 }

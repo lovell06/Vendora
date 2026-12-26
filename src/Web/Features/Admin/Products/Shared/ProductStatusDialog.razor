@@ -1,0 +1,47 @@
+@* Asks what to do with a product. Returns a ProductAction. *@
+<MudDialog>
+    <TitleContent>@Name</TitleContent>
+    <DialogContent>
+        <div class="options options--list">
+            @foreach (var (action, icon, text) in Choices)
+            {
+                <button type="button" class="option" @onclick="@(() => Dialog.Close(DialogResult.Ok(action)))">
+                    <MudIcon Icon="@icon" aria-hidden="true" />
+                    <span class="option__text">@text</span>
+                </button>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <AppButton Variant="ButtonVariant.Text" OnClick="@(() => Dialog.Cancel())">@L["Close"]</AppButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public bool Visible { get; set; }
+    [Parameter, EditorRequired] public bool Discontinued { get; set; }
+
+    private IEnumerable<(ProductAction Action, string Icon, string Text)> Choices =>
+    [
+        Visible
+            ? (ProductAction.Hide, AppIcons.VisibilityOff, L["Hide from the store"])
+            : (ProductAction.Show, AppIcons.Visibility, L["Show in the store"]),
+        Discontinued
+            ? (ProductAction.Reactivate, AppIcons.Play, L["Sell again"])
+            : (ProductAction.Discontinue, AppIcons.Block, L["Stop selling, customers can still look at it"]),
+        (ProductAction.Delete, AppIcons.Delete, L["Delete product"])
+    ];
+
+    /// <returns>Null when the dialog was closed without a choice.</returns>
+    public static async Task<ProductAction?> AskAsync(IDialogService dialogs, string name, bool visible, bool discontinued)
+    {
+        var dialog = await dialogs.ShowAsync<ProductStatusDialog>(null, new DialogParameters<ProductStatusDialog>
+        {
+            { x => x.Name, name }, { x => x.Visible, visible }, { x => x.Discontinued, discontinued }
+        }, new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+        return await dialog.Result is { Canceled: false, Data: ProductAction action } ? action : null;
+    }
+}

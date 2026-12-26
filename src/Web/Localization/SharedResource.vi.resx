@@ -5,66 +5,44 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="(Out)" xml:space="preserve"><value>(Hết)</value></data>
   <data name="1 item" xml:space="preserve"><value>1 sản phẩm</value></data>
-  <data name="1 item selected" xml:space="preserve"><value>Đã chọn 1 sản phẩm</value></data>
-  <data name="100% genuine with official warranty" xml:space="preserve"><value>Chính hãng 100%, bảo hành chính thức</value></data>
-  <data name="30-day hassle-free returns" xml:space="preserve"><value>Đổi trả dễ dàng trong 30 ngày</value></data>
-  <data name="A product must belong to a category. Create a category first, then come back here." xml:space="preserve"><value>Sản phẩm phải thuộc một danh mục. Hãy tạo danh mục trước rồi quay lại đây.</value></data>
-  <data name="AVAILABLE" xml:space="preserve"><value>TỒN KHẢ DỤNG</value></data>
   <data name="Access denied" xml:space="preserve"><value>Quyền truy cập bị từ chối</value></data>
   <data name="Account" xml:space="preserve"><value>Tài khoản</value></data>
   <data name="Account ID" xml:space="preserve"><value>Mã tài khoản</value></data>
   <data name="Account and settings" xml:space="preserve"><value>Tài khoản và cài đặt</value></data>
   <data name="Account created. Check your email for a verification link, then sign in." xml:space="preserve"><value>Đã tạo tài khoản. Hãy kiểm tra email để mở liên kết xác minh, rồi đăng nhập.</value></data>
   <data name="Account details" xml:space="preserve"><value>Thông tin tài khoản</value></data>
-  <data name="Actions for {0}" xml:space="preserve"><value>Thao tác với {0}</value></data>
   <data name="Active" xml:space="preserve"><value>Đang bán</value></data>
   <data name="Active sign-in session" xml:space="preserve"><value>Phiên đăng nhập hiện tại</value></data>
-  <data name="Add at least one image." xml:space="preserve"><value>Thêm ít nhất một ảnh.</value></data>
   <data name="Add category" xml:space="preserve"><value>Thêm danh mục</value></data>
   <data name="Add product" xml:space="preserve"><value>Thêm sản phẩm</value></data>
   <data name="Add to cart" xml:space="preserve"><value>Thêm vào giỏ</value></data>
-  <data name="Add variant" xml:space="preserve"><value>Thêm biến thể</value></data>
   <data name="Add your first category to group products." xml:space="preserve"><value>Thêm danh mục đầu tiên để phân nhóm sản phẩm.</value></data>
   <data name="Add {0} to cart" xml:space="preserve"><value>Thêm {0} vào giỏ</value></data>
   <data name="Add, rename, delete and restore categories." xml:space="preserve"><value>Thêm, đổi tên, xoá và hoàn tác danh mục.</value></data>
   <data name="Added category {0}" xml:space="preserve"><value>Đã thêm danh mục {0}</value></data>
-  <data name="Added {0} × {1} to your cart." xml:space="preserve"><value>Đã thêm {0} × {1} vào giỏ.</value></data>
   <data name="Adding…" xml:space="preserve"><value>Đang thêm…</value></data>
   <data name="Admin area" xml:space="preserve"><value>Khu quản trị</value></data>
   <data name="Administrator" xml:space="preserve"><value>Quản trị viên</value></data>
   <data name="All" xml:space="preserve"><value>Tất cả</value></data>
-  <data name="All photos ({0})" xml:space="preserve"><value>Tất cả ảnh ({0})</value></data>
   <data name="All products" xml:space="preserve"><value>Tất cả sản phẩm</value></data>
   <data name="Already have an account?" xml:space="preserve"><value>Đã có tài khoản?</value></data>
   <data name="Already verified?" xml:space="preserve"><value>Đã xác minh?</value></data>
   <data name="Back" xml:space="preserve"><value>Quay lại</value></data>
-  <data name="Back on sale" xml:space="preserve"><value>Đã bán lại</value></data>
   <data name="Back to home" xml:space="preserve"><value>Về trang chủ</value></data>
-  <data name="Back to products" xml:space="preserve"><value>Về danh sách sản phẩm</value></data>
   <data name="Back to store" xml:space="preserve"><value>Về cửa hàng</value></data>
   <data name="Back to top" xml:space="preserve"><value>Lên đầu trang</value></data>
   <data name="Brand" xml:space="preserve"><value>Thương hiệu</value></data>
-  <data name="Brand *" xml:space="preserve"><value>Thương hiệu *</value></data>
   <data name="Breadcrumb" xml:space="preserve"><value>Đường dẫn</value></data>
   <data name="Cancel" xml:space="preserve"><value>Huỷ</value></data>
   <data name="Cart" xml:space="preserve"><value>Giỏ hàng</value></data>
   <data name="Catalog" xml:space="preserve"><value>Catalog</value></data>
   <data name="Categories" xml:space="preserve"><value>Danh mục</value></data>
   <data name="Category" xml:space="preserve"><value>Danh mục</value></data>
-  <data name="Category *" xml:space="preserve"><value>Danh mục *</value></data>
-  <data name="Category list" xml:space="preserve"><value>Danh sách danh mục</value></data>
   <data name="Category name" xml:space="preserve"><value>Tên danh mục</value></data>
-  <data name="Category {0} · Brand {1} · ID {2}" xml:space="preserve"><value>Danh mục {0} · Thương hiệu {1} · ID {2}</value></data>
   <data name="Changes saved" xml:space="preserve"><value>Đã lưu thay đổi</value></data>
   <data name="Checkout" xml:space="preserve"><value>Thanh toán</value></data>
-  <data name="Checkout ({0})" xml:space="preserve"><value>Thanh toán ({0})</value></data>
   <data name="Choose a category" xml:space="preserve"><value>Chọn danh mục</value></data>
-  <data name="Choose an option for this product first." xml:space="preserve"><value>Hãy chọn phân loại cho sản phẩm trước.</value></data>
-  <data name="Choose at least one image" xml:space="preserve"><value>Chọn ít nhất một ảnh</value></data>
-  <data name="Choose product image" xml:space="preserve"><value>Chọn ảnh sản phẩm</value></data>
-  <data name="Choose product images" xml:space="preserve"><value>Chọn ảnh sản phẩm</value></data>
   <data name="Clear search" xml:space="preserve"><value>Xoá tìm kiếm</value></data>
   <data name="Clear search and filters" xml:space="preserve"><value>Xoá tìm kiếm và bộ lọc</value></data>
   <data name="Close" xml:space="preserve"><value>Đóng</value></data>
@@ -78,27 +56,21 @@
   <data name="Connection lost." xml:space="preserve"><value>Mất kết nối.</value></data>
   <data name="Contact" xml:space="preserve"><value>Liên hệ</value></data>
   <data name="Continue" xml:space="preserve"><value>Tiếp tục</value></data>
-  <data name="Continue shopping" xml:space="preserve"><value>Tiếp tục mua sắm</value></data>
   <data name="Copied" xml:space="preserve"><value>Đã sao chép</value></data>
   <data name="Copy" xml:space="preserve"><value>Sao chép</value></data>
   <data name="Copy account ID" xml:space="preserve"><value>Sao chép mã tài khoản</value></data>
-  <data name="Could not add {0} ({1} MB): over 25 MB. Free up {2} MB more." xml:space="preserve"><value>Chưa thêm được {0} ({1} MB): vượt 25 MB. Cần giải phóng thêm {2} MB.</value></data>
-  <data name="Could not add {0}: up to {1} images." xml:space="preserve"><value>Chưa thêm được {0}: tối đa {1} ảnh.</value></data>
   <data name="Could not connect again. Try once more, or reload the page." xml:space="preserve"><value>Chưa kết nối lại được. Hãy thử lần nữa hoặc tải lại trang.</value></data>
   <data name="Could not copy the account ID." xml:space="preserve"><value>Không sao chép được mã tài khoản.</value></data>
   <data name="Could not delete the category." xml:space="preserve"><value>Không xoá được danh mục.</value></data>
-  <data name="Could not delete the product." xml:space="preserve"><value>Không xoá được sản phẩm.</value></data>
   <data name="Could not load categories." xml:space="preserve"><value>Không tải được danh mục.</value></data>
   <data name="Could not load data." xml:space="preserve"><value>Không tải được dữ liệu.</value></data>
   <data name="Could not load products." xml:space="preserve"><value>Không tải được sản phẩm.</value></data>
   <data name="Could not load the product." xml:space="preserve"><value>Không tải được sản phẩm.</value></data>
   <data name="Could not restore." xml:space="preserve"><value>Không khôi phục được.</value></data>
-  <data name="Create a category" xml:space="preserve"><value>Tạo danh mục</value></data>
   <data name="Create a password." xml:space="preserve"><value>Tạo mật khẩu.</value></data>
   <data name="Create account" xml:space="preserve"><value>Tạo tài khoản</value></data>
   <data name="Create an account" xml:space="preserve"><value>Tạo tài khoản</value></data>
   <data name="Create product" xml:space="preserve"><value>Tạo sản phẩm</value></data>
-  <data name="Create products, edit details, discontinue or delete." xml:space="preserve"><value>Tạo sản phẩm, sửa thông tin, ngừng bán hoặc xoá.</value></data>
   <data name="Creating account…" xml:space="preserve"><value>Đang tạo tài khoản…</value></data>
   <data name="Creating…" xml:space="preserve"><value>Đang tạo…</value></data>
   <data name="Currency" xml:space="preserve"><value>Tiền tệ</value></data>
@@ -107,32 +79,17 @@
   <data name="Dark" xml:space="preserve"><value>Tối</value></data>
   <data name="Decrease {0}" xml:space="preserve"><value>Giảm {0}</value></data>
   <data name="Delete" xml:space="preserve"><value>Xoá</value></data>
-  <data name="Delete category {0}?" xml:space="preserve"><value>Xoá danh mục {0}?</value></data>
   <data name="Delete product" xml:space="preserve"><value>Xoá sản phẩm</value></data>
-  <data name="Delete product {0}?" xml:space="preserve"><value>Xoá sản phẩm {0}?</value></data>
-  <data name="Delete variant" xml:space="preserve"><value>Xoá biến thể</value></data>
   <data name="Delete {0}" xml:space="preserve"><value>Xoá {0}</value></data>
   <data name="Deleted" xml:space="preserve"><value>Đã xoá</value></data>
-  <data name="Deleted category {0}" xml:space="preserve"><value>Đã xoá danh mục {0}</value></data>
-  <data name="Deleted product {0}" xml:space="preserve"><value>Đã xoá sản phẩm {0}</value></data>
   <data name="Description" xml:space="preserve"><value>Mô tả</value></data>
   <data name="Details" xml:space="preserve"><value>Thông tin</value></data>
   <data name="Discontinue" xml:space="preserve"><value>Ngừng bán</value></data>
-  <data name="Discontinue this product?" xml:space="preserve"><value>Ngừng bán sản phẩm này?</value></data>
-  <data name="Discontinue {0}?" xml:space="preserve"><value>Ngừng bán {0}?</value></data>
   <data name="Discontinued" xml:space="preserve"><value>Ngừng bán</value></data>
-  <data name="Discontinued {0}" xml:space="preserve"><value>Đã ngừng bán {0}</value></data>
   <data name="Don’t have an account?" xml:space="preserve"><value>Chưa có tài khoản?</value></data>
-  <data name="Drag and drop or choose images (JPG, PNG, WebP · up to 5 MB each)" xml:space="preserve"><value>Kéo thả hoặc chọn ảnh (JPG, PNG, WebP · tối đa 5 MB mỗi ảnh)</value></data>
-  <data name="Duplicate row" xml:space="preserve"><value>Nhân bản dòng</value></data>
-  <data name="Each variant has a unique SKU, a price and at least one image." xml:space="preserve"><value>Mỗi biến thể có SKU duy nhất, giá và ít nhất một ảnh.</value></data>
   <data name="Edit" xml:space="preserve"><value>Sửa</value></data>
-  <data name="Edit general information" xml:space="preserve"><value>Sửa thông tin chung</value></data>
-  <data name="Edit images" xml:space="preserve"><value>Sửa ảnh</value></data>
   <data name="Edit in admin" xml:space="preserve"><value>Sửa trong admin</value></data>
-  <data name="Edit variants" xml:space="preserve"><value>Sửa biến thể</value></data>
   <data name="Edit {0}" xml:space="preserve"><value>Sửa {0}</value></data>
-  <data name="Editing variants is coming in a later release." xml:space="preserve"><value>Chỉnh sửa biến thể sẽ có ở bản sau.</value></data>
   <data name="Email address" xml:space="preserve"><value>Địa chỉ email</value></data>
   <data name="Enter a SKU" xml:space="preserve"><value>Nhập SKU</value></data>
   <data name="Enter a brand" xml:space="preserve"><value>Nhập thương hiệu</value></data>
@@ -140,34 +97,21 @@
   <data name="Enter a product name" xml:space="preserve"><value>Nhập tên sản phẩm</value></data>
   <data name="Enter a valid email address." xml:space="preserve"><value>Nhập email hợp lệ.</value></data>
   <data name="Enter a valid phone number." xml:space="preserve"><value>Nhập số điện thoại hợp lệ.</value></data>
-  <data name="Enter a variant name" xml:space="preserve"><value>Nhập tên biến thể</value></data>
   <data name="Enter your email address." xml:space="preserve"><value>Nhập địa chỉ email.</value></data>
   <data name="Enter your full name." xml:space="preserve"><value>Nhập họ và tên.</value></data>
   <data name="Enter your password." xml:space="preserve"><value>Nhập mật khẩu.</value></data>
   <data name="Enter your phone number." xml:space="preserve"><value>Nhập số điện thoại.</value></data>
   <data name="FAQ" xml:space="preserve"><value>Câu hỏi thường gặp</value></data>
-  <data name="First image" xml:space="preserve"><value>Ảnh đầu</value></data>
   <data name="Follow us" xml:space="preserve"><value>Theo dõi</value></data>
-  <data name="Free express delivery on orders over 500k" xml:space="preserve"><value>Giao nhanh miễn phí cho đơn từ 500k</value></data>
   <data name="From {0}" xml:space="preserve"><value>Từ {0}</value></data>
   <data name="Full name" xml:space="preserve"><value>Họ và tên</value></data>
   <data name="Full name must be 100 characters or fewer." xml:space="preserve"><value>Họ tên tối đa 100 ký tự.</value></data>
-  <data name="General information" xml:space="preserve"><value>Thông tin chung</value></data>
   <data name="Go to the admin area" xml:space="preserve"><value>Vào khu quản trị</value></data>
-  <data name="Groups of products shown in the store." xml:space="preserve"><value>Nhóm sản phẩm hiển thị trên cửa hàng.</value></data>
-  <data name="Hidden" xml:space="preserve"><value>Ẩn</value></data>
-  <data name="Hidden products do not appear in the admin list until a new filter is available. Note the ID after creating it." xml:space="preserve"><value>Sản phẩm ẩn sẽ không xuất hiện trong danh sách quản trị cho tới khi có bộ lọc mới. Ghi lại ID sau khi tạo.</value></data>
+  <data name="Hidden" xml:space="preserve"><value>Đang ẩn</value></data>
   <data name="Highlights" xml:space="preserve"><value>Nổi bật</value></data>
   <data name="Home" xml:space="preserve"><value>Trang chủ</value></data>
   <data name="How to buy" xml:space="preserve"><value>Hướng dẫn mua hàng</value></data>
-  <data name="IMAGE" xml:space="preserve"><value>ẢNH</value></data>
-  <data name="Image storage used" xml:space="preserve"><value>Dung lượng ảnh đã dùng</value></data>
-  <data name="Image unavailable" xml:space="preserve"><value>Không có ảnh</value></data>
-  <data name="Image {0}" xml:space="preserve"><value>Ảnh {0}</value></data>
-  <data name="Image {0} (main image): {1}" xml:space="preserve"><value>Ảnh {0} (ảnh chính): {1}</value></data>
-  <data name="Image {0}: {1}" xml:space="preserve"><value>Ảnh {0}: {1}</value></data>
   <data name="Images" xml:space="preserve"><value>Ảnh</value></data>
-  <data name="Images ({0})" xml:space="preserve"><value>Ảnh ({0})</value></data>
   <data name="In stock" xml:space="preserve"><value>Còn hàng</value></data>
   <data name="Incorrect email or password. Please try again." xml:space="preserve"><value>Email hoặc mật khẩu không đúng. Vui lòng thử lại.</value></data>
   <data name="Increase {0}" xml:space="preserve"><value>Tăng {0}</value></data>
@@ -180,48 +124,26 @@
   <data name="Leave this page?" xml:space="preserve"><value>Rời trang này?</value></data>
   <data name="Light" xml:space="preserve"><value>Sáng</value></data>
   <data name="Loading" xml:space="preserve"><value>Đang tải</value></data>
-  <data name="Loading categories…" xml:space="preserve"><value>Đang tải danh mục…</value></data>
   <data name="Loading product" xml:space="preserve"><value>Đang tải sản phẩm</value></data>
   <data name="Loading products" xml:space="preserve"><value>Đang tải sản phẩm</value></data>
   <data name="Loading…" xml:space="preserve"><value>Đang tải…</value></data>
   <data name="Main" xml:space="preserve"><value>Chính</value></data>
-  <data name="Main image" xml:space="preserve"><value>Ảnh chính</value></data>
   <data name="Main navigation" xml:space="preserve"><value>Điều hướng chính</value></data>
-  <data name="Make {0} the main image" xml:space="preserve"><value>Đặt {0} làm ảnh chính</value></data>
-  <data name="Managing images is coming in a later release." xml:space="preserve"><value>Quản lý ảnh sẽ có ở bản sau.</value></data>
-  <data name="More actions" xml:space="preserve"><value>Thao tác khác</value></data>
-  <data name="Move {0} earlier" xml:space="preserve"><value>Chuyển {0} lên trước</value></data>
-  <data name="Move {0} later" xml:space="preserve"><value>Chuyển {0} ra sau</value></data>
-  <data name="NAME" xml:space="preserve"><value>TÊN</value></data>
   <data name="Name" xml:space="preserve"><value>Tên</value></data>
-  <data name="Name (e.g. Black / M) *" xml:space="preserve"><value>Tên (vd Đen / M) *</value></data>
-  <data name="Name, brand, category and description shown in the store." xml:space="preserve"><value>Tên, thương hiệu, danh mục và mô tả hiển thị trên cửa hàng.</value></data>
   <data name="New" xml:space="preserve"><value>Thêm mới</value></data>
   <data name="New arrivals" xml:space="preserve"><value>Mới lên kệ</value></data>
   <data name="No categories yet" xml:space="preserve"><value>Chưa có danh mục nào</value></data>
-  <data name="No categories yet." xml:space="preserve"><value>Chưa có danh mục nào.</value></data>
-  <data name="No images yet" xml:space="preserve"><value>Chưa có ảnh</value></data>
-  <data name="No images yet. Go back to the Images step to upload some." xml:space="preserve"><value>Chưa có ảnh. Quay lại bước Ảnh để tải ảnh lên.</value></data>
-  <data name="No items selected" xml:space="preserve"><value>Chưa chọn sản phẩm nào</value></data>
   <data name="No matching categories" xml:space="preserve"><value>Không có danh mục khớp</value></data>
   <data name="No products" xml:space="preserve"><value>Không có sản phẩm</value></data>
   <data name="No products found" xml:space="preserve"><value>Không tìm thấy sản phẩm</value></data>
   <data name="No products yet" xml:space="preserve"><value>Chưa có sản phẩm nào</value></data>
-  <data name="No variants yet" xml:space="preserve"><value>Chưa có biến thể</value></data>
-  <data name="No products match the current filters." xml:space="preserve"><value>Không có sản phẩm nào khớp bộ lọc hiện tại.</value></data>
   <data name="Not active" xml:space="preserve"><value>Không hoạt động</value></data>
-  <data name="Not saved. The product may have been deleted; restore it and try again." xml:space="preserve"><value>Chưa lưu được. Sản phẩm có thể đã bị xoá, hãy Khôi phục rồi thử lại.</value></data>
   <data name="OK" xml:space="preserve"><value>Đồng ý</value></data>
-  <data name="Hidden and discontinued products are listed too." xml:space="preserve"><value>Danh sách gồm cả sản phẩm đang ẩn và ngừng bán.</value></data>
   <data name="Open admin menu" xml:space="preserve"><value>Mở menu quản trị</value></data>
-  <data name="Open by ID" xml:space="preserve"><value>Mở theo ID</value></data>
   <data name="Open cart, {0} items" xml:space="preserve"><value>Mở giỏ hàng, {0} sản phẩm</value></data>
-  <data name="Option:" xml:space="preserve"><value>Phân loại:</value></data>
   <data name="Order placed." xml:space="preserve"><value>Đã đặt hàng.</value></data>
   <data name="Out of stock" xml:space="preserve"><value>Hết hàng</value></data>
   <data name="Overview" xml:space="preserve"><value>Tổng quan</value></data>
-  <data name="Overview metrics will be added in phase G4." xml:space="preserve"><value>Số liệu tổng quan sẽ được thêm ở giai đoạn G4.</value></data>
-  <data name="PRICE" xml:space="preserve"><value>GIÁ</value></data>
   <data name="Page not found" xml:space="preserve"><value>Không tìm thấy trang</value></data>
   <data name="Password" xml:space="preserve"><value>Mật khẩu</value></data>
   <data name="Password must be at least 8 characters." xml:space="preserve"><value>Mật khẩu phải có ít nhất 8 ký tự.</value></data>
@@ -236,23 +158,13 @@
   <data name="Please try again in a moment." xml:space="preserve"><value>Vui lòng thử lại sau giây lát.</value></data>
   <data name="Policies" xml:space="preserve"><value>Chính sách</value></data>
   <data name="Press the button below to confirm this email address for your Vendora account." xml:space="preserve"><value>Bấm nút bên dưới để xác nhận địa chỉ email này cho tài khoản Vendora của bạn.</value></data>
-  <data name="Price (₫) *" xml:space="preserve"><value>Giá (₫) *</value></data>
   <data name="Price unavailable" xml:space="preserve"><value>Chưa có giá</value></data>
   <data name="Privacy" xml:space="preserve"><value>Bảo mật thông tin</value></data>
-  <data name="Processing {0}…" xml:space="preserve"><value>Đang xử lý {0}…</value></data>
   <data name="Product" xml:space="preserve"><value>Sản phẩm</value></data>
   <data name="Product categories" xml:space="preserve"><value>Danh mục sản phẩm</value></data>
   <data name="Product code" xml:space="preserve"><value>Mã sản phẩm</value></data>
-  <data name="Product created. Initial stock is 0." xml:space="preserve"><value>Đã tạo sản phẩm. Tồn kho ban đầu là 0.</value></data>
-  <data name="Product creation steps" xml:space="preserve"><value>Các bước tạo sản phẩm</value></data>
-  <data name="Product gallery" xml:space="preserve"><value>Thư viện ảnh sản phẩm</value></data>
-  <data name="Product images" xml:space="preserve"><value>Ảnh sản phẩm</value></data>
-  <data name="Product information" xml:space="preserve"><value>Thông tin sản phẩm</value></data>
-  <data name="Product list" xml:space="preserve"><value>Danh sách sản phẩm</value></data>
   <data name="Product name" xml:space="preserve"><value>Tên sản phẩm</value></data>
-  <data name="Product name *" xml:space="preserve"><value>Tên sản phẩm *</value></data>
   <data name="Product not found" xml:space="preserve"><value>Không tìm thấy sản phẩm</value></data>
-  <data name="Product restored" xml:space="preserve"><value>Đã khôi phục sản phẩm</value></data>
   <data name="Products" xml:space="preserve"><value>Sản phẩm</value></data>
   <data name="Products that are sold out say so in the list, before you open them." xml:space="preserve"><value>Món đã hết được ghi rõ ngay trong danh sách, bạn không cần mở ra mới biết.</value></data>
   <data name="Quantity" xml:space="preserve"><value>Số lượng</value></data>
@@ -268,25 +180,18 @@
   <data name="Removed {0} items" xml:space="preserve"><value>Đã xoá {0} sản phẩm</value></data>
   <data name="Rename category" xml:space="preserve"><value>Đổi tên danh mục</value></data>
   <data name="Renamed to {0}" xml:space="preserve"><value>Đã đổi tên thành {0}</value></data>
-  <data name="Restore product" xml:space="preserve"><value>Khôi phục sản phẩm</value></data>
-  <data name="Restore product #{0}" xml:space="preserve"><value>Khôi phục sản phẩm #{0}</value></data>
-  <data name="Restored (if the product had been deleted)." xml:space="preserve"><value>Đã khôi phục (nếu sản phẩm từng bị xoá).</value></data>
   <data name="Restored {0}" xml:space="preserve"><value>Đã khôi phục {0}</value></data>
   <data name="Results for “{0}”" xml:space="preserve"><value>Kết quả cho “{0}”</value></data>
   <data name="Returns and refunds" xml:space="preserve"><value>Đổi trả và hoàn tiền</value></data>
-  <data name="Review" xml:space="preserve"><value>Xem lại</value></data>
   <data name="Role" xml:space="preserve"><value>Vai trò</value></data>
   <data name="Save" xml:space="preserve"><value>Lưu</value></data>
   <data name="Save changes" xml:space="preserve"><value>Lưu thay đổi</value></data>
   <data name="Saving…" xml:space="preserve"><value>Đang lưu…</value></data>
   <data name="Search" xml:space="preserve"><value>Tìm</value></data>
-  <data name="Search by name…" xml:space="preserve"><value>Tìm theo tên…</value></data>
-  <data name="Search categories" xml:space="preserve"><value>Tìm danh mục</value></data>
   <data name="Search products" xml:space="preserve"><value>Tìm sản phẩm</value></data>
   <data name="Search products…" xml:space="preserve"><value>Tìm sản phẩm…</value></data>
   <data name="See all" xml:space="preserve"><value>Xem tất cả</value></data>
   <data name="Select all" xml:space="preserve"><value>Chọn tất cả</value></data>
-  <data name="Select all items" xml:space="preserve"><value>Chọn tất cả</value></data>
   <data name="Select at least one item to check out." xml:space="preserve"><value>Hãy chọn ít nhất một sản phẩm để thanh toán.</value></data>
   <data name="Select {0}" xml:space="preserve"><value>Chọn {0}</value></data>
   <data name="Select {0}, {1}" xml:space="preserve"><value>Chọn {0}, {1}</value></data>
@@ -295,20 +200,15 @@
   <data name="Sell again" xml:space="preserve"><value>Bán lại</value></data>
   <data name="Session security" xml:space="preserve"><value>Bảo mật phiên</value></data>
   <data name="Shipping" xml:space="preserve"><value>Vận chuyển</value></data>
-  <data name="Shipping is calculated at checkout." xml:space="preserve"><value>Phí vận chuyển được tính khi thanh toán.</value></data>
   <data name="Shop" xml:space="preserve"><value>Mua sắm</value></data>
   <data name="Shopping at Vendora" xml:space="preserve"><value>Mua hàng ở Vendora</value></data>
-  <data name="Show in the store right away" xml:space="preserve"><value>Hiển thị ngay trên cửa hàng</value></data>
   <data name="Show {0}" xml:space="preserve"><value>Mở: {0}</value></data>
   <data name="Show {0} more" xml:space="preserve"><value>Xem thêm {0} sản phẩm</value></data>
-  <data name="Showing 100 of {0} categories" xml:space="preserve"><value>Đang hiện 100 / {0} danh mục</value></data>
-  <data name="Shown in the store right away" xml:space="preserve"><value>Hiển thị ngay trên cửa hàng</value></data>
   <data name="Sign in" xml:space="preserve"><value>Đăng nhập</value></data>
   <data name="Sign in now" xml:space="preserve"><value>Đăng nhập ngay</value></data>
   <data name="Sign in required" xml:space="preserve"><value>Yêu cầu đăng nhập</value></data>
   <data name="Sign in to your account to access this area." xml:space="preserve"><value>Bạn cần đăng nhập tài khoản để truy cập vào khu vực này.</value></data>
   <data name="Sign out" xml:space="preserve"><value>Đăng xuất</value></data>
-  <data name="Signed in as {0}" xml:space="preserve"><value>Đăng nhập với {0}</value></data>
   <data name="Signed in until {0}" xml:space="preserve"><value>Đăng nhập đến {0}</value></data>
   <data name="Signed in until {0} today" xml:space="preserve"><value>Đăng nhập đến {0} hôm nay</value></data>
   <data name="Signing in…" xml:space="preserve"><value>Đang đăng nhập…</value></data>
@@ -317,41 +217,23 @@
   <data name="Something went wrong" xml:space="preserve"><value>Đã xảy ra lỗi</value></data>
   <data name="Staff" xml:space="preserve"><value>Nhân viên</value></data>
   <data name="Start moving background" xml:space="preserve"><value>Bật nền chuyển động</value></data>
-  <data name="Step {0}: {1}" xml:space="preserve"><value>Bước {0}: {1}</value></data>
-  <data name="Step {0}: {1} (done)" xml:space="preserve"><value>Bước {0}: {1} (đã xong)</value></data>
-  <data name="Step {0}: {1} (needs fixing)" xml:space="preserve"><value>Bước {0}: {1} (cần sửa)</value></data>
   <data name="Still not connected. Trying again in {0} seconds." xml:space="preserve"><value>Vẫn chưa kết nối được. Thử lại sau {0} giây.</value></data>
   <data name="Stop moving background" xml:space="preserve"><value>Tắt nền chuyển động</value></data>
   <data name="Subtotal" xml:space="preserve"><value>Tạm tính</value></data>
   <data name="Suggestions" xml:space="preserve"><value>Gợi ý</value></data>
   <data name="Support" xml:space="preserve"><value>Hỗ trợ</value></data>
   <data name="System" xml:space="preserve"><value>Theo hệ thống</value></data>
-  <data name="System overview" xml:space="preserve"><value>Tổng quan hệ thống</value></data>
   <data name="Talk to the store" xml:space="preserve"><value>Gọi cho cửa hàng</value></data>
   <data name="Tax ID" xml:space="preserve"><value>MST</value></data>
   <data name="Terms of use" xml:space="preserve"><value>Điều khoản sử dụng</value></data>
   <data name="That conflicts with the current state. Please try again." xml:space="preserve"><value>Thao tác xung đột với trạng thái hiện tại. Vui lòng thử lại.</value></data>
-  <data name="The ID must be a number" xml:space="preserve"><value>ID phải là số</value></data>
   <data name="The action failed." xml:space="preserve"><value>Thao tác thất bại.</value></data>
-  <data name="The category will be hidden from the store. Its products are not deleted." xml:space="preserve"><value>Danh mục sẽ ẩn khỏi cửa hàng. Sản phẩm trong danh mục không bị xoá.</value></data>
-  <data name="The currency is fixed to VND." xml:space="preserve"><value>Tiền tệ cố định là VND.</value></data>
-  <data name="The first image is the main image. Up to 10 images." xml:space="preserve"><value>Ảnh đầu tiên là ảnh chính. Tối đa 10 ảnh.</value></data>
-  <data name="The images are too large. Use fewer or smaller images and try again." xml:space="preserve"><value>Ảnh quá lớn. Giảm số ảnh hoặc dung lượng rồi thử lại.</value></data>
   <data name="The link may be old, or the product is no longer sold." xml:space="preserve"><value>Liên kết có thể đã cũ, hoặc sản phẩm không còn bán.</value></data>
-  <data name="The price cannot be negative" xml:space="preserve"><value>Giá không âm</value></data>
-  <data name="The product does not exist or was deleted. You can restore it if you know its ID." xml:space="preserve"><value>Sản phẩm không tồn tại hoặc đã bị xoá. Bạn có thể khôi phục nếu đã biết ID.</value></data>
-  <data name="The product stays in the system and can be sold again." xml:space="preserve"><value>Sản phẩm vẫn còn trong hệ thống và có thể bán lại.</value></data>
-  <data name="The product will disappear from the store. You can undo right after." xml:space="preserve"><value>Sản phẩm sẽ biến mất khỏi cửa hàng. Bạn có thể hoàn tác ngay sau đó.</value></data>
   <data name="The server returned an empty response." xml:space="preserve"><value>Máy chủ trả về phản hồi rỗng.</value></data>
   <data name="The store is getting its first products ready. Please come back soon." xml:space="preserve"><value>Cửa hàng đang chuẩn bị những sản phẩm đầu tiên. Bạn quay lại sau nhé.</value></data>
   <data name="The upload is too large." xml:space="preserve"><value>Tệp tải lên quá lớn.</value></data>
   <data name="Theme: {0}" xml:space="preserve"><value>Giao diện: {0}</value></data>
-  <data name="There is now room for {0} ({1} MB). Choose it again to add it." xml:space="preserve"><value>Đã đủ chỗ cho {0} ({1} MB). Chọn lại ảnh này để thêm.</value></data>
-  <data name="There is now room for {0}. Choose it again to add it." xml:space="preserve"><value>Đã có chỗ cho {0}. Chọn lại ảnh này để thêm.</value></data>
-  <data name="This SKU already exists. Change it and try again." xml:space="preserve"><value>SKU đã tồn tại. Đổi SKU khác rồi thử lại.</value></data>
-  <data name="This SKU is repeated in the form" xml:space="preserve"><value>SKU bị trùng trong form</value></data>
   <data name="This category already exists" xml:space="preserve"><value>Đã có danh mục này</value></data>
-  <data name="This category has {0} products." xml:space="preserve"><value>Danh mục này có {0} sản phẩm.</value></data>
   <data name="This email is already in use. Sign in or use another email." xml:space="preserve"><value>Email này đã được dùng. Hãy đăng nhập hoặc dùng email khác.</value></data>
   <data name="This page could not continue. Reload it to start again." xml:space="preserve"><value>Trang không tiếp tục được. Hãy tải lại để bắt đầu lại.</value></data>
   <data name="This page was paused because it was not used for a while." xml:space="preserve"><value>Trang tạm dừng vì lâu không dùng tới.</value></data>
@@ -370,27 +252,17 @@
   <data name="Undo" xml:space="preserve"><value>Hoàn tác</value></data>
   <data name="Unexpected response from the server." xml:space="preserve"><value>Phản hồi không mong đợi từ máy chủ.</value></data>
   <data name="Unsaved changes will be lost." xml:space="preserve"><value>Các thay đổi chưa lưu sẽ bị mất.</value></data>
-  <data name="Up to 2 decimal places" xml:space="preserve"><value>Tối đa 2 chữ số thập phân</value></data>
-  <data name="Up to {0} characters" xml:space="preserve"><value>Tối đa {0} ký tự</value></data>
-  <data name="Updating your cart" xml:space="preserve"><value>Đang cập nhật giỏ hàng</value></data>
   <data name="Use at least 8 characters." xml:space="preserve"><value>Dùng ít nhất 8 ký tự.</value></data>
-  <data name="Use this to open a deleted product" xml:space="preserve"><value>Dùng để mở sản phẩm đã xoá</value></data>
   <data name="User" xml:space="preserve"><value>Người dùng</value></data>
   <data name="VENDORA ACCOUNT" xml:space="preserve"><value>TÀI KHOẢN VENDORA</value></data>
-  <data name="Variant images *" xml:space="preserve"><value>Ảnh của biến thể *</value></data>
   <data name="Variants" xml:space="preserve"><value>Biến thể</value></data>
-  <data name="Variants ({0})" xml:space="preserve"><value>Biến thể ({0})</value></data>
   <data name="Vendora — Home" xml:space="preserve"><value>Vendora — Trang chủ</value></data>
   <data name="Verify email" xml:space="preserve"><value>Xác minh email</value></data>
   <data name="Verify your email" xml:space="preserve"><value>Xác minh email của bạn</value></data>
   <data name="Verifying…" xml:space="preserve"><value>Đang xác minh…</value></data>
-  <data name="View details" xml:space="preserve"><value>Xem chi tiết</value></data>
   <data name="View full cart" xml:space="preserve"><value>Xem toàn bộ giỏ hàng</value></data>
-  <data name="View in admin" xml:space="preserve"><value>Xem trong admin</value></data>
   <data name="View in store" xml:space="preserve"><value>Xem trên cửa hàng</value></data>
-  <data name="View only" xml:space="preserve"><value>Chỉ xem</value></data>
   <data name="View product" xml:space="preserve"><value>Xem sản phẩm</value></data>
-  <data name="View {0}" xml:space="preserve"><value>Xem {0}</value></data>
   <data name="Visibility" xml:space="preserve"><value>Hiển thị</value></data>
   <data name="We could not find what you asked for." xml:space="preserve"><value>Không tìm thấy nội dung bạn yêu cầu.</value></data>
   <data name="We couldn’t find this category" xml:space="preserve"><value>Không tìm thấy danh mục này</value></data>
@@ -403,32 +275,191 @@
   <data name="Write to us" xml:space="preserve"><value>Viết cho cửa hàng</value></data>
   <data name="You do not have permission to do this." xml:space="preserve"><value>Bạn không có quyền thực hiện thao tác này.</value></data>
   <data name="You do not have permission to view this page. Go back to the store or contact your manager." xml:space="preserve"><value>Bạn không có đủ quyền hạn để xem trang này. Vui lòng quay lại cửa hàng hoặc liên hệ quản lý.</value></data>
-  <data name="You may also like" xml:space="preserve"><value>Có thể bạn cũng thích</value></data>
   <data name="You see what is in stock" xml:space="preserve"><value>Biết ngay món nào còn hàng</value></data>
   <data name="Your cart" xml:space="preserve"><value>Giỏ hàng</value></data>
-  <data name="Your cart ({0})" xml:space="preserve"><value>Giỏ hàng ({0})</value></data>
   <data name="Your cart is empty" xml:space="preserve"><value>Giỏ hàng trống</value></data>
   <data name="Your email is verified. You can now sign in." xml:space="preserve"><value>Email đã được xác minh. Bạn có thể đăng nhập.</value></data>
   <data name="Your profile" xml:space="preserve"><value>Hồ sơ của bạn</value></data>
   <data name="Your session ends in 1 minute. Save your work, then sign in again." xml:space="preserve"><value>Phiên đăng nhập sẽ hết sau 1 phút. Hãy lưu công việc rồi đăng nhập lại.</value></data>
   <data name="Your session ends in {0} minutes. Save your work, then sign in again." xml:space="preserve"><value>Phiên đăng nhập sẽ hết sau {0} phút. Hãy lưu công việc rồi đăng nhập lại.</value></data>
-  <data name="product" xml:space="preserve"><value>sản phẩm</value></data>
   <data name="{0} (deleted)" xml:space="preserve"><value>{0} (đã xoá)</value></data>
-  <data name="{0} ({1} MB) is over the 5 MB per-image limit" xml:space="preserve"><value>{0} ({1} MB) vượt quá 5 MB mỗi ảnh</value></data>
-  <data name="{0} / {1} images" xml:space="preserve"><value>{0} / {1} ảnh</value></data>
-  <data name="{0} / {1} selected" xml:space="preserve"><value>{0} / {1} đã chọn</value></data>
-  <data name="{0} MB / 25 MB · {1} MB free" xml:space="preserve"><value>{0} MB / 25 MB · còn trống {1} MB</value></data>
-  <data name="{0} images" xml:space="preserve"><value>{0} ảnh</value></data>
   <data name="{0} items" xml:space="preserve"><value>{0} sản phẩm</value></data>
-  <data name="{0} items selected" xml:space="preserve"><value>Đã chọn {0} sản phẩm</value></data>
-  <data name="{0} of 25 MB" xml:space="preserve"><value>{0} trên 25 MB</value></data>
-  <data name="{0} · photo {1}" xml:space="preserve"><value>{0} · ảnh {1}</value></data>
   <data name="{0}: could not read the image (damaged or not an image)" xml:space="preserve"><value>{0}: không đọc được ảnh (file hỏng hoặc không phải ảnh)</value></data>
   <data name="{0}: only JPG, PNG and WebP are accepted" xml:space="preserve"><value>{0}: chỉ nhận JPG, PNG, WebP</value></data>
-  <data name="Drag to reorder" xml:space="preserve"><value>Kéo để sắp xếp</value></data>
-  <data name="Moved {0} to position {1}" xml:space="preserve"><value>Đã chuyển {0} tới vị trí {1}</value></data>
-  <data name="Drag images to reorder them (on touch screens, press and hold first). The first image is the main image." xml:space="preserve"><value>Kéo thả ảnh để sắp xếp (trên màn hình cảm ứng, nhấn giữ ảnh trước khi kéo). Ảnh đầu tiên là ảnh chính.</value></data>
-  <data name="Add images" xml:space="preserve"><value>Thêm ảnh</value></data>
   <data name="{0} left" xml:space="preserve"><value>Còn {0} ảnh</value></data>
-  <data name="Add more product images" xml:space="preserve"><value>Thêm ảnh sản phẩm</value></data>
+  <data name="1 option" xml:space="preserve"><value>1 phiên bản</value></data>
+  <data name="1 product" xml:space="preserve"><value>1 sản phẩm</value></data>
+  <data name="1 to 10 JPG, PNG or WebP photos, up to 5 MB each." xml:space="preserve"><value>Từ 1 tới 10 ảnh JPG, PNG hoặc WebP, mỗi ảnh tối đa 5 MB.</value></data>
+  <data name="1 to 10 JPG, PNG or WebP photos, up to 5 MB each. Changes to photos are saved at once." xml:space="preserve"><value>Từ 1 tới 10 ảnh JPG, PNG hoặc WebP, mỗi ảnh tối đa 5 MB. Thay đổi về ảnh được lưu ngay.</value></data>
+  <data name="A SKU on this page is already in use by another product." xml:space="preserve"><value>Một SKU trên trang này đã được sản phẩm khác dùng.</value></data>
+  <data name="A product must keep at least one image." xml:space="preserve"><value>Sản phẩm phải còn ít nhất một ảnh.</value></data>
+  <data name="A product needs a category, and there is none yet." xml:space="preserve"><value>Sản phẩm phải nằm trong một danh mục, mà hiện chưa có danh mục nào.</value></data>
+  <data name="Actions" xml:space="preserve"><value>Thao tác</value></data>
+  <data name="Actions for photo {0}" xml:space="preserve"><value>Thao tác với ảnh {0}</value></data>
+  <data name="Add" xml:space="preserve"><value>Thêm</value></data>
+  <data name="Add a category" xml:space="preserve"><value>Thêm danh mục</value></data>
+  <data name="Add and edit products, prices and photos." xml:space="preserve"><value>Thêm và sửa sản phẩm, giá, ảnh.</value></data>
+  <data name="Add at least one photo" xml:space="preserve"><value>Thêm ít nhất một ảnh</value></data>
+  <data name="Add option" xml:space="preserve"><value>Thêm phiên bản</value></data>
+  <data name="Add photos" xml:space="preserve"><value>Thêm ảnh</value></data>
+  <data name="Add photos to the product first." xml:space="preserve"><value>Hãy thêm ảnh cho sản phẩm trước.</value></data>
+  <data name="Add stock" xml:space="preserve"><value>Nhập kho</value></data>
+  <data name="Add stock, find what is running low and see the history." xml:space="preserve"><value>Nhập kho, tìm hàng sắp hết và xem lịch sử.</value></data>
+  <data name="Add your first product to open the store." xml:space="preserve"><value>Thêm sản phẩm đầu tiên để bắt đầu bán.</value></data>
+  <data name="Added {0} to your cart" xml:space="preserve"><value>Đã thêm {0} vào giỏ</value></data>
+  <data name="Added {0}. Add stock to start selling it." xml:space="preserve"><value>Đã thêm {0}. Nhập kho để bắt đầu bán.</value></data>
+  <data name="Adjust" xml:space="preserve"><value>Điều chỉnh</value></data>
+  <data name="Adjust stock" xml:space="preserve"><value>Điều chỉnh tồn kho</value></data>
+  <data name="Adjust the stock of {0}" xml:space="preserve"><value>Điều chỉnh tồn kho {0}</value></data>
+  <data name="Adjusted by hand" xml:space="preserve"><value>Chỉnh tay</value></data>
+  <data name="All categories" xml:space="preserve"><value>Tất cả danh mục</value></data>
+  <data name="Almost gone, {0} left" xml:space="preserve"><value>Sắp hết, còn {0}</value></data>
+  <data name="Another option has this SKU" xml:space="preserve"><value>Phiên bản khác đang dùng SKU này</value></data>
+  <data name="Available" xml:space="preserve"><value>Bán được</value></data>
+  <data name="Browse products" xml:space="preserve"><value>Xem sản phẩm</value></data>
+  <data name="Change" xml:space="preserve"><value>Số thay đổi</value></data>
+  <data name="Change the state of {0}" xml:space="preserve"><value>Đổi tình trạng {0}</value></data>
+  <data name="Check the address, or find the product in the list." xml:space="preserve"><value>Kiểm tra lại địa chỉ, hoặc tìm sản phẩm trong danh sách.</value></data>
+  <data name="Check the fields marked in red." xml:space="preserve"><value>Hãy kiểm tra các ô được đánh dấu đỏ.</value></data>
+  <data name="Choose a photo" xml:space="preserve"><value>Chọn ảnh</value></data>
+  <data name="Choose an option" xml:space="preserve"><value>Chọn phiên bản</value></data>
+  <data name="Choose another state to see more." xml:space="preserve"><value>Chọn tình trạng khác để xem tiếp.</value></data>
+  <data name="Could not load the history." xml:space="preserve"><value>Không tải được lịch sử.</value></data>
+  <data name="Could not load the stock." xml:space="preserve"><value>Không tải được tồn kho.</value></data>
+  <data name="Created {0}. Now add stock so customers can buy it." xml:space="preserve"><value>Đã tạo {0}. Nhập kho để khách mua được.</value></data>
+  <data name="Customers can no longer buy it, and it cannot be brought back. Orders already placed stay as they are." xml:space="preserve"><value>Khách không mua được phiên bản này nữa và không khôi phục lại được. Đơn đã đặt giữ nguyên.</value></data>
+  <data name="Customers cannot see it. Restore it to change it or sell it again." xml:space="preserve"><value>Khách không thấy sản phẩm này. Khôi phục để sửa hoặc bán lại.</value></data>
+  <data name="Delete photo" xml:space="preserve"><value>Xoá ảnh</value></data>
+  <data name="Delete this photo?" xml:space="preserve"><value>Xoá ảnh này?</value></data>
+  <data name="Deleted {0}" xml:space="preserve"><value>Đã xoá {0}</value></data>
+  <data name="Deleting a category does not delete its products. Customers can still buy them, only that filter is gone." xml:space="preserve"><value>Xoá danh mục không xoá sản phẩm. Khách vẫn mua được, chỉ không còn mục lọc đó.</value></data>
+  <data name="Edit option" xml:space="preserve"><value>Sửa phiên bản</value></data>
+  <data name="Enter a name" xml:space="preserve"><value>Nhập tên</value></data>
+  <data name="Enter a price above 0" xml:space="preserve"><value>Nhập giá lớn hơn 0</value></data>
+  <data name="Enter a reason" xml:space="preserve"><value>Nhập lý do</value></data>
+  <data name="Enter a whole number, for example 10 or -2" xml:space="preserve"><value>Nhập số nguyên, ví dụ 10 hoặc -2</value></data>
+  <data name="Every time stock comes in or goes out, it is written here." xml:space="preserve"><value>Mỗi lần kho tăng hoặc giảm đều được ghi lại ở đây.</value></data>
+  <data name="Filter by state" xml:space="preserve"><value>Lọc theo tình trạng</value></data>
+  <data name="Filter stock" xml:space="preserve"><value>Lọc kho</value></data>
+  <data name="Hide from the store" xml:space="preserve"><value>Ẩn khỏi cửa hàng</value></data>
+  <data name="Information" xml:space="preserve"><value>Thông tin</value></data>
+  <data name="It cannot be brought back." xml:space="preserve"><value>Ảnh đã xoá không khôi phục được.</value></data>
+  <data name="Loading your cart…" xml:space="preserve"><value>Đang tải giỏ hàng…</value></data>
+  <data name="Low or out of stock" xml:space="preserve"><value>Sắp hết hoặc hết</value></data>
+  <data name="Main photo" xml:space="preserve"><value>Ảnh chính</value></data>
+  <data name="Make it the main photo" xml:space="preserve"><value>Đặt làm ảnh chính</value></data>
+  <data name="More like this" xml:space="preserve"><value>Xem thêm</value></data>
+  <data name="Move earlier" xml:space="preserve"><value>Chuyển lên trước</value></data>
+  <data name="Move later" xml:space="preserve"><value>Chuyển ra sau</value></data>
+  <data name="Next page" xml:space="preserve"><value>Trang sau</value></data>
+  <data name="No answer from the server, but the stock above has changed. Check the history before saving again." xml:space="preserve"><value>Máy chủ không trả lời, nhưng số trong kho ở trên đã đổi. Hãy xem lịch sử trước khi lưu lại.</value></data>
+  <data name="No answer from the server. The stock above has not changed; check it before saving again." xml:space="preserve"><value>Máy chủ không trả lời. Số trong kho ở trên chưa đổi, hãy kiểm tra lại trước khi lưu lần nữa.</value></data>
+  <data name="No changes yet" xml:space="preserve"><value>Chưa có thay đổi nào</value></data>
+  <data name="No longer for sale" xml:space="preserve"><value>Ngừng bán</value></data>
+  <data name="No products here" xml:space="preserve"><value>Không có sản phẩm nào ở mục này</value></data>
+  <data name="None chosen: customers see the main photo." xml:space="preserve"><value>Không chọn ảnh nào thì khách thấy ảnh chính.</value></data>
+  <data name="Not ready yet" xml:space="preserve"><value>Chưa sẵn sàng</value></data>
+  <data name="Nothing matches" xml:space="preserve"><value>Không có dòng nào phù hợp</value></data>
+  <data name="Nothing to do here yet" xml:space="preserve"><value>Chưa có việc nào ở đây</value></data>
+  <data name="On hand" xml:space="preserve"><value>Trong kho</value></data>
+  <data name="On sale" xml:space="preserve"><value>Đang bán</value></data>
+  <data name="One product" xml:space="preserve"><value>Một sản phẩm</value></data>
+  <data name="Only {0} left" xml:space="preserve"><value>Chỉ còn {0}</value></data>
+  <data name="Only {0}. Press to show everything." xml:space="preserve"><value>Chỉ {0}. Bấm để xem tất cả.</value></data>
+  <data name="Option" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="Option name" xml:space="preserve"><value>Tên phiên bản</value></data>
+  <data name="Option {0}" xml:space="preserve"><value>Phiên bản {0}</value></data>
+  <data name="Options" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="Orders already placed keep the old price. The SKU cannot be changed after it is created." xml:space="preserve"><value>Đơn đã đặt giữ nguyên giá cũ. SKU không đổi được sau khi tạo.</value></data>
+  <data name="Page {0} of {1}" xml:space="preserve"><value>Trang {0} / {1}</value></data>
+  <data name="Pages" xml:space="preserve"><value>Các trang</value></data>
+  <data name="Photo {0}" xml:space="preserve"><value>Ảnh {0}</value></data>
+  <data name="Photo {0} is now photo {1}" xml:space="preserve"><value>Ảnh {0} đã chuyển tới vị trí {1}</value></data>
+  <data name="Photo {0} of {1}" xml:space="preserve"><value>Ảnh {0} / {1}</value></data>
+  <data name="Photos" xml:space="preserve"><value>Ảnh</value></data>
+  <data name="Photos of this option" xml:space="preserve"><value>Ảnh của phiên bản này</value></data>
+  <data name="Positive adds stock, negative takes it away" xml:space="preserve"><value>Số dương là nhập thêm, số âm là giảm bớt</value></data>
+  <data name="Preparing the stock of the new options. This takes a few seconds, and the page updates by itself." xml:space="preserve"><value>Đang tạo tồn kho cho phiên bản mới. Việc này mất vài giây, trang sẽ tự cập nhật.</value></data>
+  <data name="Preparing…" xml:space="preserve"><value>Đang chuẩn bị…</value></data>
+  <data name="Previous page" xml:space="preserve"><value>Trang trước</value></data>
+  <data name="Price" xml:space="preserve"><value>Giá</value></data>
+  <data name="Price (₫)" xml:space="preserve"><value>Giá bán (₫)</value></data>
+  <data name="Price of {0}" xml:space="preserve"><value>Giá bán {0}</value></data>
+  <data name="Product code (SKU)" xml:space="preserve"><value>Mã hàng (SKU)</value></data>
+  <data name="Product photos" xml:space="preserve"><value>Ảnh sản phẩm</value></data>
+  <data name="Reason" xml:space="preserve"><value>Lý do</value></data>
+  <data name="Remove option {0}" xml:space="preserve"><value>Xoá phiên bản {0}</value></data>
+  <data name="Remove {0}" xml:space="preserve"><value>Xoá {0}</value></data>
+  <data name="Remove {0}?" xml:space="preserve"><value>Xoá {0}?</value></data>
+  <data name="Rename {0}" xml:space="preserve"><value>Đổi tên {0}</value></data>
+  <data name="Reserved" xml:space="preserve"><value>Đang giữ</value></data>
+  <data name="Restore" xml:space="preserve"><value>Khôi phục</value></data>
+  <data name="Returned order" xml:space="preserve"><value>Hàng trả về</value></data>
+  <data name="Search by SKU" xml:space="preserve"><value>Tìm theo SKU</value></data>
+  <data name="Sea blue, 256 GB" xml:space="preserve"><value>Xanh biển, 256 GB</value></data>
+  <data name="Shipped order" xml:space="preserve"><value>Xuất cho đơn</value></data>
+  <data name="Show in the store" xml:space="preserve"><value>Hiện ngoài cửa hàng</value></data>
+  <data name="Showing {0} of {1} categories." xml:space="preserve"><value>Đang hiện {0} trong {1} danh mục.</value></data>
+  <data name="Shown" xml:space="preserve"><value>Đang hiện</value></data>
+  <data name="Shown in the store" xml:space="preserve"><value>Hiện ngoài cửa hàng</value></data>
+  <data name="State" xml:space="preserve"><value>Tình trạng</value></data>
+  <data name="Stock" xml:space="preserve"><value>Tồn kho</value></data>
+  <data name="Stock history" xml:space="preserve"><value>Lịch sử kho</value></data>
+  <data name="Stock history of {0}" xml:space="preserve"><value>Lịch sử kho {0}</value></data>
+  <data name="Stock updated: {0}" xml:space="preserve"><value>Đã cập nhật kho: {0}</value></data>
+  <data name="Stop selling, customers can still look at it" xml:space="preserve"><value>Ngừng bán, khách vẫn xem được</value></data>
+  <data name="Subtotal (1 item)" xml:space="preserve"><value>Tạm tính (1 món)</value></data>
+  <data name="Subtotal ({0} items)" xml:space="preserve"><value>Tạm tính ({0} món)</value></data>
+  <data name="The SKU cannot be changed later." xml:space="preserve"><value>SKU không đổi được sau khi tạo.</value></data>
+  <data name="The SKU cannot be changed later. After creating the product, you enter the stock of each option." xml:space="preserve"><value>SKU không đổi được sau khi tạo. Tạo xong sản phẩm, bạn sẽ nhập kho cho từng phiên bản.</value></data>
+  <data name="The change cannot be 0" xml:space="preserve"><value>Số thay đổi phải khác 0</value></data>
+  <data name="The photos are too large. Use fewer or smaller ones and try again." xml:space="preserve"><value>Ảnh quá lớn. Giảm số ảnh hoặc dung lượng rồi thử lại.</value></data>
+  <data name="The stock has just changed. The new numbers are shown above; check them and save again." xml:space="preserve"><value>Kho vừa thay đổi. Số mới đã hiện ở trên, hãy kiểm tra rồi lưu lại.</value></data>
+  <data name="The stock of some options is still not ready. Try again in a moment." xml:space="preserve"><value>Tồn kho của vài phiên bản vẫn chưa sẵn sàng. Thử lại sau ít phút.</value></data>
+  <data name="The stock record is not ready yet." xml:space="preserve"><value>Tồn kho của phiên bản này chưa sẵn sàng.</value></data>
+  <data name="These prices were not saved: {0}" xml:space="preserve"><value>Các giá này chưa được lưu: {0}</value></data>
+  <data name="This SKU is already in use" xml:space="preserve"><value>SKU này đã được dùng</value></data>
+  <data name="This product has been deleted" xml:space="preserve"><value>Sản phẩm này đã bị xoá</value></data>
+  <data name="This product is no longer for sale." xml:space="preserve"><value>Sản phẩm này không còn bán.</value></data>
+  <data name="Try another SKU, or show everything." xml:space="preserve"><value>Thử SKU khác hoặc xem tất cả.</value></data>
+  <data name="Try another word or category." xml:space="preserve"><value>Thử từ khóa hoặc danh mục khác.</value></data>
+  <data name="Turn off to hide the product from customers." xml:space="preserve"><value>Tắt để ẩn sản phẩm khỏi khách.</value></data>
+  <data name="View cart" xml:space="preserve"><value>Xem giỏ</value></data>
+  <data name="You can take away at most {0}" xml:space="preserve"><value>Chỉ giảm được tối đa {0}</value></data>
+  <data name="You will prepare and hand over orders here. This part is not ready yet." xml:space="preserve"><value>Bạn sẽ chuẩn bị và bàn giao đơn hàng ở đây. Phần này chưa làm xong.</value></data>
+  <data name="Your cart is still being set up. Try again in a few seconds." xml:space="preserve"><value>Giỏ hàng của bạn đang được tạo. Thử lại sau vài giây.</value></data>
+  <data name="another administrator" xml:space="preserve"><value>quản trị viên khác</value></data>
+  <data name="can be sold" xml:space="preserve"><value>bán được</value></data>
+  <data name="the system" xml:space="preserve"><value>hệ thống</value></data>
+  <data name="you" xml:space="preserve"><value>bạn</value></data>
+  <data name="{0} on hand, {1} reserved, {2} available" xml:space="preserve"><value>Trong kho {0}, đang giữ {1}, bán được {2}</value></data>
+  <data name="{0} options" xml:space="preserve"><value>{0} phiên bản</value></data>
+  <data name="{0} products" xml:space="preserve"><value>{0} sản phẩm</value></data>
+  <data name="{0} was not added: the photos of a new product can be {1} MB in total. Add more after creating it." xml:space="preserve"><value>Chưa thêm {0}: tổng ảnh khi tạo sản phẩm tối đa {1} MB. Bạn có thể thêm ảnh sau khi tạo xong.</value></data>
+  <data name="{0}, {1} left" xml:space="preserve"><value>{0}, còn {1}</value></data>
+  <data name="{0}: a product can have at most {1} photos" xml:space="preserve"><value>{0}: mỗi sản phẩm tối đa {1} ảnh</value></data>
+  <data name="{0}: larger than {1} MB" xml:space="preserve"><value>{0}: lớn hơn {1} MB</value></data>
+  <data name="A product must keep at least one variant." xml:space="preserve"><value>Sản phẩm phải còn ít nhất một phiên bản.</value></data>
+  <data name="A record with same unique value already exists." xml:space="preserve"><value>Dữ liệu này đã tồn tại.</value></data>
+  <data name="Cannot delete the product does not exist." xml:space="preserve"><value>Không tìm thấy sản phẩm.</value></data>
+  <data name="Cannot discontinue the product never existed or deleted." xml:space="preserve"><value>Sản phẩm không tồn tại hoặc đã bị xoá.</value></data>
+  <data name="Cannot reactivate the product does not exist or deleted" xml:space="preserve"><value>Sản phẩm không tồn tại hoặc đã bị xoá.</value></data>
+  <data name="Cannot restore the category never exist." xml:space="preserve"><value>Không tìm thấy danh mục.</value></data>
+  <data name="Cannot restore the product never existed." xml:space="preserve"><value>Không tìm thấy sản phẩm.</value></data>
+  <data name="Category is not exists." xml:space="preserve"><value>Danh mục này không còn. Hãy chọn danh mục khác.</value></data>
+  <data name="Category is not found." xml:space="preserve"><value>Không tìm thấy danh mục.</value></data>
+  <data name="Insufficient available stock." xml:space="preserve"><value>Số lượng bán được không đủ để giảm.</value></data>
+  <data name="Inventory item is not found." xml:space="preserve"><value>Không tìm thấy tồn kho của phiên bản này.</value></data>
+  <data name="Product image is not found." xml:space="preserve"><value>Không tìm thấy ảnh này.</value></data>
+  <data name="Product is not found." xml:space="preserve"><value>Không tìm thấy sản phẩm.</value></data>
+  <data name="Product variant not found" xml:space="preserve"><value>Không tìm thấy phiên bản này.</value></data>
+  <data name="The cart was modified by another request. Please retry again." xml:space="preserve"><value>Giỏ hàng vừa thay đổi ở nơi khác. Hãy thử lại.</value></data>
+  <data name="The resource was modified by another request. Please retry again." xml:space="preserve"><value>Dữ liệu vừa được người khác sửa. Hãy thử lại.</value></data>
+  <data name="The resource was modified by another request. Please try again." xml:space="preserve"><value>Dữ liệu vừa được người khác sửa. Hãy thử lại.</value></data>
+  <data name="The stock would be larger than the system can store." xml:space="preserve"><value>Số lượng này lớn hơn mức hệ thống lưu được.</value></data>
+  <data name="The user has not initialized a cart." xml:space="preserve"><value>Giỏ hàng của bạn chưa được tạo. Thử lại sau vài giây.</value></data>
+  <data name="{0} is now hidden from the store" xml:space="preserve"><value>Đã ẩn {0} khỏi cửa hàng</value></data>
+  <data name="{0} is now shown in the store" xml:space="preserve"><value>{0} đã hiện ngoài cửa hàng</value></data>
+  <data name="{0} is no longer for sale" xml:space="preserve"><value>Đã ngừng bán {0}</value></data>
+  <data name="{0} is for sale again" xml:space="preserve"><value>Đã bán lại {0}</value></data>
 </root>

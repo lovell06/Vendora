@@ -1,13 +1,15 @@
 using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
 
 namespace Vendora.Web.Gateway.Admin;
 
-// Back-office calls to the Catalog API through the Gateway. Categories are read anonymously; everything else sends the bearer token.
+// Back-office calls to the Catalog and Inventory APIs through the Gateway. Categories are read anonymously; everything else sends the bearer token.
 public sealed class AdminGatewayClient(GatewayTransport transport)
 {
     public const string Currency = "VND";
 
-    // ---- Categories (A1–A6) ----
+    // ---- Categories ----
 
     public Task<ApiResult<CategoryListDto>> ListCategoriesAsync(int page = 1, int size = 100, CancellationToken ct = default) =>
         transport.SendAsync<CategoryListDto>(HttpMethod.Get, $"api/categories?page={page}&size={size}", ct: ct);
@@ -27,24 +29,25 @@ public sealed class AdminGatewayClient(GatewayTransport transport)
     public Task<ApiResult<NoContent>> RestoreCategoryAsync(int id, CancellationToken ct = default) =>
         transport.SendAsync<NoContent>(HttpMethod.Patch, $"api/categories/restore/{id}", auth: true, ct: ct);
 
-    // ---- Products (A7–A14) ----
+    // ---- Products ----
 
-    // Includes hidden and discontinued products, but not deleted ones.
-    public Task<ApiResult<ProductListDto>> ListProductsAsync(
-        int page, int size, int? categoryId = null, string? search = null, CancellationToken ct = default)
+    // Without a state, every product that is not deleted is returned. States: visible, hidden, discontinued, deleted.
+    public Task<ApiResult<ManagedProductListDto>> ListProductsAsync(
+        int page, int size, int? categoryId = null, string? search = null, string? state = null, CancellationToken ct = default)
     {
         var url = $"api/products/manage?page={page}&size={size}";
         if (categoryId is not null) url += $"&categoryId={categoryId}";
         if (!string.IsNullOrWhiteSpace(search)) url += $"&search={Uri.EscapeDataString(search.Trim())}";
-        return transport.SendAsync<ProductListDto>(HttpMethod.Get, url, auth: true, ct: ct);
+        if (!string.IsNullOrEmpty(state)) url += $"&state={state}";
+        return transport.SendAsync<ManagedProductListDto>(HttpMethod.Get, url, auth: true, ct: ct);
     }
 
-    public async Task<ApiResult<ProductDetailDto>> GetProductAsync(long id, CancellationToken ct = default)
+    public async Task<ApiResult<ManagedProductDto>> GetProductAsync(long id, CancellationToken ct = default)
     {
-        var result = await transport.SendAsync<ProductDetailResponse>(HttpMethod.Get, $"api/products/manage/{id}", auth: true, ct: ct);
+        var result = await transport.SendAsync<ManagedProductResponse>(HttpMethod.Get, $"api/products/manage/{id}", auth: true, ct: ct);
         return result.Ok && result.Value is not null
-            ? ApiResult<ProductDetailDto>.Success(result.Value.Product, result.Status)
-            : ApiResult<ProductDetailDto>.Fail(result.Error ?? "Unable to load this product.", result.Status, result.Code);
+            ? ApiResult<ManagedProductDto>.Success(result.Value.Product, result.Status)
+            : ApiResult<ManagedProductDto>.Fail(result.Error ?? Localization.Text.Get("Could not load the product."), result.Status, result.Code);
     }
 
     public async Task<ApiResult<long>> CreateProductAsync(CreateProductInput input, CancellationToken ct = default)
@@ -68,26 +71,22 @@ public sealed class AdminGatewayClient(GatewayTransport transport)
                 form.Add(new StringContent(v.ImageIndexes[j].ToString(inv)), $"ProductVariants[{i}].ImageIndexes[{j}]");
         }
 
-        var streams = new List<Stream>();
-        try
-        {
-            foreach (var image in input.Images)
-            {
-                var stream = image.OpenRead();
-                streams.Add(stream);
-                var part = new StreamContent(stream);
-                part.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(image.ContentType);
-                form.Add(part, "Images", image.FileName);
-            }
+        AddImages(form, input.Images);
 
-            var result = await transport.SendFormAsync<CreatedProductDto>(HttpMethod.Post, "api/products/create", form, ct: ct);
-            return result.Ok && result.Value is not null
-                ? ApiResult<long>.Success(result.Value.Id, result.Status)
-                : ApiResult<long>.Fail(result.Error ?? "Unable to create the product.", result.Status, result.Code);
-        }
-        finally
+        var result = await transport.SendFormAsync<CreatedProductDto>(HttpMethod.Post, "api/products/create", form, ct: ct);
+        return result.Ok && result.Value is not null
+            ? ApiResult<long>.Success(result.Value.Id, result.Status)
+            : ApiResult<long>.Fail(result.Error ?? Localization.Text.Get("The action failed."), result.Status, result.Code);
+    }
+
+    // The form owns the streams and closes them when it is disposed.
+    private static void AddImages(MultipartFormDataContent form, IReadOnlyList<ProductImageFile> images)
+    {
+        foreach (var image in images)
         {
-            foreach (var s in streams) await s.DisposeAsync();
+            var part = new StreamContent(image.OpenRead());
+            part.Headers.ContentType = new MediaTypeHeaderValue(image.ContentType);
+            form.Add(part, "Images", image.FileName);
         }
     }
 
@@ -107,4 +106,74 @@ public sealed class AdminGatewayClient(GatewayTransport transport)
 
     public Task<ApiResult<NoContent>> RestoreProductAsync(long id, CancellationToken ct = default) =>
         transport.SendAsync<NoContent>(HttpMethod.Patch, $"api/products/restore/{id}", auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> HideProductAsync(long id, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Patch, $"api/products/hide/{id}", auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> ShowProductAsync(long id, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Patch, $"api/products/show/{id}", auth: true, ct: ct);
+
+    // ---- Variants. The SKU cannot change after the variant is created. ----
+
+    public Task<ApiResult<NoContent>> AddVariantAsync(
+        long productId, string sku, string name, decimal price, IReadOnlyList<long> imageIds, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Post, $"api/products/{productId}/variants",
+            new { sku, name, price, imageIds }, auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> UpdateVariantAsync(
+        long productId, long variantId, string name, decimal price, IReadOnlyList<long> imageIds, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Put, $"api/products/{productId}/variants/{variantId}",
+            new { name, price, imageIds }, auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> RemoveVariantAsync(long productId, long variantId, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Delete, $"api/products/{productId}/variants/{variantId}", auth: true, ct: ct);
+
+    // ---- Images ----
+
+    public async Task<ApiResult<NoContent>> AddImagesAsync(long productId, IReadOnlyList<ProductImageFile> images, CancellationToken ct = default)
+    {
+        using var form = new MultipartFormDataContent();
+        AddImages(form, images);
+        return await transport.SendFormAsync<NoContent>(HttpMethod.Post, $"api/products/{productId}/images", form, ct: ct);
+    }
+
+    // orderedImageIds must name every image of the product. The first one becomes the main image.
+    public Task<ApiResult<NoContent>> ArrangeImagesAsync(long productId, IReadOnlyList<long> orderedImageIds, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Put, $"api/products/{productId}/images",
+            new { orderedImageIds, primaryImageId = orderedImageIds[0] }, auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> RemoveImageAsync(long productId, long imageId, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Delete, $"api/products/{productId}/images/{imageId}", auth: true, ct: ct);
+
+    // ---- Stock ----
+
+    // sku matches any part of the SKU. maxAvailable keeps the items that can sell at most that many.
+    public Task<ApiResult<InventoryListDto>> ListStockAsync(
+        int page, int size, string? sku = null, int? maxAvailable = null, CancellationToken ct = default)
+    {
+        var url = $"api/inventory-items?page={page}&size={size}";
+        if (!string.IsNullOrWhiteSpace(sku)) url += $"&sku={Uri.EscapeDataString(sku.Trim())}";
+        if (maxAvailable is not null) url += $"&maxAvailable={maxAvailable}";
+        return transport.SendAsync<InventoryListDto>(HttpMethod.Get, url, auth: true, ct: ct);
+    }
+
+    // NotFound means that Inventory has no item for this variant yet: it creates one when the event about the new variant arrives.
+    public async Task<ApiResult<InventoryItemDto>> FindStockAsync(long variantId, string sku, CancellationToken ct = default)
+    {
+        var result = await ListStockAsync(1, 100, sku, ct: ct);
+        if (!result.Ok || result.Value is null) return ApiResult<InventoryItemDto>.Fail(result.Error ?? "", result.Status, result.Code);
+        return result.Value.InventoryItems.FirstOrDefault(item => item.ProductVariantId == variantId) is { } found
+            ? ApiResult<InventoryItemDto>.Success(found, result.Status)
+            : ApiResult<InventoryItemDto>.Fail(Localization.Text.Get("The stock record is not ready yet."), HttpStatusCode.NotFound);
+    }
+
+    public Task<ApiResult<NoContent>> AdjustStockAsync(
+        long inventoryItemId, int quantityChange, string reason, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Post, "api/inventory-items/adjust",
+            new { inventoryItemId, quantityChange, reason }, auth: true, ct: ct);
+
+    public Task<ApiResult<StockAdjustmentListDto>> ListStockAdjustmentsAsync(
+        long variantId, int page, int size, CancellationToken ct = default) =>
+        transport.SendAsync<StockAdjustmentListDto>(HttpMethod.Get,
+            $"api/inventory-items/{variantId}/adjustments?page={page}&size={size}", auth: true, ct: ct);
 }

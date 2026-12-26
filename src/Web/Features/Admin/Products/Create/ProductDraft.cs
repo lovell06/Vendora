@@ -2,33 +2,42 @@ using Vendora.Web.Features.Admin.Products.Shared;
 
 namespace Vendora.Web.Features.Admin.Products.Create;
 
-public sealed class VariantRow
+public sealed class VariantDraft
 {
-    public string Sku { get; set; } = "";
     public string Name { get; set; } = "";
-    public decimal Price { get; set; }
-    public HashSet<int> ImageIndexes { get; set; } = [];
+    public string Sku { get; set; } = "";
+    public decimal? Price { get; set; }
+
+    /// <summary>The chosen <see cref="ProductPhoto"/> objects.</summary>
+    public HashSet<object> Photos { get; } = [];
+
+    public bool IsEmpty => Name.Length == 0 && Sku.Length == 0 && Price is null;
 }
 
 // The new-product form model. Scoped to the circuit so a session-expiry redirect to /login and back
 // (same tab) does not lose what was typed. Images stay in memory only; nothing is written to storage.
 public sealed class ProductDraft
 {
-    public int Step { get; set; }
-    public string Name { get; set; } = "";
-    public string Brand { get; set; } = "";
-    public string Description { get; set; } = "";
-    public int CategoryId { get; set; }
+    public ProductInfo Info { get; private set; } = new();
     public bool IsVisible { get; set; } = true;
-    public List<ImageItem> Images { get; } = [];
-    public List<VariantRow> Variants { get; } = [new()];
+    public List<ProductPhoto> Photos { get; } = [];
+    public List<VariantDraft> Variants { get; } = [new()];
 
-    public bool IsDirty => Name.Length > 0 || Brand.Length > 0 || Description.Length > 0 || Images.Count > 0
-        || Variants.Any(v => v.Sku.Length > 0 || v.Name.Length > 0);
+    public bool IsDirty => Info.Name.Length > 0 || Info.Brand.Length > 0 || Info.Description.Length > 0 || Photos.Count > 0
+        || Variants.Any(variant => !variant.IsEmpty);
+
+    public void RemovePhoto(ProductPhoto photo)
+    {
+        Photos.Remove(photo);
+        foreach (var variant in Variants) variant.Photos.Remove(photo);
+    }
 
     public void Reset()
     {
-        Step = 0; Name = Brand = Description = ""; CategoryId = 0; IsVisible = true;
-        Images.Clear(); Variants.Clear(); Variants.Add(new VariantRow());
+        Info = new ProductInfo();
+        IsVisible = true;
+        Photos.Clear();
+        Variants.Clear();
+        Variants.Add(new VariantDraft());
     }
 }

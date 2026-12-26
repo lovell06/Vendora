@@ -1,0 +1,57 @@
+@* Name, brand, category and description of a product. Put it in a MudForm, which runs the rules. *@
+@inject AdminGatewayClient Admin
+
+<div class="info-fields">
+    <MudTextField @bind-Value="Info.Name" Label="@L["Product name"]" Variant="Variant.Outlined" MaxLength="256" Disabled="Disabled"
+                  Validation="@FieldRules.Required(L["Enter a product name"])" OnlyValidateIfDirty="true" />
+    <div class="info-fields__pair">
+        <MudTextField @bind-Value="Info.Brand" Label="@L["Brand"]" Variant="Variant.Outlined" MaxLength="32" Disabled="Disabled"
+                      Validation="@FieldRules.Required(L["Enter a brand"])" OnlyValidateIfDirty="true" />
+        <MudSelect @bind-Value="Info.CategoryId" Label="@L["Category"]" Variant="Variant.Outlined" Disabled="@(Disabled || _categories.Count == 0)"
+                   Validation="@CategoryRule" OnlyValidateIfDirty="true"
+                   ToStringFunc="@(id => _categories.FirstOrDefault(category => category.Id == id)?.Name ?? "")">
+            @foreach (var category in _categories) { <MudSelectItem Value="category.Id">@category.Name</MudSelectItem> }
+        </MudSelect>
+    </div>
+    @if (_error is not null)
+    {
+        <InlineFeedback Message="@($"{L["Could not load categories."]} {_error}")">
+            <AppButton Variant="ButtonVariant.Text" OnClick="LoadAsync">@L["Try again"]</AppButton>
+        </InlineFeedback>
+    }
+    else if (_loaded && _categories.Count == 0)
+    {
+        <p class="text-muted">@L["A product needs a category, and there is none yet."] <a href="/admin/categories">@L["Add a category"]</a></p>
+    }
+    <MudTextField @bind-Value="Info.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="5" Disabled="Disabled" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ProductInfo Info { get; set; } = default!;
+
+    /// <summary>The category the product is in now. It stays in the list even when it has been deleted.</summary>
+    [Parameter] public CategoryDto? CurrentCategory { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private List<CategoryDto> _categories = [];
+    private bool _loaded;
+    private string? _error;
+
+    private Func<int, string?> CategoryRule => id => id == 0 ? L["Choose a category"].Value : null;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        var result = await Admin.ListCategoriesAsync();
+        _loaded = true;
+        if (result.Ok && result.Value is not null) _categories = result.Value.Categories.ToList();
+        else _error = result.Error;
+
+        if (CurrentCategory is { } current && _categories.All(category => category.Id != current.Id))
+            _categories.Add(result.Ok ? current with { Name = L["{0} (deleted)", current.Name] } : current);
+        // A choice kept from an earlier draft may be gone.
+        if (_error is null && _categories.All(category => category.Id != Info.CategoryId)) Info.CategoryId = 0;
+    }
+}

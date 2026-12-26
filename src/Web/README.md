@@ -1,8 +1,8 @@
 # Vendora Web
 
-A Blazor Interactive Server storefront for developers working on Vendora's frontend. It uses .NET 10 and MudBlazor to provide a catalog, product details, a cart, and login/registration backed by the API Gateway. The interface is in English.
+A Blazor Interactive Server storefront for developers working on Vendora's frontend. It uses .NET 10 and MudBlazor to provide a catalog, product details, a cart, login/registration, and the back office for products and stock, all backed by the API Gateway. The interface is in English and Vietnamese (see [Languages](#languages)).
 
-> Web reads products, categories, availability and the cart from the backend through the API Gateway; there is no mock data. Orders (checkout) have no screen yet. The backend must be running (see the [backend guide](../../composes/README.md)).
+> Web reads products, categories, availability and the cart from the backend through the API Gateway; there is no mock data. "Place order" in the cart sends the order, but orders have no screen of their own yet. The backend must be running (see the [backend guide](../../composes/README.md)).
 
 ## Run and explore
 
@@ -27,6 +27,8 @@ The `http` profile sets the environment to `Development`. The `https` profile in
 | `/`, `/home` | Newest products, categories, and store contact details | [Home](Features/Home/README.md) |
 | `/products?category=…&q=…` | Product list with category filter, search, and paging | [Products](Features/Products/README.md) |
 | `/products/{Id}` | Details, variants, image gallery, and quantity selection | [Products](Features/Products/README.md) |
+| `/cart` | The cart as a page; on other pages it opens as a panel on the right | [Cart](#cart) |
+| `/admin/…` | Products, categories, and stock for `Admin` | [Admin](Features/Admin/README.md) |
 | `/login`, `/dang-nhap` | Login form; creates the session | [Authentication](Features/Authentication/README.md) |
 | `/register`, `/dang-ky` | Registration form (name, email, phone, password) | [Authentication](Features/Authentication/README.md) |
 | `/verify-email?userId=…&token=…` | Opened from the verification email; a "Verify email" button confirms the address | [Authentication](Features/Authentication/README.md) |
@@ -37,7 +39,7 @@ The `http` profile sets the environment to `Development`. The `https` profile in
 | Location | Responsibility |
 | --- | --- |
 | [Program.cs](Program.cs) | Registers Blazor, MudBlazor, themes, and the Gateway client/session/cart services |
-| `Gateway/` | `GatewayClient` (all backend HTTP calls), `UserSession` (tokens), `CartState`, response contracts |
+| `Gateway/` | `GatewayClient` and `Admin/AdminGatewayClient` (all backend HTTP calls), `UserSession` (tokens), `CartState`, response contracts, and the formatting of prices and dates |
 | `Features/` | Screens, state, validation, and interactions grouped by feature |
 | `Components/UI/` | Shared presentation components |
 | `Components/Theming/` | MudBlazor providers, palettes, and theme state |
@@ -46,13 +48,20 @@ The `http` profile sets the environment to `Development`. The `https` profile in
 
 All data comes from the API Gateway through `GatewayClient` (`/api/products`, `/api/categories`, `/api/auth/*`, `/api/carts/*`, `/api/products/batch`). Errors use the backend's `{ code, message, type }` body and the message is shown to the user.
 
-Sign-in stores the access and refresh tokens in the browser's protected session storage (per tab) through `UserSession`; the access token is sent as a `Bearer` header on cart calls. The backend has no refresh endpoint, so when a token expires (or the API answers 401) the user is signed out. Because the session lives in the browser, `App.razor` renders without prerendering (`InteractiveServerRenderMode(prerender: false)`). The cart is read from and written to the Cart service; product names and prices in the cart are looked up through `POST /api/products/batch`.
+Sign-in stores the access and refresh tokens in the browser's protected session storage (per tab) through `UserSession`; the access token is sent as a `Bearer` header on cart and admin calls. The backend has no refresh endpoint, so when a token expires (or the API answers 401) the user is signed out. Because the session lives in the browser, `App.razor` renders without prerendering (`InteractiveServerRenderMode(prerender: false)`). 
+### Cart
+
+The cart is read from and written to the Cart service. `CartState` keeps it for the circuit and looks up names, prices, and whether an item is still for sale through `POST /api/products/batch`. That endpoint has no photos and no stock, so an open cart also loads each product once with `GET /api/products/{id}`.
+
+- An item that is no longer for sale or out of stock is faded, does not count in the subtotal, and can only be removed. Removing an item that is no longer for sale has no Undo, because the server refuses to add it again.
+- `CartAdder` adds an item from any page: it sends guests to sign in, plays the photo flying into the cart icon (`wwwroot/cart.js`), and shows the result with a "View cart" action.
+- Which lines to buy is chosen in the browser; the order API takes the chosen variant ids. The cart shows a subtotal only: shipping belongs to the checkout page, which does not exist yet.
 
 ## Themes and shared components
 
 `App.razor` renders `Routes` and `HeadOutlet` in Interactive Server mode without prerendering. `Routes` contains one `AppProviders` instance for themes, popovers, dialogs, and snackbars. System/Light/Dark themes are synchronized through `ThemeState` and `theme.js`; the browser key `vendora-theme` stores the appearance preference.
 
-`wwwroot/app.css` holds every color, size, and motion value plus the shared classes; feature CSS isolation handles screen composition and never writes a color. The font is Roboto Flex, hosted locally. `shapes.js` draws the shapes behind the product photos and `motion.js` plays closing motion and stores the "moving background" preference (`vendora-motion`). Read the [UI guide](Components/UI/README.md) before reusing or adding components.
+`wwwroot/app.css` holds every color, size, and motion value plus the shared classes; feature CSS isolation handles screen composition and never writes a color. The font is Roboto Flex, hosted locally. `shapes.js` draws the shapes behind the product photos, `cart.js` moves a photo into the cart icon, and `motion.js` plays closing motion and stores the "moving background" preference (`vendora-motion`). Read the [UI guide](Components/UI/README.md) before reusing or adding components.
 
 ## Verification when making changes
 

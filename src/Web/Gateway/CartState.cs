@@ -4,8 +4,19 @@ public sealed record CartLine(
     long VariantId, long? ProductId, string ProductName, string? VariantName, int Quantity,
     decimal? UnitPrice, string? Currency)
 {
-    // A line whose price lookup failed cannot be selected for checkout.
+    // False when the variant or its product is hidden, discontinued or deleted.
+    public bool IsForSale { get; init; } = true;
+
+    // The next three come from the product itself and are null until it is loaded.
+    public int? AvailableQuantity { get; init; }
+    public int? CategoryId { get; init; }
+    public string? ImageUrl { get; init; }
+
     public bool HasPrice => UnitPrice is not null && Currency is not null;
+    public bool IsOutOfStock => AvailableQuantity <= 0;
+
+    // Only these lines can be selected and counted. The others stay in the cart until the customer removes them.
+    public bool CanBuy => HasPrice && IsForSale && !IsOutOfStock;
     public decimal LineTotal => (UnitPrice ?? 0m) * Quantity;
     public string UnitPriceText => HasPrice ? PriceFormatter.Format(UnitPrice!.Value, Currency!) : "";
     public string PriceText => HasPrice ? PriceFormatter.Format(LineTotal, Currency!) : "";
@@ -21,7 +32,9 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
     private readonly HashSet<long> _known = [];
     private readonly HashSet<long> _busy = [];
     private readonly Dictionary<long, CancellationTokenSource> _pending = [];
+    private readonly Dictionary<long, ProductDetailDto> _products = []; // photos and stock, kept for the next time the cart opens
     private int _refreshVersion;
+    private bool _refreshingProducts;
 
     public IReadOnlyList<CartLine> Lines { get; private set; } = [];
     public int Count => Lines.Sum(line => line.Quantity);
@@ -37,10 +50,11 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
 
     public IReadOnlyList<CartLine> SelectedLines => Lines.Where(line => _selected.Contains(line.VariantId)).ToList();
     public int SelectedCount => SelectedLines.Count;
+    public int SelectedQuantity => SelectedLines.Sum(line => line.Quantity);
     public decimal SelectedTotal => SelectedLines.Sum(line => line.LineTotal);
     public bool HasMixedCurrency => SelectedLines.Select(line => line.Currency).Distinct().Count() > 1;
     public string? SelectedCurrency => SelectedLines.Select(line => line.Currency).FirstOrDefault();
-    public bool AllSelected => Lines.Any(line => line.HasPrice) && Lines.Where(line => line.HasPrice).All(line => _selected.Contains(line.VariantId));
+    public bool AllSelected => Lines.Any(line => line.CanBuy) && Lines.Where(line => line.CanBuy).All(line => _selected.Contains(line.VariantId));
     public bool SomeSelected => _selected.Count > 0 && !AllSelected;
     public bool IsSelected(long variantId) => _selected.Contains(variantId);
     public bool IsBusy(long variantId) => _busy.Contains(variantId);
@@ -49,7 +63,7 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
     public void SetSelected(long variantId, bool selected)
     {
         var line = Lines.FirstOrDefault(l => l.VariantId == variantId);
-        if (line is null || !line.HasPrice) return;
+        if (line is null || !line.CanBuy) return;
         if (selected) _selected.Add(variantId); else _selected.Remove(variantId);
         Changed?.Invoke();
     }
@@ -57,17 +71,21 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
     public void SelectAll(bool selected)
     {
         _selected.Clear();
-        if (selected) foreach (var line in Lines.Where(l => l.HasPrice)) _selected.Add(line.VariantId);
+        if (selected) foreach (var line in Lines.Where(l => l.CanBuy)) _selected.Add(line.VariantId);
         Changed?.Invoke();
     }
 
     // ---- Loading ----
 
-    public async Task RefreshAsync()
+    // Photos and stock need one more request for each product, so only an open cart asks for them (withProducts).
+    public async Task RefreshAsync(bool withProducts = false)
     {
         await session.EnsureLoadedAsync();
         if (!session.IsAuthenticated) { Clear(); return; }
 
+        // A refresh replaces the one that is still running, so it also takes over that one's products.
+        withProducts |= Loading && _refreshingProducts;
+        _refreshingProducts = withProducts;
         var version = ++_refreshVersion;
         Loading = true;
         Changed?.Invoke();
@@ -83,16 +101,18 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
 
             var lookup = await gateway.LookupVariantsAsync(items.Select(item => item.ProductVariantId));
             if (version != _refreshVersion) return;
-            var byId = lookup.Ok && lookup.Value is not null
+            var variants = lookup.Ok && lookup.Value is not null
                 ? lookup.Value.ProductVariants.ToDictionary(variant => variant.VariantId)
                 : [];
 
             Error = null;
-            ApplyLines(items.Select(item => byId.TryGetValue(item.ProductVariantId, out var variant)
-                ? new CartLine(item.ProductVariantId, variant.ProductId, variant.ProductName, variant.VariantName,
-                    item.Quantity, variant.Price, variant.Currency)
-                : new CartLine(item.ProductVariantId, null, $"Item #{item.ProductVariantId}", null,
-                    item.Quantity, null, null)).ToList());
+            ApplyLines(items.Select(item => ToLine(item, variants.GetValueOrDefault(item.ProductVariantId))).ToList());
+
+            if (!withProducts || variants.Count == 0) return;
+            Changed?.Invoke();
+            await LoadProductsAsync(variants.Values.Select(variant => variant.ProductId).Distinct());
+            if (version != _refreshVersion) return;
+            ApplyLines(Lines.Select(AddProduct).ToList());
         }
         finally
         {
@@ -101,39 +121,56 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
         }
     }
 
-    // Keeps the selection in step with the lines: new lines start selected, gone or unpriced lines drop out.
+    private CartLine ToLine(CartItemDto item, VariantLookupDto? variant) => variant is null
+        ? new CartLine(item.ProductVariantId, null, $"Item #{item.ProductVariantId}", null, item.Quantity, null, null)
+        : AddProduct(new CartLine(item.ProductVariantId, variant.ProductId, variant.ProductName, variant.VariantName,
+            item.Quantity, variant.Price, variant.Currency) { IsForSale = variant.IsPurchasable });
+
+    private CartLine AddProduct(CartLine line)
+    {
+        if (line.ProductId is not { } productId || !_products.TryGetValue(productId, out var product)) return line;
+        var variant = product.Variants.FirstOrDefault(v => v.Id == line.VariantId);
+        return line with
+        {
+            CategoryId = product.Category.Id,
+            ImageUrl = product.ImageOf(variant),
+            AvailableQuantity = variant?.AvailableQuantity
+        };
+    }
+
+    // A product that cannot be loaded (hidden, deleted, or Catalog is down) leaves its line without a photo; the line stays usable.
+    private async Task LoadProductsAsync(IEnumerable<long> productIds)
+    {
+        var results = await Task.WhenAll(productIds.Select(async id => (Id: id, Result: await gateway.GetProductAsync(id))));
+        foreach (var (id, result) in results)
+        {
+            if (result.Ok && result.Value is not null) _products[id] = result.Value;
+            else _products.Remove(id);
+        }
+    }
+
+    // Keeps the selection in step with the lines: new lines start selected, lines that are gone or cannot be bought drop out.
     private void ApplyLines(IReadOnlyList<CartLine> lines)
     {
         Lines = lines;
-        var priced = lines.Where(l => l.HasPrice).Select(l => l.VariantId).ToHashSet();
+        var buyable = lines.Where(l => l.CanBuy).Select(l => l.VariantId).ToHashSet();
         var ids = lines.Select(l => l.VariantId).ToHashSet();
-        _selected.RemoveWhere(id => !priced.Contains(id));
+        _selected.RemoveWhere(id => !buyable.Contains(id));
         foreach (var line in lines)
-            if (_known.Add(line.VariantId) && line.HasPrice) _selected.Add(line.VariantId);
+            if (_known.Add(line.VariantId) && line.CanBuy) _selected.Add(line.VariantId);
         _known.IntersectWith(ids);
         _busy.RemoveWhere(id => !ids.Contains(id));
     }
 
     // ---- Changes ----
 
-    public async Task<ApiResult<NoContent>> AddAsync(long variantId, int quantity)
+    /// <param name="whenAdded">Runs after the server accepted the item and before the new count is shown.</param>
+    public async Task<ApiResult<NoContent>> AddAsync(long variantId, int quantity, Func<Task>? whenAdded = null)
     {
         var result = await gateway.AddToCartAsync(variantId, quantity);
-        if (result.Ok) await RefreshAsync();
-        return result;
-    }
-
-    public async Task<ApiResult<NoContent>> SetQuantityAsync(long variantId, int quantity)
-    {
-        var result = await gateway.SetCartQuantityAsync(variantId, quantity);
-        if (result.Ok) await RefreshAsync();
-        return result;
-    }
-
-    public async Task<ApiResult<NoContent>> RemoveAsync(long variantId)
-    {
-        var result = await gateway.RemoveFromCartAsync(variantId);
-        if (result.Ok) await RefreshAsync();
+        if (!result.Ok) return result;
+        if (whenAdded is not null) await whenAdded();
+        await RefreshAsync();
         return result;
     }
 
@@ -234,6 +271,7 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
         _selected.Clear();
         _known.Clear();
         _busy.Clear();
+        _products.Clear();
         Lines = [];
         Error = null;
         Loading = false;

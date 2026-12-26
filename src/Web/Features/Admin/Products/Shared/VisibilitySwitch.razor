@@ -1,0 +1,12 @@
+<section class="card visibility">
+    <div>
+        <strong>@L["Shown in the store"]</strong>
+        <p class="text-muted text-small">@L["Turn off to hide the product from customers."]</p>
+    </div>
+    <MudSwitch T="bool" Value="Value" ValueChanged="ValueChanged" Color="Color.Primary" aria-label="@L["Shown in the store"]" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public bool Value { get; set; }
+    [Parameter] public EventCallback<bool> ValueChanged { get; set; }
+}

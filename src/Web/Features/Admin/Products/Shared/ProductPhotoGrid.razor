@@ -1,0 +1,178 @@
+@* The photos of a product: add, reorder, choose the main one, delete. The page that uses it stores the changes. *@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div class="photo-grid" @ref="_grid" role="group" aria-label="@L["Product photos"]">
+    @foreach (var (photo, index) in Photos.Select((photo, index) => (photo, index)))
+    {
+        <div class="photo-tile" @key="photo.Key">
+            <img src="@photo.Url" alt="@L["Photo {0}", index + 1]" draggable="false" />
+            @if (index == 0) { <span class="tag tag--primary">@L["Main photo"]</span> }
+            @if (!Disabled)
+            {
+                <MudMenu Icon="@AppIcons.MoreVert" Size="Size.Small" Class="photo-tile__menu" AriaLabel="@L["Actions for photo {0}", index + 1]"
+                         AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                    @if (index > 0)
+                    {
+                        <MudMenuItem Icon="@AppIcons.Star" OnClick="@(() => MoveAsync(index, 0))">@L["Make it the main photo"]</MudMenuItem>
+                        <MudMenuItem Icon="@AppIcons.ArrowBack" OnClick="@(() => MoveAsync(index, index - 1))">@L["Move earlier"]</MudMenuItem>
+                    }
+                    @if (index < Photos.Count - 1)
+                    {
+                        <MudMenuItem Icon="@AppIcons.ArrowForward" OnClick="@(() => MoveAsync(index, index + 1))">@L["Move later"]</MudMenuItem>
+                    }
+                    <MudMenuItem Icon="@AppIcons.Delete" OnClick="@(() => OnRemove.InvokeAsync(index))">@L["Delete photo"]</MudMenuItem>
+                </MudMenu>
+            }
+        </div>
+    }
+    @* The input stays in the page while its files are being read, because removing it would cut off the rest. *@
+    @if (!Disabled && (Photos.Count < MaxCount || _reading))
+    {
+        <label class="photo-add" aria-busy="@(_reading ? "true" : "false")">
+            @if (_reading) { <MudProgressCircular Size="Size.Small" Indeterminate="true" /> @L["Adding…"] }
+            else { <MudIcon Icon="@AppIcons.AddPhoto" aria-hidden="true" /> @L["Add photos"] }
+            <InputFile OnChange="ReadAsync" multiple accept="@string.Join(',', AllowedTypes)" disabled="@_reading" aria-label="@L["Add photos"]" />
+        </label>
+    }
+</div>
+<p class="visually-hidden" aria-live="polite">@_announcement</p>
+@if (_problems.Count > 0)
+{
+    <ul class="photo-problems" role="alert">
+        @foreach (var problem in _problems) { <li>@problem</li> }
+    </ul>
+}
+
+@code {
+    // The limits of the Catalog API.
+    public const int MaxCount = 10;
+    private const int MaxFileMegabytes = 5;
+    private const long MaxFileBytes = MaxFileMegabytes * 1024 * 1024;
+    private static readonly string[] AllowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    [Parameter, EditorRequired] public IReadOnlyList<PhotoTile> Photos { get; set; } = [];
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Raised for each photo as soon as it has been read, so that a long selection fills the grid one by one.</summary>
+    [Parameter] public EventCallback<ProductPhoto> OnAdd { get; set; }
+
+    /// <summary>The photo at From takes the place To, and the photos in between move by one.</summary>
+    [Parameter] public EventCallback<(int From, int To)> OnMove { get; set; }
+    [Parameter] public EventCallback<int> OnRemove { get; set; }
+
+    private readonly List<string> _problems = [];
+    private bool _reading;
+    private string? _announcement;
+
+    private async Task ReadAsync(InputFileChangeEventArgs e)
+    {
+        _problems.Clear();
+        _reading = true;
+        try
+        {
+            foreach (var file in e.GetMultipleFiles(maximumFileCount: 100))
+            {
+                if (Photos.Count >= MaxCount)
+                {
+                    _problems.Add(L["{0}: a product can have at most {1} photos", file.Name, MaxCount]);
+                    continue;
+                }
+                if (await ReadAsync(file) is not { } photo) continue;
+                await OnAdd.InvokeAsync(photo);
+                StateHasChanged();
+            }
+        }
+        finally { _reading = false; }
+    }
+
+    private async Task<ProductPhoto?> ReadAsync(IBrowserFile file)
+    {
+        if (!AllowedTypes.Contains(file.ContentType))
+        {
+            _problems.Add(L["{0}: only JPG, PNG and WebP are accepted", file.Name]);
+            return null;
+        }
+        if (file.Size > MaxFileBytes)
+        {
+            _problems.Add(L["{0}: larger than {1} MB", file.Name, MaxFileMegabytes]);
+            return null;
+        }
+        if (await CreatePreviewAsync(file) is not { } preview)
+        {
+            _problems.Add(L["{0}: could not read the image (damaged or not an image)", file.Name]);
+            return null;
+        }
+
+        await using var stream = file.OpenReadStream(MaxFileBytes);
+        using var content = new MemoryStream();
+        await stream.CopyToAsync(content);
+        return new ProductPhoto { FileName = file.Name, ContentType = file.ContentType, Data = content.ToArray(), Preview = preview };
+    }
+
+    // The browser decodes the file to make the preview, which also shows that it really is an image.
+    // Blazor's resize call never completes for a file that cannot be decoded, so the wait has a limit.
+    private static async Task<string?> CreatePreviewAsync(IBrowserFile file)
+    {
+        var limit = TimeSpan.FromSeconds(8);
+        try
+        {
+            var small = await file.RequestImageFileAsync("image/jpeg", 240, 240).AsTask().WaitAsync(limit);
+            await using var stream = small.OpenReadStream(2 * 1024 * 1024);
+            using var content = new MemoryStream();
+            await stream.CopyToAsync(content).WaitAsync(limit);
+            return content.Length == 0 ? null : $"data:image/jpeg;base64,{Convert.ToBase64String(content.ToArray())}";
+        }
+        catch (Exception ex) when (ex is TimeoutException or JSException or IOException) { return null; }
+    }
+
+    private async Task MoveAsync(int from, int to)
+    {
+        await OnMove.InvokeAsync((from, to));
+        _announcement = L["Photo {0} is now photo {1}", from + 1, to + 1];
+    }
+
+    // ---- Dragging (ProductPhotoGrid.razor.js). The menu of each photo does the same for keyboards. ----
+
+    private ElementReference _grid;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<ProductPhotoGrid>? _self;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || Disabled) return;
+        try
+        {
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./Features/Admin/Products/Shared/ProductPhotoGrid.razor.js");
+            _self = DotNetObjectReference.Create(this);
+            await _module.InvokeVoidAsync("attach", _grid, _self);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException) { }
+    }
+
+    [JSInvokable]
+    public async Task OnReorder(int from, int to)
+    {
+        if (from != to && from >= 0 && to >= 0 && from < Photos.Count && to < Photos.Count)
+        {
+            await MoveAsync(from, to);
+            StateHasChanged();
+        }
+        // The dropped photo keeps its temporary position until the order changes. When the page refused the move, put it back.
+        if (_module is not null) await _module.InvokeVoidAsync("reset", _grid);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_module is not null)
+            {
+                await _module.InvokeVoidAsync("detach", _grid);
+                await _module.DisposeAsync();
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or ObjectDisposedException) { }
+        _self?.Dispose();
+    }
+}

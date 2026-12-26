@@ -30,6 +30,7 @@ builder.Services.AddMudServices(options =>
     options.SnackbarConfiguration.ShowTransitionDuration = 200;
     // motion.js plays the closing motion after the snackbar is gone, so MudBlazor removes it at once.
     options.SnackbarConfiguration.HideTransitionDuration = 0;
+    options.SnackbarConfiguration.MaximumOpacity = 100; // A see-through background makes the action hard to read in the dark theme.
 });
 
 // UI language: English by default, Vietnamese optional. The choice is kept in the culture cookie and
@@ -57,10 +58,12 @@ builder.Services.AddScoped<UserSession>();
 builder.Services.AddScoped<CartState>();
 builder.Services.AddScoped<ViewportState>();
 builder.Services.AddScoped<CartUiState>();
+builder.Services.AddScoped<CartAdder>();
 builder.Services.AddScoped<GatewayClient>();
 builder.Services.AddScoped<SignOutService>();
 builder.Services.AddScoped<Vendora.Web.Features.Admin.Products.Create.ProductDraft>();
 builder.Services.AddScoped<AdminGatewayClient>();
+builder.Services.AddScoped<Vendora.Web.Features.Admin.Products.Shared.ProductActions>();
 builder.Services.AddHttpClient<GatewayTransport>((provider, client) =>
 {
     var options = provider.GetRequiredService<IOptions<GatewayOptions>>().Value;

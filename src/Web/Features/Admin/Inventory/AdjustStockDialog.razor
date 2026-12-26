@@ -1,0 +1,91 @@
+@* Adds or takes away stock, with a reason. The numbers can change while the dialog is open: then it loads the new ones and keeps what was typed. *@
+@using System.Globalization
+@inject AdminGatewayClient Admin
+
+<MudDialog>
+    <TitleContent>@L["Adjust stock"]</TitleContent>
+    <DialogContent>
+        <div class="stock-item">
+            <ShapePhoto Plain="true" ImageUrl="@Row.ImageUrl" />
+            <div>
+                <strong>@(Row.ProductName ?? Row.Sku)</strong>
+                <p class="text-muted text-small tabular">@Row.VariantName</p>
+                <p class="text-muted text-small tabular" aria-live="polite">@L["{0} on hand, {1} reserved, {2} available", _stock.OnHandQuantity, _stock.ReservedQuantity, _stock.AvailableQuantity]</p>
+            </div>
+        </div>
+        <MudForm id="adjust-form" @ref="_form" Class="dialog-form" SuppressImplicitSubmission="false" @onsubmit="SaveAsync">
+            @* A text field, because the number keypad of a phone has no minus sign. *@
+            <MudTextField @bind-Value="_change" Label="@L["Change"]" Variant="Variant.Outlined" AutoFocus="true" MaxLength="9" autocomplete="off"
+                          HelperText="@L["Positive adds stock, negative takes it away"]" HelperTextOnFocus="false"
+                          Validation="@ChangeRule" OnlyValidateIfDirty="true" />
+            <MudTextField @bind-Value="_reason" Label="@L["Reason"]" Variant="Variant.Outlined" Lines="3" MaxLength="MaxReasonLength"
+                          Validation="@FieldRules.Required(L["Enter a reason"])" OnlyValidateIfDirty="true" />
+            @if (_message is not null) { <InlineFeedback Message="@_message" /> }
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <AppButton Variant="ButtonVariant.Text" Disabled="_busy" OnClick="@(() => Dialog.Cancel())">@L["Close"]</AppButton>
+        <AppButton Type="submit" form="adjust-form" Busy="_busy" BusyText="@L["Saving…"]">@L["Save"]</AppButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private const int MaxReasonLength = 256;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>A row that has stock.</summary>
+    [Parameter, EditorRequired] public StockRow Row { get; set; } = default!;
+
+    private InventoryItemDto _stock = default!;
+    private string _change = "";
+    private string _reason = "";
+    private MudForm _form = default!;
+    private bool _busy;
+    private string? _message;
+
+    protected override void OnInitialized() => _stock = Row.Stock!;
+
+    // "−" is the minus sign that some keyboards and spreadsheets use.
+    private static int? Parse(string? text) => int.TryParse(text?.Trim().Replace('−', '-'), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var change) ? change : null;
+
+    private Func<string?, string?> ChangeRule => text => Parse(text) switch
+    {
+        null => L["Enter a whole number, for example 10 or -2"].Value,
+        0 => L["The change cannot be 0"].Value,
+        { } change when _stock.AvailableQuantity + (long)change < 0 => L["You can take away at most {0}", Math.Max(0, _stock.AvailableQuantity)].Value,
+        _ => null
+    };
+
+    private async Task SaveAsync()
+    {
+        if (_busy) return;
+        _message = null;
+        await _form.ValidateAsync();
+        if (!_form.IsValid) return;
+
+        _busy = true;
+        try
+        {
+            var result = await Admin.AdjustStockAsync(_stock.Id, Parse(_change)!.Value, _reason.Trim());
+            if (result.Ok) { Dialog.Close(); return; }
+
+            var before = _stock;
+            if ((await Admin.FindStockAsync(Row.VariantId, Row.Sku)).Value is { } current) _stock = current;
+            await _form.ValidateAsync(); // The number typed may be too large for the new stock.
+
+            _message = result switch
+            {
+                { Code: "inventory.concurrency_conflict" or "inventory_item.insufficient_available_stock" } =>
+                    L["The stock has just changed. The new numbers are shown above; check them and save again."],
+                // The change may have been saved before the answer was lost, and saving again would count it twice.
+                { Status: >= System.Net.HttpStatusCode.InternalServerError } =>
+                    before.OnHandQuantity == _stock.OnHandQuantity
+                        ? L["No answer from the server. The stock above has not changed; check it before saving again."]
+                        : L["No answer from the server, but the stock above has changed. Check the history before saving again."],
+                _ => result.Error
+            };
+        }
+        finally { _busy = false; }
+    }
+}

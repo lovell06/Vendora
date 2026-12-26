@@ -25,7 +25,7 @@
     private async Task OnClick()
     {
         CartUi.Trigger = _link;
-        if (Viewport.IsCompact) { CartUi.CameFromInApp = true; return; }
+        if (Viewport.IsCompact) return; // the link opens /cart
         await CartUi.OpenAsync();
     }
 

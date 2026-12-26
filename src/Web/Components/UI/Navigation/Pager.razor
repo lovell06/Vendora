@@ -1,0 +1,18 @@
+@* Pages of a list. Nothing is shown when everything fits on one page. *@
+@if (PageCount > 1)
+{
+    <nav class="pager" aria-label="@L["Pages"]">
+        <button type="button" class="icon-button icon-button--tonal" disabled="@(Page <= 1)" aria-label="@L["Previous page"]" @onclick="@(() => PageChanged.InvokeAsync(Page - 1))"><MudIcon Icon="@AppIcons.ArrowBack" aria-hidden="true" /></button>
+        <span class="tabular" aria-live="polite">@L["Page {0} of {1}", Page, PageCount]</span>
+        <button type="button" class="icon-button icon-button--tonal" disabled="@(Page >= PageCount)" aria-label="@L["Next page"]" @onclick="@(() => PageChanged.InvokeAsync(Page + 1))"><MudIcon Icon="@AppIcons.ArrowForward" aria-hidden="true" /></button>
+    </nav>
+}
+
+@code {
+    [Parameter, EditorRequired] public int Page { get; set; }
+    [Parameter, EditorRequired] public int PageSize { get; set; }
+    [Parameter, EditorRequired] public int TotalCount { get; set; }
+    [Parameter] public EventCallback<int> PageChanged { get; set; }
+
+    private int PageCount => (TotalCount + PageSize - 1) / PageSize;
+}

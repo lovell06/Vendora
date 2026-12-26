@@ -1,0 +1,13 @@
+.variant-rows { margin: 0; padding: 0; list-style: none; }
+.variant-rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--md-outline-variant); }
+.variant-rows__name { display: grid; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.variant-rows__price { width: 170px; }
+.variant-rows__actions { display: flex; }
+
+.deleted-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; background: var(--md-error-container); color: var(--md-on-error-container); }
+.deleted-note :is(h2, p) { margin: 0; }
+
+@media (max-width: 839px) {
+  .variant-rows__name { flex-basis: calc(100% - 64px); }
+  .variant-rows__price { flex: 1; }
+}

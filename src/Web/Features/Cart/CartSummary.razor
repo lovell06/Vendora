@@ -1,20 +1,24 @@
+@* The total of the selected lines and the button that places the order. *@
+@implements IDisposable
 @inject CartState Cart
 
-<div class="cart-summary @(Bar ? "cart-summary--bar" : "")">
-    <div class="cart-summary-totals" aria-live="polite" aria-atomic="true">
-        <span class="cart-summary-count">@(Cart.SelectedCount == 0 ? L["No items selected"] : Cart.SelectedCount == 1 ? L["1 item selected"] : L["{0} items selected", Cart.SelectedCount])</span>
-        <span class="cart-summary-total"><span class="cart-summary-label">@L["Subtotal"]</span> @TotalText</span>
+<div class="cart-summary">
+    <div class="cart-summary__total" aria-live="polite" aria-atomic="true">
+        <span>@(Cart.SelectedQuantity == 0 ? L["Subtotal"] : Cart.SelectedQuantity == 1 ? L["Subtotal (1 item)"] : L["Subtotal ({0} items)", Cart.SelectedQuantity])</span>
+        <strong class="tabular">@TotalText</strong>
     </div>
-    @if (Cart.HasMixedCurrency) { <p class="cart-summary-note" role="alert">@L["Selected items use different currencies. Select items with one currency to check out."]</p> }
-    else if (!Bar) { <p class="cart-summary-note">@L["Shipping is calculated at checkout."]</p> }
-    <AppButton Class="cart-summary-checkout" OnClick="OnCheckout" Disabled="@(Cart.SelectedCount == 0 || Cart.HasMixedCurrency || Cart.IsAnyBusy)" Busy="@Cart.PlacingOrder" BusyText="@L["Placing order…"]">@(Cart.SelectedCount > 0 ? L["Checkout ({0})", Cart.SelectedCount] : L["Checkout"])</AppButton>
+    @if (Cart.HasMixedCurrency) { <p class="cart-summary__note" role="alert">@L["Selected items use different currencies. Select items with one currency to check out."]</p> }
+    else if (Cart.SelectedCount == 0) { <p class="cart-summary__note text-muted">@L["Select at least one item to check out."]</p> }
+    <AppButton Large="true" OnClick="OnCheckout" Disabled="@(Cart.SelectedCount == 0 || Cart.HasMixedCurrency || Cart.IsAnyBusy)" Busy="@Cart.PlacingOrder" BusyText="@L["Placing order…"]">@L["Place order"]</AppButton>
 </div>
+
 @code {
-    // Bar = compact layout used by the fixed bottom bar of the /cart page on phones.
-    [Parameter] public bool Bar { get; set; }
     [Parameter] public EventCallback OnCheckout { get; set; }
 
-    private string TotalText => Cart.SelectedCount == 0 || Cart.SelectedCurrency is null || Cart.HasMixedCurrency
-        ? "–"
-        : PriceFormatter.Format(Cart.SelectedTotal, Cart.SelectedCurrency);
+    // The parameters never change, so a new total does not arrive through them.
+    protected override void OnInitialized() => Cart.Changed += OnCartChanged;
+    private void OnCartChanged() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Cart.Changed -= OnCartChanged;
+
+    private string TotalText => Cart.HasMixedCurrency ? "–" : PriceFormatter.Format(Cart.SelectedTotal, Cart.SelectedCurrency ?? "VND");
 }

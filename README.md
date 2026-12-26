@@ -184,7 +184,7 @@ Checked against the source on 2026-12-24.
 | --- | --- |
 | [Docker Compose](composes/README.md) | Configure and run the backend and Web, inspect events, and troubleshoot |
 | [Web](src/Web/README.md) | Run the frontend and learn its routes, themes, and languages |
-| [Admin](src/Web/Features/Admin/README.md) | Work on product and category management |
+| [Admin](src/Web/Features/Admin/README.md) | Work on product, category, and stock management |
 | [Home](src/Web/Features/Home/README.md) and [Products](src/Web/Features/Products/README.md) | Work on catalog browsing and product details |
 | [Authentication](src/Web/Features/Authentication/README.md) | Understand sign-in, registration, and sessions in Web |
 | [Shared UI](src/Web/Components/UI/README.md) | Reuse components and follow UI conventions |

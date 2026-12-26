@@ -1,5 +1,5 @@
 <article class="product-card @(Featured ? "product-card--featured aurora field-blue" : null)">
-    <ShapePhoto Class="product-card__photo" ImageUrl="@ImageUrl" Alt="@(ImageAlt ?? Name)"
+    <ShapePhoto Class="product-card__photo" ImageUrl="@ImageUrl" Alt="@(ImageAlt ?? Name)" PhotoId="@PhotoId"
                 Shape="@(Featured ? ShapeKind.Sunny : Style.Shape)" HoverShape="@(Featured ? ShapeKind.Cookie : Style.HoverShape)"
                 Tone="@(Featured ? BrandTone.Orange : Style.Tone)" />
     <div class="product-card__body">
@@ -32,6 +32,7 @@
     [Parameter] public CategoryStyle Style { get; set; } = CategoryStyle.All;
     [Parameter] public string? ImageUrl { get; set; }
     [Parameter] public string? ImageAlt { get; set; }
+    [Parameter] public string? PhotoId { get; set; }
     [Parameter] public string? DetailsHref { get; set; }
 
     /// <summary>False shows "Out of stock"; null means the stock is not known, so nothing is shown.</summary>

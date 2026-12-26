@@ -1,10 +1,9 @@
 @* Product cards for data from the Catalog API, including what happens when "add to cart" is pressed. *@
 @inject GatewayClient Gateway
 @inject UserSession Session
-@inject CartState Cart
+@inject CartAdder CartAdder
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
-@inject IBrowserViewportService Viewport
 @inject NavigationManager Navigation
 
 <ProductGrid>
@@ -13,7 +12,7 @@
         <ProductCard @key="product.Id" Name="@product.Name" Category="@CategoryName(product.CategoryId)"
                      Style="CategoryStyle.For(product.CategoryId)" Featured="@(FeatureFirst && index == 0)"
                      PriceText="@PriceFormatter.FormatFrom(product.MinPrice, product.MaxPrice, product.Currency)"
-                     ImageUrl="@product.ImageUrl" DetailsHref="@($"/products/{product.Id}")" InStock="product.InStock"
+                     ImageUrl="@product.ImageUrl" PhotoId="@CartAdder.PhotoId(product.Id)" DetailsHref="@($"/products/{product.Id}")" InStock="product.InStock"
                      Busy="@(_busyProductId == product.Id)"
                      OnAddToCart="@(Session.IsStaff ? default : EventCallback.Factory.Create<MouseEventArgs>(this, () => AddToCart(product)))" />
     }
@@ -42,54 +41,35 @@
         try
         {
             var detail = await Gateway.GetProductAsync(summary.Id);
-            if (!detail.Ok || detail.Value is null)
+            if (!detail.Ok || detail.Value is not { } product)
             {
-                Snackbar.Add(detail.Error ?? L["Unable to add this product."], Severity.Error);
+                Snackbar.Add(detail.NotFound ? L["This product is no longer for sale."] : detail.Error ?? L["Unable to add this product."], Severity.Error);
                 return;
             }
-            var variants = detail.Value.Variants;
-            if (variants.Count != 1)
+            if (product.IsDiscontinued)
             {
-                Snackbar.Add(L["Choose an option for this product first."], Severity.Info);
-                Navigation.NavigateTo($"/products/{summary.Id}");
+                Snackbar.Add(L["This product is no longer for sale."], Severity.Error);
                 return;
             }
-            var variant = variants[0];
-            if (!variant.InStock)
-            {
-                Snackbar.Add(L["This product is out of stock."], Severity.Warning);
-                return;
-            }
-
-            var quantity = 1;
-            if (await Viewport.GetCurrentBreakpointAsync() == Breakpoint.Xs)
-            {
-                if (await AskQuantityAsync(summary, variant) is not { } selected) return;
-                quantity = selected;
-            }
-
-            var added = await Cart.AddAsync(variant.Id, quantity);
-            if (added.Ok) Snackbar.Add(L["Added {0} × {1} to your cart.", quantity, summary.Name], Severity.Success);
-            else Snackbar.Add(added.Error ?? L["Unable to add this product."], Severity.Error);
+            if (await ChooseVariantAsync(product) is { } variantId)
+                await CartAdder.AddAsync(product.Id, variantId, product.Name, quantity: 1);
         }
         finally { _busyProductId = null; }
     }
 
-    private async Task<int?> AskQuantityAsync(ProductSummaryDto summary, ProductVariantDto variant)
+    /// <returns>Null when nothing is in stock or the customer closed the dialog.</returns>
+    private async Task<long?> ChooseVariantAsync(ProductDetailDto product)
     {
-        var parameters = new DialogParameters<AddToCartSheet>
+        if (!product.Variants.Any(variant => variant.InStock))
         {
-            { sheet => sheet.Name, summary.Name },
-            { sheet => sheet.ImageUrl, summary.ImageUrl },
-            { sheet => sheet.PriceText, PriceFormatter.Format(variant.Price, summary.Currency) }
-        };
-        var options = new DialogOptions
-        {
-            Position = DialogPosition.BottomCenter, FullWidth = true, MaxWidth = MaxWidth.False,
-            NoHeader = true, BackdropClick = true, CloseOnEscapeKey = true,
-            CloseOnNavigation = true, BackgroundClass = "cart-sheet-backdrop"
-        };
-        var dialog = await DialogService.ShowAsync<AddToCartSheet>(L["Add to cart"], parameters, options);
-        return await dialog.Result is { Canceled: false, Data: int selected } ? selected : null;
+            Snackbar.Add(L["This product is out of stock."], Severity.Warning);
+            return null;
+        }
+        if (product.Variants.Count == 1) return product.Variants[0].Id;
+
+        var dialog = await DialogService.ShowAsync<VariantPickerDialog>(null,
+            new DialogParameters<VariantPickerDialog> { { picker => picker.Product, product } },
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        return await dialog.Result is { Canceled: false, Data: long id } ? id : null;
     }
 }

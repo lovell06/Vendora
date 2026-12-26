@@ -1,0 +1,41 @@
+@* A price in dong: a whole number, with the digits grouped the Vietnamese way, as everywhere else in the store. *@
+@using System.Globalization
+@using System.Text.RegularExpressions
+<MudTextField T="string" Value="_text" ValueChanged="ChangeAsync" Label="@L["Price (₫)"]" aria-label="@AriaLabel" Variant="Variant.Outlined"
+              InputMode="InputMode.numeric" MaxLength="15" autocomplete="off" Disabled="Disabled"
+              Validation="@Rule" OnlyValidateIfDirty="true" />
+
+@code {
+    private static readonly CultureInfo Vietnamese = new("vi-VN");
+
+    [Parameter, EditorRequired] public decimal? Value { get; set; }
+
+    /// <summary>Gets null when the text is not a price.</summary>
+    [Parameter] public EventCallback<decimal?> ValueChanged { get; set; }
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private string _text = "";
+
+    private Func<string?, string?> Rule => text => Parse(text) > 0 ? null : L["Enter a price above 0"].Value;
+
+    protected override void OnParametersSet()
+    {
+        if (Value != Parse(_text)) _text = Format(Value);
+    }
+
+    private Task ChangeAsync(string? text)
+    {
+        var price = Parse(text);
+        _text = price is null ? text ?? "" : Format(price);
+        return ValueChanged.InvokeAsync(price);
+    }
+
+    private static string Format(decimal? price) => price?.ToString("N0", Vietnamese) ?? "";
+
+    // "15990000", "15.990.000" and "15,990,000" are the same price. "12.5" is refused rather than read as 125.
+    private static decimal? Parse(string? text) =>
+        text is not null && Regex.IsMatch(text.Trim(), @"^(\d+|\d{1,3}([.,\s]\d{3})+)$")
+            ? decimal.Parse(Regex.Replace(text, @"\D", ""), CultureInfo.InvariantCulture)
+            : null;
+}

@@ -1,2 +1,4 @@
-@* Admin pages use AdminLayout. Not set in Admin/_Imports.razor: that would also apply to AdminLayout itself and nest it forever. *@
+@* Only administrators manage products, categories and stock (BR-04); this narrows the roles in Admin/_Imports.razor.
+   AdminLayout is not set there, because that would also apply to AdminLayout itself and nest it forever. *@
 @layout Vendora.Web.Features.Admin.Shared.AdminLayout
+@attribute [Authorize(Roles = "Admin")]

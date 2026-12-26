@@ -1,0 +1,80 @@
+@* Adds a variant to a product, or changes the name and the photos of one. Prices of existing variants are changed on the page. *@
+@inject AdminGatewayClient Admin
+
+<MudDialog>
+    <TitleContent>@(Variant is null ? L["Add option"] : L["Edit option"])</TitleContent>
+    <DialogContent>
+        <MudForm id="variant-form" @ref="_form" Class="dialog-form" SuppressImplicitSubmission="false" @onsubmit="SaveAsync">
+            <MudTextField @bind-Value="_name" Label="@L["Option name"]" Placeholder="@L["Sea blue, 256 GB"]" Variant="MudBlazor.Variant.Outlined" MaxLength="256" AutoFocus="true"
+                          Validation="@FieldRules.Required(L["Enter a name"])" OnlyValidateIfDirty="true" />
+            @if (Variant is null)
+            {
+                <MudTextField @bind-Value="_sku" Label="@L["Product code (SKU)"]" Variant="MudBlazor.Variant.Outlined" MaxLength="20"
+                              Validation="@SkuRule" OnlyValidateIfDirty="true"
+                              HelperText="@L["The SKU cannot be changed later."]" />
+                <PriceField @bind-Value="_price" />
+            }
+            <PhotoChoice Photos="Photos" Selected="_photos" />
+            @if (_error is not null) { <InlineFeedback Message="@_error" /> }
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <AppButton Variant="ButtonVariant.Text" Disabled="_busy" OnClick="@(() => Dialog.Cancel())">@L["Cancel"]</AppButton>
+        <AppButton Type="submit" form="variant-form" Busy="_busy" BusyText="@L["Saving…"]">@(Variant is null ? L["Add"] : L["Save"])</AppButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter, EditorRequired] public long ProductId { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<PhotoTile> Photos { get; set; } = [];
+
+    /// <summary>Leave empty to add a variant.</summary>
+    [Parameter] public ManagedVariantDto? Variant { get; set; }
+
+    private readonly HashSet<object> _photos = [];
+    private string _name = "";
+    private string _sku = "";
+    private decimal? _price;
+    private MudForm _form = default!;
+    private bool _busy;
+    private string? _takenSku; // refused by the server
+    private string? _error;
+
+    private Func<string?, string?> SkuRule => sku =>
+        string.IsNullOrWhiteSpace(sku) ? L["Enter a SKU"].Value
+        : string.Equals(sku.Trim(), _takenSku, StringComparison.OrdinalIgnoreCase) ? L["This SKU is already in use"].Value
+        : null;
+
+    protected override void OnInitialized()
+    {
+        if (Variant is null) return;
+        _name = Variant.Name;
+        foreach (var id in Variant.ImageIds) _photos.Add(id);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy) return;
+        _error = null;
+        await _form.ValidateAsync();
+        if (!_form.IsValid) return;
+
+        _busy = true;
+        var imageIds = Photos.Select(photo => photo.Key).Where(_photos.Contains).Cast<long>().ToList();
+        var result = Variant is null
+            ? await Admin.AddVariantAsync(ProductId, _sku.Trim().ToUpperInvariant(), _name.Trim(), _price!.Value, imageIds)
+            : await Admin.UpdateVariantAsync(ProductId, Variant.Id, _name.Trim(), Variant.Price, imageIds);
+        _busy = false;
+
+        if (result.Ok) Dialog.Close(DialogResult.Ok(_name.Trim()));
+        // The SKU is taken by this product (first code) or by another one.
+        else if (result.Code is "product_variant.exists_by_sku" or "catalog.duplicate")
+        {
+            _takenSku = _sku.Trim();
+            await _form.ValidateAsync();
+        }
+        else _error = result.Error;
+    }
+}
