@@ -83,22 +83,25 @@ Số (giá, mã, số lượng) dùng `tabular-nums`, cột số căn phải. N�
 
 ## 6. Logo và tài sản
 
-**Ý tưởng:** hộp hàng đang mở. Hai mép hộp tạo thành chữ V của Vendora, mặt vàng phía trên là món quà bên trong. Chữ dựng từ Hanken Grotesk 600 (giấy phép OFL), đã chuyển thành nét vẽ nên không cần thêm font vào Web.
+**Ý tưởng:** chính tên Vendora là logo. Chữ V là hai dải màu bắt chéo, chữ o là một bông hoa sáu cánh, cùng họ với các hình màu của giao diện. Các chữ còn lại dựng từ Roboto Flex đậm và rộng (giấy phép OFL), đã chuyển thành nét vẽ.
 
-| Phần | Nền sáng | Nền tối |
-| --- | --- | --- |
-| Món quà | `#FFC65C` | `#FFC65C` |
-| Mép hộp trái / phải | `#FF6A3D` / `#E04F24` | `#FF6A3D` / `#E04F24` |
-| Thân hộp trái / phải | `#2563EB` / `#0F1F4B` | `#2563EB` / `#1B3FA0` |
-| Chữ | `#0F1F4B` | `#F5F7FC` |
+| Phần | Màu |
+| --- | --- |
+| Dải trái của chữ V | `#4DB5FF` → `#2563EB` → `#1A2FA8` |
+| Dải phải của chữ V | `#FFA04D` → `#FB4560` → `#A8155F` |
+| Bông hoa | `#FFC247` → `#FF7A3D` → `#F0327A` |
+| Chữ | `#0F1F4B` trên nền sáng, `#F5F7FC` trên nền tối (`--brand-ink`) |
+
+**Trong Web:** `BrandLink.razor` vẽ logo bằng SVG ngay trong trang, nên màu chữ đổi theo theme và logo chuyển động khi rê chuột.
 
 **File trong `wwwroot`:**
 
-- `vendora-light.svg`, `vendora-dark.svg` (nền trong suốt), đổi theo theme bằng `.theme-logo-light/.theme-logo-dark`.
-- `favicon.png` (1254×1254), `favicon-vendora-light/dark.png` (64×64), `favicon.ico` (16, 32, 48, 64). Cỡ 16 và 32 trong `favicon.ico` dùng bản có khe hở rộng hơn để vẫn rõ hình.
+- `vendora-light.svg`, `vendora-dark.svg` (nền trong suốt): dùng khi cần file rời, ví dụ email.
+- `favicon.png` (256×256), `favicon-vendora-light/dark.png` (64×64), `favicon.ico` (16, 32, 48, 64): chỉ có chữ V.
 
 **Quy tắc dùng:**
 
-- Vùng trống quanh logo tối thiểu bằng nửa chiều cao biểu tượng hộp.
-- Logo đầy đủ rộng tối thiểu 84px; nhỏ hơn thì chỉ dùng biểu tượng hộp.
+- Vùng trống quanh logo tối thiểu bằng chiều cao chữ "e".
+- Logo đầy đủ rộng tối thiểu 100px; nhỏ hơn thì chỉ dùng chữ V.
+- Không đặt bản nhiều màu lên mảng xanh, cam hoặc vàng; chỗ đó cần một bản một màu.
 - Không đổi màu từng phần, kéo méo, xoay, thêm bóng hay đặt bản nền sáng lên nền tối.
