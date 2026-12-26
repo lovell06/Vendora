@@ -24,7 +24,6 @@ Start the backend, run Web using the [shared setup instructions](../../README.md
 | --- | --- |
 | [Home.razor](Home.razor) | Loads the data and lays out the blocks |
 | [HomeHero.razor](HomeHero.razor) | The panels at the top |
-| [HomeLayout.razor](HomeLayout.razor) | Layout still used by the product detail and cart pages, until they move to `MainLayout` |
 
 The add-to-cart behavior is in [ProductCards.razor](../Products/ProductCards.razor), shared with the product list.
 

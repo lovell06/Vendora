@@ -13,12 +13,12 @@ Look for a suitable component below before creating another. Components used by 
 | Branding | `BrandLink`, `AppIcon`, `AppIcons` | Logo link that follows the theme, and the icon set (Material Symbols Rounded, 24px) |
 | Shapes | `ShapePhoto`, `ShapeKind`, `BrandTone`, `CategoryStyle` | A photo or icon on a brand shape, and the shape and colors that mark a category |
 | Buttons | `AppButton`, `ButtonVariant` | Actions and links, with disabled and busy states |
-| Forms | `AppTextField`, `QuantitySelector` | Validated inputs and integer quantity selection |
-| Feedback | `EmptyState`, `ErrorState`, `StatusPage`, `InlineFeedback`, `StatusChip`, `ConnectionAlert`, `SessionExpiryBanner` | Empty, error, and status screens, and messages |
-| Navigation | `StoreHeader`, `AccountMenu`, `StoreBottomNav`, `StoreFooter`, `SkipLink`, `BackToTop` | The store frame |
+| Forms | `AppTextField`, `QuantitySelector`, `SearchField`, `FieldRules` | Validated inputs, integer quantity selection, and a search box that waits until typing stops |
+| Feedback | `EmptyState`, `ErrorState`, `StatusPage`, `InlineFeedback`, `ConnectionAlert`, `SessionExpiryBanner` | Empty, error, and status screens, and messages |
+| Navigation | `StoreHeader`, `AccountMenu`, `StoreBottomNav`, `StoreFooter`, `SkipLink`, `BackToTop`, `Pager` | The store frame, and the pages of a table |
 | Navigation helpers | `ProductsLink`, `LoginLink` | Build links to a product list and to sign-in with a return address |
 | Typography | `PageHeading` | An h1 heading and optional eyebrow |
-| Catalog | `ProductCard`, `ProductCardSkeleton`, `ProductGrid`, `AddToCartSheet` | Cards, product grids, and quantity dialogs |
+| Catalog | `ProductCard`, `ProductCardSkeleton`, `ProductGrid` | Cards and product grids |
 
 ## Forms and buttons
 
@@ -34,6 +34,7 @@ Insert this Razor fragment inside an `EditForm` in a component that already defi
 - `AppButton` defaults to `Type="button"`; use `Type="submit"` to submit forms. `Busy` disables the button and can replace its label through `BusyText`. Icon buttons require an accessible name through `aria-label`.
 - `AppTextField` forwards the `ValueExpression` supplied by `@bind-Value` to `MudTextField.For`. Use it with `EditForm` and `DataAnnotationsValidator`, and supply a unique `Id`. `RevealPassword` adds a password visibility control; data rules belong to the feature model.
 - Additional attributes are merged into MudBlazor's `UserAttributes`; avoid passing that dictionary alongside duplicate attributes.
+- MudBlazor fields inside a `MudForm` take their rule through `Validation` (`FieldRules.Required(L["…"])`, or a function that returns the message or null) together with `OnlyValidateIfDirty="true"`; call `ValidateAsync()` before saving. The `Error` parameter is not enough: a field clears it when its value changes.
 - `InlineFeedback` accepts `Message`, `Success`, and optional child content. It does not decide whether a business operation succeeded.
 - `AppButton` variants are `Primary`, `Tonal`, `Outlined`, `Text`, `Icon`, `Navy`, and `White`; use the last two on a colored background. `Large` makes the button taller, `StartIcon` adds an icon, and `Href` turns it into a link.
 - Take icons from `AppIcons` (`<MudIcon Icon="@AppIcons.Search" aria-hidden="true" />`). Accessible names belong to the containing control.
@@ -61,7 +62,7 @@ Use `@` for string expressions; omitting it passes a literal string. Only supply
 
 `ProductGrid` shows two columns on phones and up to four on wide screens. Cards reserve square image space to keep the layout stable during loading.
 
-## Quantity selection and cart sheet
+## Quantity selection
 
 [QuantitySelector.razor](Forms/QuantitySelector.razor) accepts `Value`/`ValueChanged`, `Min` (default 1), `Max` (99), `Step` (1), `Label`, `Id`, `Disabled`, `Busy`, and `Class`.
 
@@ -72,8 +73,6 @@ Example for a component with an integer variable named `quantity`:
 ```
 
 Requirements: `0 <= Min <= Max` and `Step > 0`. Out-of-range values are clamped for display/on commit; the feature must keep its bound state valid. Increment/decrement buttons use `Step`; direct input accepts integers within the range. Empty/invalid input restores the previous quantity. Controls disable at their limits, while disabled/busy, or while a callback is pending. Stock limits and persistence belong to the feature.
-
-[AddToCartSheet.razor](Catalog/AddToCartSheet.razor) displays the name/image/price, an optional variant, and a quantity of 1–99. It returns `DialogResult.Ok(quantity)` on confirmation or a canceled result; it does not call the Cart API. The feature opens the dialog through `IDialogService`, supplies parameters, and decides what happens after it closes.
 
 ## Providers, themes, and CSS
 
@@ -140,11 +139,24 @@ Tokens live in `wwwroot/app.css`. Each theme-dependent color is written once as 
 | On brand sky / brand sky | 10.11 | 10.11 |
 | On brand peach / brand peach | 10.06 | 10.06 |
 
+## Shared classes
+
+| Class | Use |
+| --- | --- |
+| `.card`, `.card-header` | A panel, and its title row with actions |
+| `.tag` with `--primary/success/warning/error` | A short state, such as "Out of stock" |
+| `.filter-chip` in `.filter-chips` | Filters; the active one has `aria-pressed="true"` |
+| `.options`, `.option`, `.option--off` | Radio tiles or a list of actions; `--off` fades one that cannot be bought |
+| `.data-table` | A table that turns into cards on phones |
+| `.form-columns` | A form with a narrow side column on wide screens |
+| `.side-panel` | A dialog that slides in from the right |
+
+A photo always goes through `ShapePhoto`, also in tables and in the cart (`Plain` leaves out the shape), so a change to how photos look is made in one place.
+
 ## Feedback components
 
 | Component | Use |
 | --- | --- |
-| `StatusChip` (`StatusKind`) | Status as colour + icon + label: Active, Discontinued, Deleted, OutOfStock, Warning, Admin, Employee, Customer |
 | `EmptyState` | Icon or picture on a shape, title, description, optional action as child content; `Page` makes it fill a page |
 | `ErrorState` | Error message and a "Try again" button when `OnRetry` is set; `Page` makes it fill a page |
 | `SessionExpiryBanner` | Warns in the last 5 minutes of the session; at expiry signs out and goes to `/login?returnUrl=…` |
