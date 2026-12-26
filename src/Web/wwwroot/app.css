@@ -42,6 +42,7 @@
   --on-brand-sky: #00174B;
   --on-brand-peach: #3B0A00;
   --drift-blue-quiet: #1A6FE6; /* moving light for blue areas with text on both sides, see .aurora */
+  --brand-ink: light-dark(#0F1F4B, #F5F7FC); /* letters of the logo, see BrandLink.razor */
 
   /* Semantic colours, generated from the brand colours with Material's HCT tones */
   --md-primary: light-dark(#2563EB, #B4C5FF);
@@ -639,11 +640,14 @@ button.option { min-height: 60px; padding-inline: 18px; }
 
 /* ---- Brand ---- */
 
-.theme-logo-dark { display: none !important; }
-:root[data-theme="dark"] .theme-logo-light { display: none !important; }
-:root[data-theme="dark"] .theme-logo-dark { display: block !important; }
 .brand { display: inline-flex; flex: none; align-items: center; max-width: 100%; }
-.brand-logo { display: block; width: auto; max-width: 100%; height: 46px; }
+.brand-logo { display: block; width: auto; max-width: 100%; height: 46px; overflow: visible; color: var(--brand-ink); }
+/* The V opens and the flower turns while the pointer is over the logo. */
+.brand-logo__left, .brand-logo__right, .brand-logo__flower { transition: transform .7s var(--ease-spring); }
+.brand-logo__flower { transform-box: fill-box; transform-origin: center; }
+.brand:hover .brand-logo__left { transform: translateY(92px) rotate(-5deg) translateY(-92px); }
+.brand:hover .brand-logo__right { transform: translateY(92px) rotate(5deg) translateY(-92px); }
+.brand:hover .brand-logo__flower { transform: rotate(60deg); }
 @media (max-width: 839px) { .brand-logo { height: 36px; } }
 
 /* ---- Language and theme menus on pages without the account menu ---- */
