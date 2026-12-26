@@ -96,7 +96,9 @@ Số (giá, mã, số lượng) dùng `tabular-nums`, cột số căn phải. N�
 
 **File trong `wwwroot`:**
 
-- `vendora-light.svg`, `vendora-dark.svg` (nền trong suốt): dùng khi cần file rời, ví dụ email.
+- `vendora-light.svg`, `vendora-dark.svg` (nền trong suốt): dùng khi cần file rời, ví dụ tài liệu.
+- Email không hiện được SVG, nên thư xác minh gửi kèm ảnh `src/Services/Identity/Worker/Emails/header.jpg`.
+- Trang tài liệu API dùng `src/ApiGateway/wwwroot/favicon.svg` (chỉ chữ V).
 - `favicon.png` (256×256), `favicon-vendora-light/dark.png` (64×64), `favicon.ico` (16, 32, 48, 64): chỉ có chữ V.
 
 **Quy tắc dùng:**

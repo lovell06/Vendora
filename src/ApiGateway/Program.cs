@@ -100,9 +100,14 @@ app.UseVendoraProblemDetails();
 
 if (app.Environment.IsDevelopment())
 {
+    // Only the API reference has static files: its icon.
+    app.UseStaticFiles();
+
     app.MapScalarApiReference(options =>
     {
-        options.AddDocument("identity", "Identity", "/openapi/identity.json")
+        options.WithTitle("Vendora API")
+            .WithFavicon("/favicon.svg")
+            .AddDocument("identity", "Identity", "/openapi/identity.json")
             .AddDocument("catalog", "Catalog", "/openapi/catalog.json")
             .AddDocument("inventory", "Inventory", "/openapi/inventory.json")
             .AddDocument("cart", "Cart", "/openapi/cart.json")
