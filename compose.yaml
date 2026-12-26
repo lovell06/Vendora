@@ -19,6 +19,8 @@ include:
     project_directory: .
   - path: composes/identity/worker.yaml
     project_directory: .
+  - path: composes/imaging/api.yaml
+    project_directory: .
   - path: composes/inventory/api.yaml
     project_directory: .
   - path: composes/inventory/worker.yaml

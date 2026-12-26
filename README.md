@@ -50,7 +50,9 @@ The catalog starts empty. Enable the seeded admin account in `composes/identity/
   <img src="docs/images/figure-1-architecture-light.svg" width="880" alt="Architecture: Web and other HTTP clients call the API Gateway, which routes to Identity, Catalog, Cart, Inventory and Ordering. Cart calls Catalog, Catalog calls Inventory, and Ordering calls Cart, Catalog and Inventory over HTTP. Service Workers exchange events through RabbitMQ. Data is stored in PostgreSQL, Redis and Azure Blob Storage.">
 </picture>
 
-Each service has five projects:
+[Imaging](src/Services/Imaging/README.md), which removes the background of product photos, is not in the figure. Only Catalog calls it, and it is a single `Api` project without a database or events.
+
+Each of the other services has five projects:
 
 | Project | Responsibility |
 | --- | --- |
@@ -102,7 +104,7 @@ All requests go through the Gateway at `http://localhost:8080`.
 | --- | --- | --- | --- |
 | `/api/auth` | Identity | Register, sign in, verify email, sign out | Public; signing out needs a token |
 | `/api/users` | Identity | Create employee accounts | Admin |
-| `/api/products` | Catalog | Browse products and variants; create, update, hide, show, discontinue, reactivate, delete, restore; add, change and remove variants; add, reorder and remove images | Reading is public, except `/manage`, which also returns hidden and deleted products; `/manage` and changes need Admin |
+| `/api/products` | Catalog | Browse products and variants; create, update, hide, show, discontinue, reactivate, delete, restore; add, change and remove variants; add, reorder and remove images; preview an image without its background | Reading is public, except `/manage`, which also returns hidden and deleted products; `/manage` and changes need Admin |
 | `/api/categories` | Catalog | Browse categories; create, update, delete, restore | Reading is public; changes need Admin |
 | `/api/carts` | Cart | List, add, update, and remove items | Customer |
 | `/api/inventory-items` | Inventory | Check availability, reserve; find items by SKU or low stock, adjust stock, and read the adjustment history | Availability is public; reserving needs a signed-in user; the rest needs Admin |
@@ -140,7 +142,7 @@ src/
     Messaging.EfCore/   Outbox and inbox
     Messaging.RabbitMq/ Publisher and consumer
   Contracts/            Exchange, queue, and routing key names
-  Services/             Identity, Catalog, Cart, Inventory, Ordering
+  Services/             Identity, Catalog, Cart, Inventory, Ordering, Imaging
   Web/                  Blazor storefront and admin
 tests/
   Vendora.UnitTests/        Domain and handler tests, no infrastructure
@@ -183,6 +185,7 @@ Checked against the source on 2026-12-24.
 | Guide | Read it to |
 | --- | --- |
 | [Docker Compose](composes/README.md) | Configure and run the backend and Web, inspect events, and troubleshoot |
+| [Imaging](src/Services/Imaging/README.md) | Remove image backgrounds: the model, its limits, and running it from source |
 | [Web](src/Web/README.md) | Run the frontend and learn its routes, themes, and languages |
 | [Admin](src/Web/Features/Admin/README.md) | Work on product, category, and stock management |
 | [Home](src/Web/Features/Home/README.md) and [Products](src/Web/Features/Products/README.md) | Work on catalog browsing and product details |
@@ -192,4 +195,4 @@ Checked against the source on 2026-12-24.
 
 ## License
 
-This repository has no project-wide license. The bundled Roboto Flex font is under the [SIL Open Font License 1.1](src/Web/wwwroot/fonts/roboto-flex/LICENSE.txt). The interface icons come from [Material Symbols](https://github.com/google/material-design-icons), under the Apache License 2.0. The diagrams embed subsets of [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License 1.1.
+This repository has no project-wide license. The bundled Roboto Flex font is under the [SIL Open Font License 1.1](src/Web/wwwroot/fonts/roboto-flex/LICENSE.txt). The model that removes image backgrounds, downloaded by the Imaging Dockerfile, is under the Apache License 2.0. The interface icons come from [Material Symbols](https://github.com/google/material-design-icons), under the Apache License 2.0. The diagrams embed subsets of [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License 1.1.

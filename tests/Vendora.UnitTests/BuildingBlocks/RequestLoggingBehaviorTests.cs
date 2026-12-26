@@ -10,6 +10,7 @@ public sealed class RequestLoggingBehaviorTests
 {
     private static readonly Error Invalid = Error.Validation("sample.invalid", "Invalid.");
     private static readonly Error Broken = Error.Unexpected("sample.broken", "The other service is down.");
+    private static readonly Error Unavailable = Error.Unavailable("sample.unavailable", "Connection refused.");
 
     [Fact]
     public async Task Success_is_not_logged()
@@ -44,6 +45,15 @@ public sealed class RequestLoggingBehaviorTests
         Assert.Equal(LogLevel.Error, command.Level);
         Assert.Equal(LogLevel.Error, query.Level);
         Assert.StartsWith("ReadSample failed: sample.broken. The other service is down.", query.Message);
+    }
+
+    [Fact]
+    public async Task Unavailable_service_is_logged_as_an_error_with_its_reason()
+    {
+        var entry = Assert.Single(await SendAsync(new ChangeSample.Command(Unavailable)));
+
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.StartsWith("ChangeSample failed: sample.unavailable. Connection refused.", entry.Message);
     }
 
     // Goes through MediatR, so it also proves that the behavior is applied to Result and to Result<T>.

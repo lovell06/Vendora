@@ -53,4 +53,11 @@ public class Error
         Message = message,
         Type = ErrorType.Forbidden
     };
+
+    public static Error Unavailable(string code, string message) => new()
+    {
+        Code = code,
+        Message = message,
+        Type = ErrorType.Unavailable
+    };
 }

@@ -7,5 +7,8 @@ public enum ErrorType
     NotFound,
     Conflict,
     Unauthorized,
-    Forbidden
+    Forbidden,
+
+    // Something this service depends on does not answer. Trying again later may work.
+    Unavailable
 }

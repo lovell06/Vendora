@@ -4,7 +4,13 @@ namespace Vendora.Services.Catalog.Api.Products;
 
 public static class ProductImageLimits
 {
-    // Every image at its largest, plus 1 MB for the other form fields. Kestrel allows about 30 MB by default.
+    // Room for the other form fields.
+    private const long FormBytes = 1024 * 1024;
+
+    // Every image at its largest. Kestrel allows about 30 MB by default.
     // The Gateway has the same limit: MaxRequestBodySize of the route catalog-products.
-    public const long MaxRequestBytes = ProductImageFiles.MaxCount * ProductImageFiles.MaxSizeBytes + 1024 * 1024;
+    public const long MaxRequestBytes = ProductImageFiles.MaxCount * ProductImageFiles.MaxSizeBytes + FormBytes;
+
+    // For the requests that take one image.
+    public const long MaxSingleImageRequestBytes = ProductImageFiles.MaxSizeBytes + FormBytes;
 }

@@ -14,6 +14,9 @@ services:
       - composes/shared/environments/aspnetcore.env
       - composes/catalog/environments/jwt.env
       - composes/catalog/environments/services.env
+    environment:
+      # Not in depends_on: without Imaging, everything except removing image backgrounds works.
+      Services__Imaging__BaseAddress: http://imaging-api:8080/
     # ports:
     #   - 8082:8080
     secrets:

@@ -1,0 +1,15 @@
+services:
+  imaging-api:
+    build:
+      context: .
+      dockerfile: src/Services/Imaging/Api/Dockerfile
+    healthcheck:
+      test: curl -fsS http://localhost:8080/health
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    env_file:
+      - composes/shared/environments/aspnetcore.env
+    # The most it used in tests: 1.3 GB for photos of 12 megapixels, 1.4 GB for the largest it accepts (50).
+    mem_limit: 2g
