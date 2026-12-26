@@ -14,7 +14,7 @@ The back office lives in Vendora.Web at `/admin`. Only `Admin` and `Employee` ac
 
 ## Shared parts (`Shared/`)
 
-`AdminLayout`, `AdminNavMenu`, `AdminPageHeader` (breadcrumbs, description, status chip, actions), `ConfirmDialog` + `ConfirmAsync` (focus starts on Cancel, Esc closes), `TableSkeleton`, `FormSection`, `UnsavedChangesGuard`, `ProductThumb`.
+`AdminLayout` (menu on the left; below 840px it becomes a panel opened from the page header), `AdminPageHeader` (menu button, breadcrumbs, description, status chip, actions), `ConfirmDialog` + `ConfirmAsync` (focus starts on Cancel, Esc closes), `TableSkeleton`, `FormSection`, `UnsavedChangesGuard`, `ProductThumb`.
 Shared with the storefront in `Components/UI/Feedback`: `StatusChip`, `EmptyState`, `ErrorState`, `SessionExpiryBanner`.
 
 `@layout AdminLayout` is set in the `_Imports.razor` of each page folder (`Dashboard`, `Categories`, `Products`), not in `Admin/_Imports.razor`: there it would also apply to `AdminLayout` itself, which then wraps itself forever.

@@ -192,4 +192,4 @@ Checked against the source on 2026-12-24.
 
 ## License
 
-This repository has no project-wide license. The bundled Inter font has [its own license](src/Web/wwwroot/fonts/inter/LICENSE.txt). The diagrams embed subsets of [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License 1.1.
+This repository has no project-wide license. The bundled Roboto Flex font is under the [SIL Open Font License 1.1](src/Web/wwwroot/fonts/roboto-flex/LICENSE.txt). The interface icons come from [Material Symbols](https://github.com/google/material-design-icons), under the Apache License 2.0. The diagrams embed subsets of [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License 1.1.

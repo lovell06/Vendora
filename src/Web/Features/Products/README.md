@@ -1,12 +1,26 @@
 # Products
 
-The product detail page at `/products/{Id}` (numeric Catalog product id) loads `GET /api/products/{id}` through the Gateway: name, brand, category, description, images, and variants with price and availability.
+Two pages: the product list at `/products` and the product detail page at `/products/{Id}`.
 
-## Try it
+## Product list
+
+`/products?category={id}&q={text}` reads both filters from the address, so a list can be shared, reloaded, and left with Back. [ProductsLink](../../Components/UI/Navigation/ProductsLink.cs) builds these addresses.
+
+- `GET /api/products` returns 24 products per page, filtered by the server; "Show … more" loads the next page.
+- The search box in the header opens this page. It searches in the product name, ignores case, but does not ignore Vietnamese accents.
+- Each category has its own shape and colors ([CategoryStyle](../../Components/UI/Shapes/CategoryStyle.cs)), chosen from its ID.
+- An unknown category shows a not-found message, an empty result offers to clear the filters, and a failure offers a retry.
+- [ProductCards.razor](ProductCards.razor) adds products to the cart. Guests go to `/login` first. A product with exactly one option is added directly (phones ask for the quantity first); a product with several options opens its detail page.
+
+## Product detail
+
+The page at `/products/{Id}` (numeric Catalog product id) loads `GET /api/products/{id}` through the Gateway: name, brand, category, description, images, and variants with price and availability.
+
+### Try it
 
 Start the backend, follow the [Web instructions](../../README.md#run-and-explore), open a product from the homepage (for example `http://localhost:5111/products/1`).
 
-## Current behavior
+### Current behavior
 
 | Action or state | Result |
 | --- | --- |
@@ -33,7 +47,5 @@ The quantity range of 1–99 is a UI limit; the backend (Inventory/Cart) decides
 ## Verification when making changes
 
 Build using the [Web instructions](../../README.md#verification-when-making-changes). Manually check variant changes, the gallery, out-of-stock variants, adding as guest vs signed in, canceling/confirming the sheet, route changes, unknown ids, and a stopped Gateway or Inventory service.
-
-These behaviors were written against the source; builds and browser checks have not been run.
 
 [Home](../Home/README.md) · [Web](../../README.md).
