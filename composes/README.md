@@ -34,7 +34,7 @@ Choose PostgreSQL and RabbitMQ credentials, then use matching values in the corr
 | `identity/environments/jwt.env` | `Jwt__Issuer`, `Jwt__Audience`, `Jwt__ExpireMinutes`, `Jwt__PrivateKeyPath=/run/secrets/jwt_private_key` |
 | `<service>/environments/jwt.env` for the other four services | `Jwt__Issuer`, `Jwt__Audience`, `Jwt__PublicKeyPath=/run/secrets/jwt_public_key`; issuer/audience must match Identity |
 | `identity/environments/caching.env` | `ConnectionStrings__Redis=redis:6379` |
-| `identity/environments/admin.account.env` | `AdminSeedingEnable`; when enabled, supply `AdminAccount__Email`, `AdminAccount__Password`, `AdminAccount__FullName`, `AdminAccount__PhoneNumber` |
+| `identity/environments/admin.account.env` | `AdminSeedingEnable`; when enabled, supply `AdminAccount__Email`, `AdminAccount__Password`, `AdminAccount__FullName`, `AdminAccount__PhoneNumber` (9 to 15 digits, may start with `+`) |
 | `identity/environments/smtp.env` | `Smtp__Host`, `Smtp__Port`, `Smtp__UserName`, `Smtp__Password`, `Smtp__DisplayName` for verification emails |
 | `identity/environments/rabbitmq.consumer.env`, `cart/environments/rabbitmq.consumer.env`, `inventory/environments/rabbitmq.consumer.env` | `RabbitMqConsumer__PrefetchCount` (optional, default 1). The queue name is set in code; a `RabbitMqConsumer__QueueName` value here is overridden |
 | `catalog/environments/azureblob.env` | `ConnectionStrings__AzureBlobStorage` pointing at Azurite, for example `DefaultEndpointsProtocol=http;AccountName=<account_name>;AccountKey=<base64_key>;BlobEndpoint=http://object-storage:10000/<account_name>;` |
