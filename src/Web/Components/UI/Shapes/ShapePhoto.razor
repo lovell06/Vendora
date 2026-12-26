@@ -1,8 +1,10 @@
 @* A picture or an icon on one of the brand shapes. Product photos usually keep their background, so by default
-   the photo sits in a rounded frame and the shape shows around it. Set Cutout for pictures with a transparent background. *@
-<div class="shape-photo @Tone.ToneClass() @(Cutout ? null : "shape-photo--framed") @Class"
-     style="--polygon: var(--polygon-@Name(Shape)); --polygon-hover: var(--polygon-@Name(HoverShape ?? Shape))">
-    <span class="shape-photo__shape" aria-hidden="true"></span>
+   the photo sits in a rounded frame and the shape shows around it. Set Cutout for pictures with a transparent background.
+   Every product photo in the Web is drawn here; small ones in tables and lists use Plain, which leaves out the shape. *@
+<div class="shape-photo @Tone.ToneClass() @(Cutout ? null : "shape-photo--framed") @(Plain ? "shape-photo--plain" : null) @Class"
+     style="@(Plain ? null : $"--polygon: var(--polygon-{Name(Shape)}); --polygon-hover: var(--polygon-{Name(HoverShape ?? Shape)})")"
+     data-photo="@PhotoId">
+    @if (!Plain) { <span class="shape-photo__shape" aria-hidden="true"></span> }
     @if (ChildContent is not null)
     {
         @ChildContent
@@ -25,6 +27,12 @@
     [Parameter] public string Alt { get; set; } = "";
     [Parameter] public bool Cutout { get; set; }
     [Parameter] public bool Eager { get; set; }
+
+    /// <summary>A small square photo without the brand shape.</summary>
+    [Parameter] public bool Plain { get; set; }
+
+    /// <summary>Lets cart.js find this photo when the product is added to the cart.</summary>
+    [Parameter] public string? PhotoId { get; set; }
 
     /// <summary>Shown when there is no picture, or when it cannot be loaded.</summary>
     [Parameter] public string Icon { get; set; } = AppIcons.Image;

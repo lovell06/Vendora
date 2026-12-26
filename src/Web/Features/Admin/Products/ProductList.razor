@@ -1,175 +1,190 @@
 @page "/admin/products"
-@using Vendora.Web.Gateway.Admin
 @inject AdminGatewayClient Admin
+@inject ProductActions Actions
 @inject IDialogService Dialogs
-@inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 
-<PageTitle>@L["Products"] · Vendora Admin</PageTitle>
+<PageTitle>@L["Products"] | Vendora Admin</PageTitle>
 
-<AdminPageHeader Title="@L["Products"]" Description="@L["Hidden and discontinued products are listed too."]"
-                 Breadcrumbs="@([new(L["Catalog"]), new(L["Products"])])">
-    <Actions>
-        <AuthorizeView Roles="Admin">
-            <AppButton OnClick="@(() => Navigation.NavigateTo("/admin/products/new"))">
-                <MudIcon Icon="@Icons.Material.Outlined.Add" Size="Size.Small" /> @L["Add product"]
-            </AppButton>
-        </AuthorizeView>
-    </Actions>
+<AdminPageHeader Title="@L["Products"]">
+    <SearchField Label="@L["Product name"]" Value="@Search" ValueChanged="ShowSearch" />
+    <AppButton Href="/admin/products/new" StartIcon="@AppIcons.Add">@L["Add product"]</AppButton>
 </AdminPageHeader>
 
-<div class="pl-filters">
-    <MudTextField T="string" Value="_search" ValueChanged="OnSearchChanged" DebounceInterval="300" Immediate="true"
-                  Placeholder="@L["Search by name…"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" aria-label="@L["Search products"]" />
-    <MudSelect T="int?" Value="CategoryId" ValueChanged="OnCategoryChanged" Label="@L["Category"]" Variant="Variant.Outlined"
-               Margin="Margin.Dense" Clearable="true">
-        @foreach (var c in _categories)
+<div class="filters">
+    <div class="filter-chips" role="group" aria-label="@L["Filter by state"]">
+        @foreach (var (state, label) in States)
         {
-            <MudSelectItem T="int?" Value="@((int?)c.Id)">@c.Name</MudSelectItem>
+            <button type="button" class="filter-chip" aria-pressed="@(state == State ? "true" : "false")" @onclick="@(() => ShowState(state))">
+                @label @if (_counts.TryGetValue(state, out var count)) { <span class="filter-count tabular">@count</span> }
+            </button>
         }
-    </MudSelect>
-    <MudTextField T="string" @bind-Value="_openId" Label="@L["Open by ID"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                  OnKeyDown="OnOpenIdKey" Error="@(_openIdError is not null)" ErrorText="@_openIdError"
-                  HelperText="@L["Use this to open a deleted product"]" />
+    </div>
+    <select class="category-select" aria-label="@L["Category"]" @onchange="@(e => ShowCategory(int.TryParse(e.Value?.ToString(), out var id) ? id : null))">
+        <option value="" selected="@(CategoryId is null)">@L["All categories"]</option>
+        @foreach (var category in _categories)
+        {
+            <option value="@category.Id" selected="@(category.Id == CategoryId)">@category.Name</option>
+        }
+    </select>
 </div>
 
-@if (_loading)
+@if (_error is not null)
 {
-    <TableSkeleton Rows="8" Columns="3" />
+    <ErrorState Title="@L["Could not load products."]" Message="@_error" OnRetry="LoadAsync" />
 }
-else if (_error is not null)
+else if (_products is null)
 {
-    <ErrorState Message="@_error" OnRetry="LoadAsync" />
+    <TableSkeleton Rows="8" />
 }
 else if (_products.Count == 0)
 {
-    <EmptyState Icon="@Icons.Material.Outlined.Inventory2" Title="@L["No products"]" Description="@L["No products match the current filters."]">
-        <AuthorizeView Roles="Admin"><AppButton OnClick="@(() => Navigation.NavigateTo("/admin/products/new"))">@L["Add product"]</AppButton></AuthorizeView>
-    </EmptyState>
+    <EmptyState Icon="@AppIcons.Sell" Tone="BrandTone.Yellow" Title="@L["No products here"]"
+                Description="@(Search.Length > 0 || CategoryId is not null ? L["Try another word or category."] : State.Length > 0 ? L["Choose another state to see more."] : L["Add your first product to open the store."])" />
 }
 else
 {
-    <div class="pl-table" role="table" aria-label="@L["Product list"]">
-        <div class="pl-row pl-head" role="row">
-            <span role="columnheader">@L["IMAGE"]</span>
-            <span role="columnheader">@L["NAME"]</span>
-            <span role="columnheader" class="pl-price">@L["PRICE"]</span>
-            <span role="columnheader"></span>
-        </div>
-        @foreach (var p in _products)
-        {
-            <div class="pl-row" role="row" @key="p.Id">
-                <span role="cell"><ProductThumb Url="@p.ImageUrl" /></span>
-                <span role="cell" class="pl-name"><a href="/admin/products/@p.Id">@p.Name</a></span>
-                <span role="cell" class="pl-price">@PriceFormatter.FormatRange(p.MinPrice, p.MaxPrice, p.Currency)</span>
-                <span role="cell" class="pl-menu">
-                    <MudMenu Icon="@Icons.Material.Outlined.MoreVert" AriaLabel="@L["Actions for {0}", p.Name]" Size="Size.Small" Dense="true"
-                             AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
-                        <MudMenuItem Href="@($"/admin/products/{p.Id}")">@L["View details"]</MudMenuItem>
-                        <MudMenuItem Href="@($"/products/{p.Id}")" Target="_blank">@L["View in store"]</MudMenuItem>
-                        <AuthorizeView Roles="Admin">
-                            <MudMenuItem OnClick="@(() => DiscontinueAsync(p))">@L["Discontinue"]</MudMenuItem>
-                            <MudMenuItem OnClick="@(() => DeleteAsync(p))">@L["Delete"]</MudMenuItem>
-                        </AuthorizeView>
-                    </MudMenu>
-                </span>
-            </div>
-        }
+    <div class="data-table" aria-busy="@(_loading ? "true" : "false")">
+        <table>
+            <thead>
+                <tr>
+                    <th>@L["Product"]</th>
+                    <th>@L["Category"]</th>
+                    <th class="cell-number">@L["Price"]</th>
+                    <th>@L["State"]</th>
+                    <th><span class="visually-hidden">@L["Actions"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in _products)
+                {
+                    <tr @key="product.Id">
+                        <td class="cell-full">
+                            <div class="cell-item">
+                                <ShapePhoto Plain="true" ImageUrl="@product.ImageUrl" />
+                                <div>
+                                    <p><a class="cell-name" href="@($"/admin/products/{product.Id}")">@product.Name</a></p>
+                                    <p class="text-muted text-small tabular">@(product.VariantCount == 1 ? L["1 option"] : L["{0} options", product.VariantCount])</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@product.Category.Name</td>
+                        <td class="cell-number">@PriceFormatter.FormatFrom(product.MinPrice, product.MaxPrice, product.Currency)</td>
+                        <td><div class="tags"><ProductTags Visible="product.IsVisible" Discontinued="@(product.Status == "Discontinued")" Deleted="@(product.DeletedAt is not null)" /></div></td>
+                        <td class="cell-end">
+                            <div>
+                                @if (product.DeletedAt is not null)
+                                {
+                                    <AppButton Variant="ButtonVariant.Text" StartIcon="@AppIcons.Undo" OnClick="@(() => RunAsync(product, ProductAction.Restore))">@L["Restore"]</AppButton>
+                                }
+                                else
+                                {
+                                    <a class="icon-button" href="@($"/admin/products/{product.Id}")" aria-label="@L["Edit {0}", product.Name]"><MudIcon Icon="@AppIcons.Edit" Size="Size.Small" aria-hidden="true" /></a>
+                                    <button type="button" class="icon-button" aria-label="@L["Change the state of {0}", product.Name]" aria-haspopup="dialog" @onclick="@(() => ChangeStateAsync(product))"><MudIcon Icon="@AppIcons.MoreVert" Size="Size.Small" aria-hidden="true" /></button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
-    @if (TotalPages > 1)
-    {
-        <div class="pl-pager">
-            <MudPagination Count="TotalPages" Selected="Page" SelectedChanged="OnPageChanged" ShowFirstButton="true" ShowLastButton="true" />
-        </div>
-    }
+    <Pager Page="Page" PageSize="PageSize" TotalCount="_total" PageChanged="ShowPage" />
 }
 
 @code {
     private const int PageSize = 20;
 
-    private List<ProductSummaryDto> _products = [];
-    private List<CategoryDto> _categories = [];
-    private string _search = "";
-    private string _openId = "";
-    private string? _openIdError;
-    private bool _loading = true;
-    private string? _error;
+    private IReadOnlyList<ManagedProductSummaryDto>? _products;
+    private IReadOnlyList<CategoryDto> _categories = [];
+    private readonly Dictionary<string, int> _counts = [];
     private int _total;
+    private int _loadVersion;
+    private bool _loading;
+    private string? _error;
 
-    [SupplyParameterFromQuery(Name = "page")] public int? PageQuery { get; set; }
-    [SupplyParameterFromQuery(Name = "search")] public string? SearchQuery { get; set; }
-    [SupplyParameterFromQuery(Name = "categoryId")] public int? CategoryId { get; set; }
+    // The filters are in the address, so Back and a shared link show the same list.
+    [SupplyParameterFromQuery(Name = "state")] private string? StateQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "search")] private string? SearchQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "categoryId")] private int? CategoryId { get; set; }
+    [SupplyParameterFromQuery(Name = "page")] private int? PageQuery { get; set; }
 
+    // Values of the state parameter of the API. No state lists everything that is not deleted.
+    private (string State, string Label)[] States =>
+    [
+        ("", L["All"]), ("visible", L["Shown"]), ("discontinued", L["Discontinued"]), ("hidden", L["Hidden"]), ("deleted", L["Deleted"])
+    ];
+
+    private string State => States.Any(item => item.State == StateQuery) ? StateQuery! : "";
+    private string Search => SearchQuery ?? "";
     private int Page => Math.Max(1, PageQuery ?? 1);
-    private int TotalPages => Math.Max(1, (int)Math.Ceiling(_total / (double)PageSize));
 
     protected override async Task OnInitializedAsync()
     {
-        var cats = await Admin.ListCategoriesAsync();
-        if (cats.Ok && cats.Value is { } v) _categories = v.Categories.OrderBy(c => c.Name).ToList();
+        var result = await Admin.ListCategoriesAsync();
+        if (result.Ok && result.Value is not null) _categories = result.Value.Categories;
     }
 
-    protected override async Task OnParametersSetAsync()
-    {
-        _search = SearchQuery ?? "";
-        await LoadAsync();
-    }
+    protected override Task OnParametersSetAsync() => LoadAsync();
 
     private async Task LoadAsync()
     {
-        _loading = true; _error = null;
-        var result = await Admin.ListProductsAsync(Page, PageSize, CategoryId, _search);
-        if (result.Ok && result.Value is { } v) { _products = v.Products.ToList(); _total = v.TotalCount; }
-        else _error = result.Error ?? L["Could not load products."];
+        var version = ++_loadVersion;
+        _loading = true;
+        _error = null;
+        var counts = LoadCountsAsync(version);
+        var result = await Admin.ListProductsAsync(Page, PageSize, CategoryId, Search, State);
+        if (version != _loadVersion) return; // The filters have changed meanwhile.
+
         _loading = false;
-    }
-
-    private void GoTo(int page, string? search, int? categoryId)
-    {
-        var url = "/admin/products";
-        var query = new List<string>();
-        if (page > 1) query.Add($"page={page}");
-        if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search.Trim())}");
-        if (categoryId is not null) query.Add($"categoryId={categoryId}");
-        Navigation.NavigateTo(query.Count == 0 ? url : $"{url}?{string.Join('&', query)}");
-    }
-
-    private void OnSearchChanged(string value) => GoTo(1, value, CategoryId);
-    private void OnCategoryChanged(int? id) => GoTo(1, _search, id);
-    private void OnPageChanged(int page) => GoTo(page, _search, CategoryId);
-
-    private void OnOpenIdKey(KeyboardEventArgs e)
-    {
-        if (e.Key != "Enter") return;
-        if (long.TryParse(_openId.Trim(), out var id) && id > 0) { _openIdError = null; Navigation.NavigateTo($"/admin/products/{id}"); }
-        else _openIdError = L["The ID must be a number"];
-    }
-
-    private async Task DiscontinueAsync(ProductSummaryDto p)
-    {
-        if (!await Dialogs.ConfirmAsync(L["Discontinue {0}?", p.Name], L["The product stays in the system and can be sold again."], L["Discontinue"], danger: true)) return;
-        var r = await Admin.DiscontinueProductAsync(p.Id);
-        Snackbar.Add(r.Ok ? L["Discontinued {0}", p.Name] : r.Forbidden ? L["You do not have permission to do this."] : r.Error ?? L["The action failed."],
-            r.Ok ? Severity.Success : Severity.Error);
-    }
-
-    private async Task DeleteAsync(ProductSummaryDto p)
-    {
-        if (!await Dialogs.ConfirmAsync(L["Delete product {0}?", p.Name], L["The product will disappear from the store. You can undo right after."], L["Delete"], danger: true)) return;
-        var r = await Admin.DeleteProductAsync(p.Id);
-        if (!r.Ok) { Snackbar.Add(r.Forbidden ? L["You do not have permission to do this."] : r.Error ?? L["Could not delete the product."], Severity.Error); return; }
-        _products = _products.Where(x => x.Id != p.Id).ToList();
-        Snackbar.Add(L["Deleted product {0}", p.Name], Severity.Success, o =>
+        if (!result.Ok || result.Value is null) { _error = result.Error; return; }
+        _products = result.Value.Products;
+        _total = result.Value.TotalCount;
+        if (_products.Count == 0 && _total > 0 && Page > 1)
         {
-            o.VisibleStateDuration = 10_000;
-            o.Action = L["Undo"];
-            o.OnClick = async _ =>
-            {
-                var back = await Admin.RestoreProductAsync(p.Id);
-                if (back.Ok) { await LoadAsync(); await InvokeAsync(StateHasChanged); }
-                else Snackbar.Add(back.Error ?? L["Could not restore."], Severity.Error);
-            };
-        });
+            ShowPage((_total + PageSize - 1) / PageSize); // The last product of the last page has just moved to another state.
+            return;
+        }
+        await counts;
     }
+
+    // The API returns a count only with a page, so each state costs a request for a single product.
+    private async Task LoadCountsAsync(int version)
+    {
+        var results = await Task.WhenAll(States.Select(async item =>
+            (item.State, Result: await Admin.ListProductsAsync(1, 1, CategoryId, Search, item.State))));
+        if (version != _loadVersion) return;
+        _counts.Clear();
+        foreach (var (state, result) in results)
+            if (result.Ok && result.Value is not null) _counts[state] = result.Value.TotalCount;
+    }
+
+    private void ShowState(string state) => Show(state, Search, CategoryId);
+    private void ShowCategory(int? categoryId) => Show(State, Search, categoryId);
+    private void ShowSearch(string search) => Show(State, search, CategoryId, replace: true); // Back must not stop at every typed word.
+    private void ShowPage(int page) => Show(State, Search, CategoryId, page);
+
+    private void Show(string state, string search, int? categoryId, int page = 1, bool replace = false) =>
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("/admin/products", new Dictionary<string, object?>
+        {
+            ["state"] = state.Length > 0 ? state : null,
+            ["search"] = search.Length > 0 ? search : null,
+            ["categoryId"] = categoryId,
+            ["page"] = page > 1 ? page : null
+        }), replace: replace);
+
+    private Task ReloadAsync() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    private async Task ChangeStateAsync(ManagedProductSummaryDto product)
+    {
+        if (await ProductStatusDialog.AskAsync(Dialogs, product.Name, product.IsVisible, product.Status == "Discontinued") is { } action)
+            await RunAsync(product, action);
+    }
+
+    private Task RunAsync(ManagedProductSummaryDto product, ProductAction action) =>
+        Actions.RunAsync(product.Id, product.Name, action, ReloadAsync);
 }

@@ -1,12 +1,9 @@
 @using System.Globalization
 
-<div class="quantity-selector @Class">
-    <label class="quantity-label" for="@Id">@LabelText</label>
-    <div class="quantity-control">
-        <MudIconButton Icon="@Icons.Material.Outlined.Remove" Size="Size.Small" Disabled="@(Unavailable || _current <= Min)" OnClick="@(() => MoveAsync(-1))" Class="quantity-step" aria-label="@L["Decrease {0}", LabelText.ToLowerInvariant()]" />
-        <input id="@Id" class="quantity-value" type="number" inputmode="numeric" min="@Min" max="@Max" step="@Step" @bind="_text" @bind:after="CommitAsync" disabled="@Unavailable" aria-label="@LabelText" />
-        <MudIconButton Icon="@Icons.Material.Outlined.Add" Size="Size.Small" Disabled="@(Unavailable || _current >= Max)" OnClick="@(() => MoveAsync(1))" Class="quantity-step quantity-increase" aria-label="@L["Increase {0}", LabelText.ToLowerInvariant()]" />
-    </div>
+<div class="quantity-control @Class" role="group" aria-label="@LabelText">
+    <button type="button" class="icon-button quantity-step" disabled="@(Unavailable || _current <= Min)" @onclick="@(() => MoveAsync(-1))" aria-label="@L["Decrease {0}", LabelText.ToLowerInvariant()]"><MudIcon Icon="@AppIcons.Remove" Size="Size.Small" aria-hidden="true" /></button>
+    <input id="@Id" class="quantity-value" type="number" inputmode="numeric" min="@Min" max="@Max" step="@Step" @bind="_text" @bind:after="CommitAsync" disabled="@Unavailable" aria-label="@LabelText" />
+    <button type="button" class="icon-button quantity-step" disabled="@(Unavailable || _current >= Max)" @onclick="@(() => MoveAsync(1))" aria-label="@L["Increase {0}", LabelText.ToLowerInvariant()]"><MudIcon Icon="@AppIcons.Add" Size="Size.Small" aria-hidden="true" /></button>
 </div>
 
 @code {

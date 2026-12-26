@@ -1,27 +1,43 @@
-<li class="cart-line @(Selected ? "" : "cart-line--unselected")" aria-labelledby="@_nameId">
-    <input type="checkbox" class="cart-line-check" checked="@Selected" disabled="@(!Line.HasPrice)"
+@* One product in the cart. A line that cannot be bought is faded and can only be removed. *@
+<li class="cart-line @(Line.CanBuy ? null : "cart-line--off")">
+    <input type="checkbox" class="cart-line__check" checked="@Selected" disabled="@(!Line.CanBuy)"
            @onchange="@(e => OnSelect.InvokeAsync((bool)(e.Value ?? false)))"
            aria-label="@(string.IsNullOrWhiteSpace(Line.VariantName) ? L["Select {0}", Line.ProductName] : L["Select {0}, {1}", Line.ProductName, Line.VariantName])" />
-    <div class="cart-line-main">
-        <div class="cart-line-info">
-            @if (Line.ProductId is { } productId) { <a id="@_nameId" class="cart-line-name" href="@($"/products/{productId}")">@Line.ProductName</a> }
-            else { <span id="@_nameId" class="cart-line-name">@Line.ProductName</span> }
-            @if (!string.IsNullOrWhiteSpace(Line.VariantName)) { <small>@Line.VariantName</small> }
-            @if (Line.HasPrice) { <small class="cart-line-unit">@Line.UnitPriceText</small> }
-            else { <small class="cart-line-warning">@L["Price unavailable"]</small> }
-        </div>
-        <div class="cart-line-controls">
-            <QuantitySelector Class="cart-line-quantity" Label="@L["Quantity of {0}", Line.ProductName]" Value="Line.Quantity" ValueChanged="OnQuantity" Min="1" Max="99" />
-            <span class="cart-line-price">@Line.PriceText</span>
-            <AppButton Variant="ButtonVariant.Text" OnClick="OnRemove" aria-label="@L["Remove {0} from cart", Line.ProductName]">@L["Remove"]</AppButton>
-        </div>
+    <ShapePhoto Class="cart-line__photo" ImageUrl="@Line.ImageUrl" Shape="Style.Shape" Tone="Style.Tone" />
+    <div class="cart-line__info">
+        @if (Line.ProductId is { } productId && Line.IsForSale) { <a class="cart-line__name" href="@($"/products/{productId}")">@Line.ProductName</a> }
+        else { <span class="cart-line__name">@Line.ProductName</span> }
+        @if (!string.IsNullOrWhiteSpace(Line.VariantName)) { <span class="text-muted text-small">@Line.VariantName</span> }
+        <span class="text-small tabular @(Line.CanBuy ? "text-muted" : null)">@(Reason ?? Line.UnitPriceText)</span>
+        @if (Line.CanBuy && Line.AvailableQuantity < Line.Quantity)
+        {
+            <span class="tag tag--warning">@L["Only {0} left", Line.AvailableQuantity]</span>
+        }
+    </div>
+    <div class="cart-line__actions">
+        @if (Line.CanBuy)
+        {
+            <QuantitySelector Label="@L["Quantity of {0}", Line.ProductName]" Value="Line.Quantity" ValueChanged="OnQuantity" Max="MaxQuantity" />
+        }
+        <button type="button" class="icon-button" aria-label="@L["Remove {0} from cart", Line.ProductName]" @onclick="OnRemove"><MudIcon Icon="@AppIcons.Delete" Size="Size.Small" aria-hidden="true" /></button>
     </div>
 </li>
+
 @code {
-    private readonly string _nameId = $"cart-line-{Guid.NewGuid():N}";
     [Parameter, EditorRequired] public CartLine Line { get; set; } = default!;
     [Parameter] public bool Selected { get; set; }
     [Parameter] public EventCallback<bool> OnSelect { get; set; }
     [Parameter] public EventCallback<int> OnQuantity { get; set; }
     [Parameter] public EventCallback OnRemove { get; set; }
+
+    private CategoryStyle Style => Line.CategoryId is { } id ? CategoryStyle.For(id) : CategoryStyle.All;
+
+    // Never below the current quantity: the customer may lower it, but the box must not show a number the cart does not have.
+    private int MaxQuantity => Math.Max(Line.Quantity, Math.Min(99, Line.AvailableQuantity ?? 99));
+
+    private string? Reason =>
+        !Line.IsForSale ? L["No longer for sale"].Value
+        : !Line.HasPrice ? L["Price unavailable"].Value
+        : Line.IsOutOfStock ? L["Out of stock"].Value
+        : null;
 }

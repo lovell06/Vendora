@@ -15,7 +15,4 @@ public static class PriceFormatter
     /// <summary>One price, or "From {lowest}" when the options of a product have different prices.</summary>
     public static string FormatFrom(decimal min, decimal max, string currency) =>
         min == max ? Format(min, currency) : Localization.Text.Format("From {0}", Format(min, currency));
-
-    public static string FormatRange(decimal min, decimal max, string currency) =>
-        min == max ? Format(min, currency) : $"{Format(min, currency)} – {Format(max, currency)}";
 }

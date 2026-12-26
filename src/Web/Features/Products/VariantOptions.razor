@@ -1,0 +1,26 @@
+@* The variants of a product as tiles with photo, name and price. Variants without stock are faded. *@
+<div class="options">
+    @foreach (var variant in Product.Variants)
+    {
+        <label class="option @(variant.InStock ? null : "option--off")" @key="variant.Id">
+            <input type="radio" name="@_name" checked="@(variant.Id == SelectedId)" disabled="@(OnlyInStock && !variant.InStock)"
+                   @onchange="@(() => SelectedIdChanged.InvokeAsync(variant.Id))" />
+            <ShapePhoto Plain="true" ImageUrl="@Product.ImageOf(variant)" />
+            <span class="option__text">
+                <strong>@variant.Name</strong>
+                <small class="tabular">@(variant.InStock ? PriceFormatter.Format(variant.Price, Product.Currency) : L["Out of stock"])</small>
+            </span>
+        </label>
+    }
+</div>
+
+@code {
+    private readonly string _name = $"variant-{Guid.NewGuid():N}";
+
+    [Parameter, EditorRequired] public ProductDetailDto Product { get; set; } = default!;
+    [Parameter] public long? SelectedId { get; set; }
+    [Parameter] public EventCallback<long> SelectedIdChanged { get; set; }
+
+    /// <summary>Variants without stock can be looked at on the product page, but not chosen when the choice goes straight to the cart.</summary>
+    [Parameter] public bool OnlyInStock { get; set; }
+}

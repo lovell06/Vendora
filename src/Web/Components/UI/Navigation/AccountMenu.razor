@@ -11,7 +11,7 @@
     {
         <div class="account-menu__who">
             <span class="account-menu__email">@Session.Current?.Email</span>
-            <span class="text-muted text-small">@RoleLabel@(Session.Current?.Role == "Employee" ? " · " + L["View only"] : "")</span>
+            <span class="text-muted text-small">@RoleLabel</span>
         </div>
         <a class="menu-item" href="/account"><MudIcon Icon="@AppIcons.Person" aria-hidden="true" />@L["Account"]</a>
         @if (Session.IsStaff && !InAdmin)

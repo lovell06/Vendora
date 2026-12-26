@@ -501,10 +501,136 @@ h1 { margin-bottom: var(--space-5); }
   white-space: nowrap;
 }
 
+.tag--primary { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.tag--success { background: var(--md-success-container); color: var(--md-on-success-container); }
+.tag--warning { background: var(--md-warning-container); color: var(--md-on-warning-container); }
+.tag--error { background: var(--md-error-container); color: var(--md-on-error-container); }
+
 /* The account menu has a switch for the moving colours */
 :root[data-motion="still"] :is(.aurora, .app-button, .icon-button, .filter-chip)::before,
 :root[data-motion="still"] .aurora::after { animation: none; }
 :root[data-motion="still"] .motion-on, :root:not([data-motion="still"]) .motion-off { display: none; }
+
+/* ---- Cards, tables and page bars ----
+   .card          block on a quiet background, with .card-header for a title and buttons
+   .form-columns  form with a narrow column for photos and the save button
+   .search-field  round search box: icon, input and a clear button
+   .data-table    table that turns into cards below 840px (mark cells with data-label, .cell-full or .cell-end)
+   .page-bar      main action of a page at the bottom of phones; it takes the place of the bottom navigation */
+
+.card { padding: 24px; border-radius: var(--shape-large); background: var(--md-surface-container-low); }
+.card > h2 { margin: 0 0 16px; }
+.card > p:last-child { margin: 14px 0 0; }
+.card-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.card-header h2 { flex: 1; margin: 0; }
+.card--outlined { background: none; box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
+
+.form-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: start; }
+.form-columns > * { display: grid; gap: 24px; min-width: 0; }
+.form-columns > .form-columns__side { position: sticky; top: 20px; gap: 16px; }
+@media (max-width: 1080px) {
+  .form-columns { grid-template-columns: minmax(0, 1fr); }
+  .form-columns > .form-columns__side { position: static; }
+}
+
+.search-field {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+  height: 52px;
+  padding: 0 4px 0 20px;
+  border-radius: 26px;
+  background: var(--md-surface-container);
+}
+.search-field:focus-within { box-shadow: inset 0 0 0 2px var(--md-primary); }
+.search-field input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: inherit; font-size: 1rem; }
+.search-field input::placeholder { color: var(--md-on-surface-variant); opacity: 1; }
+.search-field input::-webkit-search-cancel-button { display: none; }
+.search-field input:placeholder-shown ~ .icon-button { visibility: hidden; }
+.search-field .icon-button { width: 44px; height: 44px; }
+
+.data-table { overflow-x: auto; padding: 8px; border-radius: var(--shape-large); background: var(--md-surface-container-low); }
+.data-table table { width: 100%; border-collapse: collapse; }
+.data-table :is(th, td) { padding: 11px 12px; text-align: start; vertical-align: middle; }
+.data-table th { color: var(--md-on-surface-variant); font-size: var(--type-caption); font-weight: 600; white-space: nowrap; }
+.data-table tbody td { border-top: 1px solid var(--md-outline-variant); }
+.data-table .cell-number { text-align: end; font-variant-numeric: tabular-nums; }
+.data-table .cell-end > div { display: flex; align-items: center; justify-content: flex-end; }
+.data-table .cell-item { display: flex; align-items: center; gap: 12px; min-width: 200px; }
+.data-table .cell-item p { margin: 0; overflow-wrap: anywhere; }
+.data-table a.cell-name { color: inherit; }
+.data-table a.cell-name:hover { color: var(--md-primary); }
+.cell-name { font-weight: 640; }
+.phone-only { display: none; }
+
+@media (max-width: 839px) {
+  .card { padding: 18px; border-radius: 24px; }
+  .phone-only { display: inline; }
+  .data-table { overflow: visible; padding: 0; background: none; }
+  .data-table :is(table, tbody) { display: grid; gap: 10px; }
+  .data-table thead { position: absolute; clip-path: inset(50%); }
+  .data-table tr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; padding: 14px 16px; border-radius: 24px; background: var(--md-surface-container-low); }
+  .data-table tbody td { padding: 0; border: 0; }
+  .data-table .cell-number { text-align: start; }
+  .data-table td.cell-full { grid-column: 1 / -1; }
+  .data-table td.cell-end { justify-self: end; }
+  .data-table td[data-label]::before { content: attr(data-label) ": "; color: var(--md-on-surface-variant); }
+}
+
+.page-bar { display: none; }
+@media (max-width: 839px) {
+  :root:has(.page-bar) { --layout-bottom-nav-height: 74px; }
+  .page-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 21;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    background: var(--md-surface-container);
+  }
+  .page-bar .app-button { flex: 1; }
+  .store-shell:has(.page-bar) { padding-bottom: calc(var(--layout-bottom-nav-height) + env(safe-area-inset-bottom)); }
+  .store-shell:has(.page-bar) .bottom-nav { display: none; }
+}
+
+/* ---- Option tiles ----
+   .options holds <label class="option"> with a radio or a checkbox inside. The input stays in the page for keyboards
+   and screen readers; the tile shows its state. */
+
+.options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.options--list { grid-template-columns: minmax(0, 1fr); }
+.option {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 9px 14px 9px 10px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  text-align: start;
+  box-shadow: inset 0 0 0 1px var(--md-outline-variant);
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s;
+}
+button.option { min-height: 60px; padding-inline: 18px; }
+.option:hover { background: var(--md-surface-container-low); }
+.option:has(input:checked) { background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: inset 0 0 0 2px var(--md-primary); }
+.option:has(input:focus-visible) { outline: 3px solid var(--md-primary); outline-offset: 3px; }
+.option input { position: absolute; opacity: 0; pointer-events: none; }
+.option--off .shape-photo { opacity: .5; }
+.option--off .option__text { color: var(--md-on-surface-variant); }
+.option__text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.option__text strong { font-weight: 640; }
+.option:not(:has(input:checked)) .option__text small { color: var(--md-on-surface-variant); }
+.option__text small { font-size: var(--type-supporting); }
 
 /* ---- Loading ---- */
 
@@ -634,6 +760,8 @@ h1 { margin-bottom: var(--space-5); }
 }
 .mud-dialog .mud-dialog-title { padding: 28px 28px 8px; font-size: var(--type-title-large); font-stretch: var(--heading-stretch); font-weight: var(--heading-weight); line-height: 1.15; }
 .mud-dialog .mud-dialog-content { padding: 8px 28px; }
+/* MudForm inside a dialog; the padding leaves room for the label above the first field */
+.dialog-form { display: grid; gap: 14px; padding-top: 6px; }
 .mud-dialog .mud-dialog-actions { gap: 8px; padding: 16px 28px 28px; }
 .leaving { pointer-events: none; }
 
@@ -702,7 +830,8 @@ h1 { margin-bottom: var(--space-5); }
   line-height: 1.4;
 }
 @keyframes snackbar-enter { from { translate: 0 64px; } }
-.mud-snackbar .mud-snackbar-content-action > button { min-height: 44px; color: var(--md-inverse-primary); font-weight: 640; text-transform: none; }
+@media (max-width: 599px) { #mud-snackbar-container.mud-snackbar-location-bottom-center { inset-inline: 16px; width: auto; transform: none; } }
+.mud-snackbar .mud-snackbar-content-action > button { min-height: 44px; white-space: nowrap; color: var(--md-inverse-primary); font-weight: 640; text-transform: none; }
 
 /* ---- Reconnecting to the server ---- */
 
@@ -734,43 +863,24 @@ h1 { margin-bottom: var(--space-5); }
 @media (max-width: 599px) { .mud-scroll-to-top.back-to-top { right: max(16px, env(safe-area-inset-right)); } }
 body:has(.cart-page) .back-to-top { display: none; }
 
-/* ---- Cart panels ----
-   Global rather than scoped, because MudBlazor renders dialogs outside the component that opened them. */
+/* ---- Side panels (the cart, the stock history) ----
+   Global rather than scoped, because MudBlazor renders dialogs outside the component that opened them.
+   cart.js closes the cart panel; motion.js closes the others. */
 
-@keyframes sheet-enter { from { transform: translateY(100%); } }
 @keyframes panel-enter { from { opacity: 0; transform: translateX(60%); } }
 @keyframes panel-leave { to { opacity: 0; transform: translateX(60%); } }
 @keyframes surface-fade-out { to { opacity: 0; } }
-
-.cart-sheet-backdrop { background: var(--md-scrim) !important; backdrop-filter: blur(10px); }
-.mud-dialog-container:has(.cart-sheet) { padding: 0; }
-.mud-dialog.cart-sheet {
-  width: 100%;
-  max-width: 600px;
-  margin: 0;
-  border-radius: 32px 32px 0 0;
-  animation: sheet-enter .45s var(--motion-ease);
-}
-.cart-sheet .mud-dialog-content {
-  display: flex;
-  flex-direction: column;
-  height: 42dvh;
-  min-height: min(320px, calc(100dvh - 24px));
-  max-height: calc(100dvh - 24px);
-  padding: 24px 20px max(20px, env(safe-area-inset-bottom));
-  overflow-y: auto;
-}
 
 body.scroll-locked, body.scroll-locked-no-padding { padding-right: 0 !important; }
 .overlay-blur-backdrop { background: var(--md-scrim) !important; backdrop-filter: blur(10px); animation: surface-fade .3s; }
 .overlay-blur-backdrop .mud-overlay-scrim { animation: none; }
 @media (prefers-reduced-transparency: reduce) {
-  :is(.overlay-blur-backdrop, .cart-sheet-backdrop, .mud-overlay-dialog .mud-overlay-scrim) { background: rgb(13 14 19 / .7) !important; backdrop-filter: none; }
+  :is(.overlay-blur-backdrop, .mud-overlay-dialog .mud-overlay-scrim) { background: rgb(13 14 19 / .7) !important; backdrop-filter: none; }
 }
 body:has(.cart-drawer--closing) .overlay-blur-backdrop { animation: surface-fade-out .26s both; }
 
-.mud-dialog-container:has(.mud-dialog.cart-drawer) { padding: 0; }
-.mud-dialog.cart-drawer {
+.mud-dialog-container:has(.mud-dialog.side-panel) { padding: 0; }
+.mud-dialog.side-panel {
   display: flex;
   flex-direction: column;
   width: min(480px, calc(100vw - 24px));
@@ -782,9 +892,15 @@ body:has(.cart-drawer--closing) .overlay-blur-backdrop { animation: surface-fade
   overflow: hidden;
   animation: panel-enter .45s var(--motion-ease) both;
 }
-.mud-dialog.cart-drawer.cart-drawer--closing { animation: panel-leave .26s var(--motion-ease-leave) both; }
-.cart-drawer .mud-dialog-content { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0; overflow: hidden; }
-.mud-dialog.cart-drawer .cart-line { animation: none !important; }
+.mud-dialog.cart-drawer--closing { animation: panel-leave .26s var(--motion-ease-leave) both; }
+.side-panel .mud-dialog-content { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0; overflow: hidden; }
+.side-panel__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 16px 8px 26px; }
+.side-panel__header h2 { margin: 0; }
+.side-panel__body { flex: 1; min-height: 0; padding: 0 26px 20px; overflow-y: auto; overscroll-behavior: contain; }
+
+/* The product on its way to the cart icon (cart.js) */
+.cart-flight { position: fixed; top: 0; left: 0; z-index: 1500; pointer-events: none; }
+.cart-flight :is(div, .shape-photo) { width: 100%; height: 100%; }
 
 /* ---- Reduced motion ---- */
 

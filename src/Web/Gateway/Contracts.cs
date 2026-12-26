@@ -23,13 +23,25 @@ public sealed record ProductVariantDto(
 public sealed record ProductDetailDto(
     long Id, string Name, string? Description, string Brand, CategoryDto Category,
     string Currency, string Status,
-    IReadOnlyList<ProductVariantDto> Variants, IReadOnlyList<ProductImageDto> Images);
+    IReadOnlyList<ProductVariantDto> Variants, IReadOnlyList<ProductImageDto> Images)
+{
+    /// <summary>Customers can still look at the product but not buy it.</summary>
+    public bool IsDiscontinued => Status == "Discontinued";
+
+    /// <summary>The first photo of the variant, or the main photo of the product when the variant has none.</summary>
+    public string? ImageOf(ProductVariantDto? variant) =>
+        (SortedImages.FirstOrDefault(image => variant?.ImageIds.Contains(image.Id) == true) ?? SortedImages.FirstOrDefault())?.Url;
+
+    // The API does not promise an order.
+    public IEnumerable<ProductImageDto> SortedImages => Images.OrderBy(image => image.SortOrder);
+}
 
 public sealed record ProductDetailResponse(ProductDetailDto Product);
 
+// IsPurchasable is false when the variant or its product is hidden, discontinued or deleted. It does not look at the stock.
 public sealed record VariantLookupDto(
     long ProductId, long VariantId, string ProductName, string VariantName,
-    string Sku, decimal Price, string Currency);
+    string Sku, decimal Price, string Currency, bool IsPurchasable);
 
 public sealed record VariantLookupResponse(IReadOnlyList<VariantLookupDto> ProductVariants);
 

@@ -8,8 +8,12 @@
     <nav id="admin-menu" popover class="admin-menu" aria-label="@L["Admin area"]">
         <BrandLink Href="/admin" />
         <NavLink class="admin-menu__link" href="/admin" Match="NavLinkMatch.All"><MudIcon Icon="@AppIcons.Dashboard" aria-hidden="true" />@L["Overview"]</NavLink>
-        <NavLink class="admin-menu__link" href="/admin/products"><MudIcon Icon="@AppIcons.Sell" aria-hidden="true" />@L["Products"]</NavLink>
-        <NavLink class="admin-menu__link" href="/admin/categories"><MudIcon Icon="@AppIcons.Category" aria-hidden="true" />@L["Categories"]</NavLink>
+        @if (Session.Current?.Role == "Admin")
+        {
+            <NavLink class="admin-menu__link" href="/admin/products"><MudIcon Icon="@AppIcons.Sell" aria-hidden="true" />@L["Products"]</NavLink>
+            <NavLink class="admin-menu__link" href="/admin/categories"><MudIcon Icon="@AppIcons.Category" aria-hidden="true" />@L["Categories"]</NavLink>
+            <NavLink class="admin-menu__link" href="/admin/inventory"><MudIcon Icon="@AppIcons.Inventory" aria-hidden="true" />@L["Stock"]</NavLink>
+        }
         <div class="admin-menu__end">
             <a class="admin-menu__link" href="/"><MudIcon Icon="@AppIcons.Storefront" aria-hidden="true" />@L["Back to store"]</a>
             <button type="button" class="admin-menu__link" popovertarget="account-menu"><MudIcon Icon="@AppIcons.Person" aria-hidden="true" />@L["Account and settings"]</button>
@@ -18,10 +22,6 @@
     </nav>
     <main id="main-content" class="admin-main" tabindex="-1">
         <SessionExpiryBanner />
-        @if (Session.Current?.Role == "Employee")
-        {
-            <StatusChip Kind="StatusKind.Warning" Label="@L["View only"]" Class="admin-view-only" />
-        }
         @Body
     </main>
 </div>

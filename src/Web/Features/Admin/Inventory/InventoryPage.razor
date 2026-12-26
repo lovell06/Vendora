@@ -1,0 +1,261 @@
+@page "/admin/inventory"
+@implements IDisposable
+@inject AdminGatewayClient Admin
+@inject GatewayClient Gateway
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<PageTitle>@L["Stock"] | Vendora Admin</PageTitle>
+
+<AdminPageHeader Title="@L["Stock"]">
+    <SearchField Label="@L["Search by SKU"]" Value="@Search" ValueChanged="@(sku => Show(sku, OnlyLow, replace: true))" />
+</AdminPageHeader>
+
+<div class="stock-filters filter-chips" role="group" aria-label="@L["Filter stock"]">
+    <button type="button" class="filter-chip" aria-pressed="@(ProductId is null && !OnlyLow ? "true" : "false")" @onclick="@(() => Show(Search, onlyLow: false))">@L["All"]</button>
+    <button type="button" class="filter-chip" aria-pressed="@(ProductId is null && OnlyLow ? "true" : "false")" @onclick="@(() => Show(Search, onlyLow: true))">@L["Low or out of stock"]</button>
+    @if (ProductId is not null)
+    {
+        <button type="button" class="filter-chip" aria-pressed="true" aria-label="@L["Only {0}. Press to show everything.", _product?.Name ?? ""]" @onclick="@(() => Show("", onlyLow: false))">
+            @(_product?.Name ?? L["One product"]) <MudIcon Icon="@AppIcons.Close" aria-hidden="true" />
+        </button>
+    }
+</div>
+
+@if (_error is not null)
+{
+    <ErrorState Title="@L["Could not load the stock."]" Message="@_error" OnRetry="LoadAsync" />
+}
+else if (_rows is null)
+{
+    <TableSkeleton Rows="8" />
+}
+else if (_rows.Count == 0)
+{
+    <EmptyState Icon="@AppIcons.Inventory" Shape="ShapeKind.Gem" Title="@L["Nothing matches"]" Description="@L["Try another SKU, or show everything."]" />
+}
+else
+{
+    @if (_rows.Any(row => row.Stock is null))
+    {
+        <div class="card stock-waiting" role="status">
+            @if (_waiting)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                <p>@L["Preparing the stock of the new options. This takes a few seconds, and the page updates by itself."]</p>
+            }
+            else
+            {
+                <MudIcon Icon="@AppIcons.Hourglass" aria-hidden="true" />
+                <p>@L["The stock of some options is still not ready. Try again in a moment."]</p>
+                <AppButton Variant="ButtonVariant.Text" StartIcon="@AppIcons.Refresh" OnClick="LoadAsync">@L["Try again"]</AppButton>
+            }
+        </div>
+    }
+    <div class="data-table" aria-busy="@(_loading ? "true" : "false")">
+        <table>
+            <thead>
+                <tr>
+                    <th>@L["Option"]</th>
+                    <th class="cell-number">@L["On hand"]</th>
+                    <th class="cell-number">@L["Reserved"]</th>
+                    <th class="cell-number">@L["Available"]</th>
+                    <th><span class="visually-hidden">@L["Actions"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in _rows)
+                {
+                    <tr @key="row.VariantId">
+                        <td class="cell-full">
+                            <div class="cell-item">
+                                <ShapePhoto Plain="true" ImageUrl="@row.ImageUrl" />
+                                <div>
+                                    <p>
+                                        @if (row.ProductName is null) { <span class="cell-name">@row.Sku</span> }
+                                        else { <a class="cell-name" href="@($"/admin/products/{row.ProductId}")">@row.ProductName</a> }
+                                    </p>
+                                    <p class="text-muted text-small">@(row.VariantName is null ? null : $"{row.VariantName} · {row.Sku}")</p>
+                                    @if (row.IsDeleted) { <span class="tag tag--error">@L["Deleted"]</span> }
+                                </div>
+                            </div>
+                        </td>
+                        @if (row.Stock is { } stock)
+                        {
+                            <td class="cell-number" data-label="@L["On hand"]">@stock.OnHandQuantity</td>
+                            <td class="cell-number" data-label="@L["Reserved"]">@stock.ReservedQuantity</td>
+                            <td class="cell-number"><span class="tag tabular @TagClass(stock)">@stock.AvailableQuantity <span class="phone-only">@L["can be sold"]</span></span></td>
+                            <td class="cell-end">
+                                <div>
+                                    <button type="button" class="icon-button" aria-label="@L["Stock history of {0}", row.Sku]" aria-haspopup="dialog" @onclick="@(() => ShowHistoryAsync(row))"><MudIcon Icon="@AppIcons.History" Size="Size.Small" aria-hidden="true" /></button>
+                                    <AppButton Variant="ButtonVariant.Tonal" aria-label="@L["Adjust the stock of {0}", row.Sku]" OnClick="@(() => AdjustAsync(row))">@L["Adjust"]</AppButton>
+                                </div>
+                            </td>
+                        }
+                        else
+                        {
+                            <td class="cell-full text-muted" colspan="4">@(_waiting ? L["Preparing…"] : L["Not ready yet"])</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (ProductId is null) { <Pager Page="Page" PageSize="PageSize" TotalCount="_total" PageChanged="@(page => Show(Search, OnlyLow, page))" /> }
+}
+
+@code {
+    private const int PageSize = 20;
+
+    // Inventory creates the stock of a new variant when it receives an event, usually within a second or two.
+    private static readonly TimeSpan RetryEvery = TimeSpan.FromSeconds(2);
+    private const int MaxRetries = 15;
+
+    private readonly Dictionary<long, ManagedProductDto> _products = []; // kept while the page is open
+    private IReadOnlyList<StockRow>? _rows;
+    private ManagedProductDto? _product;
+    private CancellationTokenSource _loadingNow = new();
+    private int _total;
+    private bool _loading;
+    private bool _waiting;
+    private string? _error;
+
+    [SupplyParameterFromQuery(Name = "sku")] private string? SkuQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "low")] private bool OnlyLow { get; set; }
+    [SupplyParameterFromQuery(Name = "page")] private int? PageQuery { get; set; }
+
+    /// <summary>Shows every variant of one product, also those whose stock is still being prepared.</summary>
+    [SupplyParameterFromQuery(Name = "product")] private long? ProductId { get; set; }
+
+    private string Search => SkuQuery ?? "";
+    private int Page => Math.Max(1, PageQuery ?? 1);
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private void Show(string sku, bool onlyLow, int page = 1, bool replace = false) =>
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("/admin/inventory", new Dictionary<string, object?>
+        {
+            ["sku"] = sku.Length > 0 ? sku : null, ["low"] = onlyLow ? true : null, ["page"] = page > 1 ? page : null
+        }), replace: replace);
+
+    private async Task LoadAsync()
+    {
+        _loadingNow.Cancel();
+        _loadingNow = new CancellationTokenSource();
+        var ct = _loadingNow.Token;
+        _loading = true;
+        _waiting = false;
+        _error = null;
+        try
+        {
+            if (ProductId is { } productId) await LoadProductAsync(productId, ct);
+            else await LoadPageAsync(ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { } // The filters have changed, or the page was closed.
+    }
+
+    // ---- The whole stock, page by page ----
+
+    private async Task LoadPageAsync(CancellationToken ct)
+    {
+        _product = null;
+        var result = await Admin.ListStockAsync(Page, PageSize, Search, OnlyLow ? StockLevel.Low : null, ct);
+        if (!result.Ok || result.Value is null)
+        {
+            _loading = false;
+            _error = result.Error;
+            return;
+        }
+
+        // Inventory knows only IDs and SKUs. The names come from Catalog in one request.
+        var items = result.Value.InventoryItems;
+        var lookup = items.Count == 0 ? null : await Gateway.LookupVariantsAsync(items.Select(item => item.ProductVariantId), ct);
+        ct.ThrowIfCancellationRequested();
+        var names = lookup?.Value?.ProductVariants.ToDictionary(variant => variant.VariantId) ?? [];
+
+        _loading = false;
+        _total = result.Value.TotalCount;
+        _rows = items.Select(item =>
+        {
+            var variant = names.GetValueOrDefault(item.ProductVariantId);
+            return new StockRow(item.ProductVariantId, item.ProductId, item.Sku, variant?.ProductName, variant?.VariantName, item).With(_products.GetValueOrDefault(item.ProductId));
+        }).ToList();
+        StateHasChanged();
+        await LoadProductsAsync(ct);
+    }
+
+    // Photos and the "Deleted" tags need a request for each product, so the list is shown first and they follow.
+    private async Task LoadProductsAsync(CancellationToken ct)
+    {
+        foreach (var productIds in _rows!.Select(row => row.ProductId).Distinct().Where(id => !_products.ContainsKey(id)).Chunk(4))
+        {
+            var results = await Task.WhenAll(productIds.Select(id => Admin.GetProductAsync(id, ct)));
+            foreach (var result in results)
+                if (result.Value is { } product) _products[product.Id] = product;
+            _rows = _rows!.Select(row => row.With(_products.GetValueOrDefault(row.ProductId))).ToList();
+            StateHasChanged();
+        }
+    }
+
+    // ---- One product ----
+
+    private async Task LoadProductAsync(long productId, CancellationToken ct)
+    {
+        var result = await Admin.GetProductAsync(productId, ct);
+        if (result.Value is not { } product)
+        {
+            _loading = false;
+            _error = result.Error;
+            return;
+        }
+
+        _product = _products[product.Id] = product;
+        _rows = product.ActiveVariants
+            .Select(variant => new StockRow(variant.Id, product.Id, variant.Sku, product.Name, variant.Name, null).With(product))
+            .ToList();
+        _waiting = true;
+        for (var attempt = 0; ; attempt++)
+        {
+            await LoadMissingStockAsync(ct);
+            _loading = false;
+            if (_error is not null || attempt == MaxRetries || _rows.All(row => row.Stock is not null)) break;
+            StateHasChanged();
+            await Task.Delay(RetryEvery, ct);
+        }
+        _waiting = false;
+    }
+
+    private async Task LoadMissingStockAsync(CancellationToken ct)
+    {
+        foreach (var row in _rows!.Where(row => row.Stock is null).ToList())
+        {
+            var found = await Admin.FindStockAsync(row.VariantId, row.Sku, ct);
+            if (found.Value is { } stock) Replace(stock);
+            else if (!found.NotFound) { _error = found.Error; return; }
+        }
+    }
+
+    private void Replace(InventoryItemDto stock) =>
+        _rows = _rows!.Select(row => row.VariantId == stock.ProductVariantId ? row with { Stock = stock } : row).ToList();
+
+    // ---- Changes ----
+
+    private async Task AdjustAsync(StockRow row)
+    {
+        var dialog = await Dialogs.ShowAsync<AdjustStockDialog>(null, new DialogParameters<AdjustStockDialog> { { x => x.Row, row } },
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false }) Snackbar.Add(L["Stock updated: {0}", row.Sku], Severity.Success);
+        // The dialog may have seen new numbers even when nothing was saved.
+        if ((await Admin.FindStockAsync(row.VariantId, row.Sku)).Value is { } stock) Replace(stock);
+    }
+
+    private Task ShowHistoryAsync(StockRow row) => Dialogs.ShowAsync<StockHistoryPanel>(null,
+        new DialogParameters<StockHistoryPanel> { { x => x.Row, row } },
+        new DialogOptions { Position = DialogPosition.CenterRight, MaxWidth = MaxWidth.False, NoHeader = true, CloseOnEscapeKey = true });
+
+    private static string TagClass(InventoryItemDto stock) =>
+        stock.AvailableQuantity <= 0 ? "tag--error" : stock.AvailableQuantity <= StockLevel.Low ? "tag--warning" : "tag--success";
+
+    public void Dispose() => _loadingNow.Cancel();
+}

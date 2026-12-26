@@ -38,7 +38,6 @@
 .admin-menu__end { display: grid; gap: 4px; margin-top: auto; padding-top: 24px; }
 
 .admin-main { width: 100%; max-width: 1240px; padding: clamp(16px, 2.4vw, 36px) clamp(16px, 2.8vw, 40px) 48px; }
-.admin-main ::deep .admin-view-only { margin-bottom: 12px; }
 
 @media (max-width: 839px) {
   .admin-shell { grid-template-columns: minmax(0, 1fr); }

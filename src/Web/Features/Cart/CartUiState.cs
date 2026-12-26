@@ -23,9 +23,6 @@ public sealed class CartUiState : IDisposable
         _viewport.Changed += OnViewportChanged;
     }
 
-    // True when the user reached /cart from inside the app, so "back" can pop history instead of jumping to /.
-    public bool CameFromInApp { get; set; }
-
     // The element to give focus back to when the panel closes.
     public ElementReference? Trigger { get; set; }
 
@@ -43,7 +40,6 @@ public sealed class CartUiState : IDisposable
         await _viewport.EnsureInitializedAsync();
         if (_viewport.IsCompact)
         {
-            CameFromInApp = true;
             _navigation.NavigateTo("/cart");
             return;
         }
@@ -80,7 +76,6 @@ public sealed class CartUiState : IDisposable
     {
         if (!_viewport.IsCompact || _dialog is null) return;
         _dialog.Close();
-        CameFromInApp = true;
         _navigation.NavigateTo("/cart");
     }
 

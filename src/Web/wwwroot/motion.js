@@ -63,11 +63,9 @@
     const dialog = container.querySelector('.mud-dialog');
     // The cart panel has already played its own closing motion (see cart.js).
     if (!dialog || dialog.classList.contains('cart-drawer--closing')) return;
-    const to = dialog.matches('.cart-drawer') ? { transform: 'translateX(60%)', opacity: 0 }
-      : dialog.matches('.cart-sheet') ? { transform: 'translateY(100%)' }
-      : SHRINK;
+    const side = dialog.matches('.side-panel');
     replay(container, document.body, () => [
-      leave(dialog, to, dialog.matches('.cart-drawer, .cart-sheet') ? 340 : 220),
+      leave(dialog, side ? { transform: 'translateX(60%)', opacity: 0 } : SHRINK, side ? 340 : 220),
       leave(container.querySelector('.mud-overlay'), { opacity: 0 }, 260)
     ]);
   };

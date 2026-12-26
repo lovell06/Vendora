@@ -64,8 +64,59 @@ window.vendoraCart = (() => {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
+  // ---- The product flies into the cart ----
+  // The outer element moves sideways and the inner one up or down, each with its own easing, which draws a curve.
+
+  const FLY_MS = 800;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  const fly = async photoId => {
+    const photo = document.querySelector(`[data-photo="${CSS.escape(photoId)}"]`);
+    const from = (photo?.querySelector('img') ?? photo)?.getBoundingClientRect();
+    const to = document.querySelector('.cart-button')?.getBoundingClientRect();
+    if (reducedMotion() || document.hidden || !from?.width || !to?.width) return;
+
+    const size = clamp(Math.min(from.width, from.height), 72, 200);
+    // Start inside the window even when the photo has been scrolled away.
+    const x0 = clamp(from.left + from.width / 2, 0, innerWidth) - size / 2;
+    const y0 = clamp(from.top + from.height / 2, 0, innerHeight) - size / 2;
+    const x1 = to.left + to.width / 2 - size / 2;
+    const y1 = to.top + to.height / 2 - size / 2;
+
+    const outer = document.createElement('div');
+    outer.className = 'cart-flight';
+    outer.setAttribute('aria-hidden', 'true');
+    outer.style.cssText = `width: ${size}px; height: ${size}px;`;
+    const inner = document.createElement('div');
+    const copy = photo.cloneNode(true);
+    copy.removeAttribute('data-photo');
+    copy.className = [...copy.classList].filter(name => /^(shape-photo|tone-)/.test(name)).join(' ');
+    inner.append(copy);
+    outer.append(inner);
+    document.body.append(outer);
+
+    const options = { duration: FLY_MS, fill: 'forwards' };
+    outer.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { ...options, easing: 'cubic-bezier(.45, 0, .75, .6)' });
+    copy.animate([
+      { scale: 1, rotate: '0deg', opacity: 1 },
+      { scale: .62, rotate: '-10deg', opacity: 1, offset: .55 },
+      { scale: 24 / size, rotate: '24deg', opacity: .9 }
+    ], options);
+    const landing = inner.animate([{ transform: `translateY(${y0}px)` }, { transform: `translateY(${y1}px)` }], { ...options, easing: 'cubic-bezier(.3, .25, .4, 1)' });
+    // The timer is for a tab that goes to the background, where animations stop.
+    await Promise.race([landing.finished.catch(() => {}), new Promise(resolve => setTimeout(resolve, FLY_MS + 200))]);
+    outer.remove();
+  };
+
+  const bump = () => {
+    if (reducedMotion()) return;
+    document.querySelector('.cart-button')?.animate([{ scale: 1 }, { scale: 1.28 }, { scale: .94 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
+  };
+
   return {
     originFor,
+    fly,
+    bump,
     register: (ref) => { dotnet = ref; },
     unregister: () => { dotnet = null; },
     // Used by server-side close paths (checkout, "View full cart"): plays the exit, resolves when it is done.

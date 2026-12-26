@@ -1,274 +1,183 @@
 @page "/products/{Id}"
-@layout HomeLayout
-@using Vendora.Web.Features.Home
 @implements IDisposable
-@inject ISnackbar Snackbar
-@inject IDialogService DialogService
-@inject IBrowserViewportService Viewport
 @inject GatewayClient Gateway
 @inject UserSession Session
-@inject CartState Cart
+@inject CartAdder CartAdder
 @inject NavigationManager Navigation
 
-<PageTitle>@(_product is null ? (_loading ? L["Loading product"] : L["Product not found"]) : _product.Name) | Vendora</PageTitle>
+<PageTitle>@(_product is not null ? _product.Name : _notFound ? L["Product not found"] : L["Loading product"]) | Vendora</PageTitle>
 
-<StoreHeader />
-
-<main id="home-content" class="product-detail-page" tabindex="-1">
-    @if (_loading)
-    {
-        <div role="status" class="product-detail-skeleton">
-            <div class="skeleton-media skeleton-shimmer"></div>
-            <div class="skeleton-info">
-                <div class="skeleton-line skeleton-line--sm skeleton-shimmer"></div>
-                <div class="skeleton-line skeleton-line--lg skeleton-shimmer"></div>
-                <div class="skeleton-line skeleton-line--md skeleton-shimmer"></div>
-                <div class="skeleton-line skeleton-line--full skeleton-shimmer"></div>
-                <div class="skeleton-line skeleton-line--btn skeleton-shimmer"></div>
-            </div>
-        </div>
-    }
-    else if (_product is null && _notFound)
+<div class="page-container product-page" aria-busy="@(_loading ? "true" : "false")">
+    @if (_notFound)
     {
         <StatusPage Title="@L["Product not found"]" Description="@L["This product is unavailable or may have been removed. Return home to explore other products."]" ImageUrl="@Assets["images/not-found.webp"]" />
     }
+    else if (_error is not null)
+    {
+        <ErrorState Page="true" Title="@L["We couldn’t load this product"]" Message="@_error" OnRetry="LoadAsync" />
+    }
     else if (_product is null)
     {
-        <StatusPage Tone="BrandTone.Yellow" Title="@L["We couldn’t load this product"]" Description="@(_error ?? L["Please try again in a moment."])" Icon="@AppIcons.CloudOff" />
+        <div class="product-layout" role="status" aria-label="@L["Loading product"]">
+            <div class="product-skeleton product-skeleton--photo skeleton-shimmer"></div>
+            <div>
+                @for (var i = 0; i < 4; i++) { <div class="product-skeleton skeleton-shimmer"></div> }
+            </div>
+        </div>
     }
     else
     {
-        <!-- Back Navigation -->
-        <div class="detail-top-nav">
-            <a href="/" class="back-link">
-                <MudIcon Icon="@Icons.Material.Outlined.ArrowBack" Size="Size.Small" />
-                <span>@L["All products"]</span>
-            </a>
-            <span class="detail-nav-cat">/ @_product.Category.Name</span>
-        </div>
-
-        <div class="detail-layout">
-            <!-- Media Gallery -->
-            <div class="detail-media">
-                <ProductGallery @key="Id" Images="VisibleImages" @bind-ActiveImageId="_activeImageId" />
-                @if (_product.Variants.Count > 0 && _gallery.Count > VisibleImages.Count)
-                {
-                    <label class="gallery-toggle">
-                        <input type="checkbox" @bind="_showAllImages" />
-                        <span>@L["All photos ({0})", _gallery.Count]</span>
-                    </label>
-                }
-            </div>
-
-            <!-- Product Information & Purchase -->
-            <section class="detail-summary" aria-labelledby="product-title">
-                <p class="category-eyebrow">@_product.Category.Name</p>
-                <h1 id="product-title" class="product-title">@_product.Name</h1>
-
-                <div class="price-stock-row">
-                    <span class="detail-price">@PriceText</span>
-                    <span class="stock-status @(CanPurchase ? "stock-status--in" : "stock-status--out")">
-                        @(CanPurchase ? L["In stock"] : UnavailableText)
-                    </span>
+        <nav class="breadcrumb text-small" aria-label="@L["Breadcrumb"]">
+            <a href="/">@L["Home"]</a>
+            <MudIcon Icon="@AppIcons.ChevronRight" Size="Size.Small" aria-hidden="true" />
+            <a href="@ProductsLink.For(_product.Category.Id)">@_product.Category.Name</a>
+        </nav>
+        <div class="product-layout">
+            <ProductGallery Images="_images" ActiveId="_imageId" ActiveIdChanged="@(id => _imageId = id)" Alt="@PhotoAlt" PhotoId="@CartAdder.PhotoId(_product.Id)"
+                            Shape="GalleryShape" Field="GalleryStyle.Field" Tone="GalleryStyle.FieldTone" />
+            <div class="product-info">
+                <div>
+                    <p class="product-brand text-muted">@_product.Brand</p>
+                    <h1 class="text-display-small">@_product.Name</h1>
+                    @if (_variant is not null)
+                    {
+                        <p class="text-headline tabular product-price">@PriceFormatter.Format(_variant.Price, _product.Currency)</p>
+                    }
+                    <p class="product-stock" aria-live="polite">
+                        <span class="tag @StockTagClass">@StockText</span>
+                    </p>
                 </div>
-
-                @if (!string.IsNullOrWhiteSpace(_product.Description))
+                @if (_product.Variants.Count > 0)
                 {
-                    <p class="description">@_product.Description</p>
-                }
-
-                @if (_variants.Count > 0)
-                {
-                    <fieldset class="variant-selector">
-                        <legend>@L["Option:"] <span class="selected-variant-name">@_selectedVariant?.Name</span></legend>
-                        <div class="variant-options">
-                            @foreach (var variant in _variants)
-                            {
-                                var thumbnail = _gallery.FirstOrDefault(image => image.Id == variant.PrimaryImageId);
-                                var isSelected = variant.Id == _selectedVariant?.Id;
-                                <button type="button" class="variant-chip @(isSelected ? "variant-chip--selected" : "")"
-                                        aria-pressed="@(isSelected ? "true" : "false")"
-                                        @onclick="() => SelectVariant(variant)">
-                                    @if (thumbnail is not null)
-                                    {
-                                        <img src="@thumbnail.Url" alt="" width="32" height="32" loading="lazy" />
-                                    }
-                                    <span class="variant-chip-label">@variant.Name</span>
-                                    @if (!variant.InStock)
-                                    {
-                                        <small class="variant-chip-out">@L["(Out)"]</small>
-                                    }
-                                </button>
-                            }
-                        </div>
+                    <fieldset class="product-variants">
+                        <legend class="text-title">@L["Options"]</legend>
+                        <VariantOptions Product="_product" SelectedId="_variant?.Id" SelectedIdChanged="@(id => SelectVariant(id))" />
                     </fieldset>
                 }
-
-                @if (Session.IsStaff)
+                @if (!Session.IsStaff)
                 {
-                    <div class="purchase-controls">
-                        <MudButton Href="@($"/admin/products/{Id}")" Variant="Variant.Outlined" Color="Color.Primary" Class="app-button"
-                                   StartIcon="@Icons.Material.Outlined.AdminPanelSettings">@(Session.Current?.Role == "Admin" ? L["Edit in admin"] : L["View in admin"])</MudButton>
+                    <div class="product-buy page-bar">
+                        <QuantitySelector @bind-Value="_quantity" Max="MaxQuantity" Disabled="@(!CanBuy)" />
+                        <AppButton Large="true" StartIcon="@AppIcons.ShoppingBag" OnClick="AddToCart" Busy="_adding" BusyText="@L["Adding…"]" Disabled="@(!CanBuy)">
+                            @(CanBuy ? L["Add to cart"] : StockText)
+                        </AppButton>
                     </div>
                 }
-                else
+                else if (Session.Current?.Role == "Admin")
                 {
-                <div class="purchase-controls">
-                    <div class="quantity-col">
-                        <QuantitySelector @bind-Value="_quantity" Min="1" Max="99" Disabled="@(!CanPurchase)" />
+                    <div>
+                        <AppButton Variant="ButtonVariant.Tonal" StartIcon="@AppIcons.Edit" Href="@($"/admin/products/{_product.Id}")">@L["Edit in admin"]</AppButton>
                     </div>
-                    <AppButton OnClick="RequestAddToCart" Busy="@_adding" BusyText="@L["Adding…"]" Disabled="@(!CanPurchase || _openingSheet || _quantity < 1 || _quantity > 99)" Class="detail-add-btn">
-                        <MudIcon Icon="@Icons.Material.Outlined.AddShoppingCart" Size="Size.Small" />
-                        <span>@(CanPurchase ? L["Add to cart"] : UnavailableText)</span>
-                    </AppButton>
-                </div>
                 }
-
-                <!-- Desktop-only trust features -->
-                <div class="desktop-perks">
-                    <div class="perk-item">
-                        <MudIcon Icon="@Icons.Material.Outlined.LocalShipping" Size="Size.Small" />
-                        <span>@L["Free express delivery on orders over 500k"]</span>
-                    </div>
-                    <div class="perk-item">
-                        <MudIcon Icon="@Icons.Material.Outlined.VerifiedUser" Size="Size.Small" />
-                        <span>@L["100% genuine with official warranty"]</span>
-                    </div>
-                    <div class="perk-item">
-                        <MudIcon Icon="@Icons.Material.Outlined.PublishedWithChanges" Size="Size.Small" />
-                        <span>@L["30-day hassle-free returns"]</span>
-                    </div>
-                </div>
-
-                <!-- Product Specifications -->
-                <section class="product-information" aria-labelledby="information-title">
-                    <h2 id="information-title">@L["Product information"]</h2>
-                    <dl class="specs-list">
-                        <div><dt>@L["Category"]</dt><dd>@_product.Category.Name</dd></div>
-                        <div><dt>@L["Brand"]</dt><dd>@_product.Brand</dd></div>
-                        <div><dt>@L["Product code"]</dt><dd>@(_selectedVariant?.ProductCode ?? _product.Id.ToString())</dd></div>
-                    </dl>
-                </section>
-            </section>
+                @if (!string.IsNullOrWhiteSpace(_product.Description))
+                {
+                    <p class="product-description">@_product.Description</p>
+                }
+                <dl class="card card--outlined product-facts">
+                    <div><dt>@L["Brand"]</dt><dd>@_product.Brand</dd></div>
+                    <div><dt>@L["Category"]</dt><dd>@_product.Category.Name</dd></div>
+                    @if (_variant is not null) { <div><dt>@L["Product code"]</dt><dd>@_variant.Sku</dd></div> }
+                </dl>
+            </div>
         </div>
 
         @if (_related.Count > 0)
         {
-            <section class="related-section" aria-labelledby="related-title">
-                <h2 id="related-title">@L["You may also like"]</h2>
-                <ProductGrid>
-                    @foreach (var product in _related)
-                    {
-                        <ProductCard @key="product.Id" Name="@product.Name" Category="@_product.Category.Name"
-                                     PriceText="@PriceFormatter.FormatRange(product.MinPrice, product.MaxPrice, product.Currency)"
-                                     ImageUrl="@product.ImageUrl" DetailsHref="@($"/products/{product.Id}")" />
-                    }
-                </ProductGrid>
+            <section class="product-related" aria-labelledby="related-title">
+                <div class="section-header"><h2 class="text-headline" id="related-title">@L["More like this"]</h2></div>
+                <ProductCards Products="_related" />
             </section>
         }
     }
-</main>
+</div>
 
 @code {
+    private const int MaxPerOrder = 99;
+
     [Parameter] public string Id { get; set; } = "";
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
     private ProductDetailDto? _product;
-    private IReadOnlyList<ProductImage> _gallery = [];
-    private IReadOnlyList<ProductVariant> _variants = [];
-    private readonly Dictionary<string, decimal> _prices = [];
+    private IReadOnlyList<ProductImageDto> _images = [];
+    private ProductVariantDto? _variant;
     private IReadOnlyList<ProductSummaryDto> _related = [];
+    private long? _imageId;
+    private int _quantity = 1;
+    private string? _loadedId;
+    private string? _error;
     private bool _loading;
     private bool _notFound;
-    private string? _error;
-    private int _quantity = 1;
-    private bool _openingSheet;
     private bool _adding;
-    private ProductVariant? _selectedVariant;
-    private string? _activeImageId;
-    private bool _showAllImages;
-    private string? _loadedId;
 
-    private bool IsDiscontinued => _product?.Status == "Discontinued";
-    private bool CanPurchase => _product is not null && !IsDiscontinued && (_selectedVariant?.InStock ?? false);
-    private string UnavailableText => IsDiscontinued ? L["Discontinued"] : L["Out of stock"];
-    private string PriceText => _product is null ? "" :
-        _selectedVariant is not null && _prices.TryGetValue(_selectedVariant.Id, out var price)
-            ? PriceFormatter.Format(price, _product.Currency)
-            : _product.Variants.Count == 0 ? "" :
-              PriceFormatter.FormatRange(_product.Variants.Min(v => v.Price), _product.Variants.Max(v => v.Price), _product.Currency);
-    private IReadOnlyList<ProductImage> VisibleImages
+    private bool CanBuy => _product is { IsDiscontinued: false } && _variant is { InStock: true };
+    private int MaxQuantity => Math.Clamp(_variant?.AvailableQuantity ?? 1, 1, MaxPerOrder);
+
+    private string StockText =>
+        _product is { IsDiscontinued: true } ? L["Discontinued"]
+        : _variant is not { InStock: true } ? L["Out of stock"]
+        : _variant.AvailableQuantity <= StockLevel.Low ? L["Almost gone, {0} left", _variant.AvailableQuantity]
+        : L["In stock"];
+
+    private string StockTagClass => !CanBuy ? "tag--error" : _variant!.AvailableQuantity <= StockLevel.Low ? "tag--warning" : "tag--success";
+
+    // Every variant gets its own shape and colours, starting from the look of the category.
+    private int VariantIndex => _product is null || _variant is null ? 0 : Math.Max(0, _product.Variants.ToList().IndexOf(_variant));
+    private CategoryStyle GalleryStyle => CategoryStyle.For(_product!.Category.Id + VariantIndex);
+    private ShapeKind GalleryShape => (VariantIndex % 4) switch
     {
-        get
-        {
-            if (_showAllImages || _selectedVariant is null) return _gallery;
-            var own = _gallery.Where(image => _selectedVariant.ImageIds.Contains(image.Id)).ToArray();
-            return own.Length > 0 ? own : _gallery;
-        }
+        0 => CategoryStyle.For(_product!.Category.Id).Shape,
+        1 => ShapeKind.Sunny,
+        2 => ShapeKind.Flower,
+        _ => ShapeKind.Burst
+    };
+
+    private string PhotoAlt => _product!.Variants.Count > 1 && _variant is not null ? $"{_product.Name}, {_variant.Name}" : _product!.Name;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Changed += OnSessionChanged;
+        await Session.EnsureLoadedAsync();
     }
-    private ProductImage? RepresentativeImage => _gallery.FirstOrDefault(image =>
-        image.Id == _selectedVariant?.PrimaryImageId) ?? _gallery.FirstOrDefault();
 
     protected override async Task OnParametersSetAsync()
     {
         if (_loadedId == Id) return;
         _loadedId = Id;
-        await LoadAsync();
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-        Session.Changed += OnStateChanged;
-        Cart.Changed += OnStateChanged;
-        await Session.EnsureLoadedAsync();
-        if (Session.IsAuthenticated) _ = Cart.RefreshAsync();
-    }
-
-    private async Task LoadAsync()
-    {
-        _loading = true;
-        _notFound = false;
-        _error = null;
         _product = null;
+        _variant = null;
         _related = [];
         _quantity = 1;
-        _showAllImages = false;
-        try
+        await LoadAsync();
+        if (_product is not null) await LoadRelatedAsync(_product);
+    }
+
+    // Also used to reload the product that is on the page: the chosen variant and quantity stay if they are still possible.
+    private async Task LoadAsync()
+    {
+        var requestedId = Id;
+        _loading = true;
+        _error = null;
+        _notFound = false;
+        var result = long.TryParse(requestedId, out var productId)
+            ? await Gateway.GetProductAsync(productId)
+            : ApiResult<ProductDetailDto>.Fail("", System.Net.HttpStatusCode.NotFound);
+        if (requestedId != Id) return; // The customer has opened another product meanwhile.
+
+        _loading = false;
+        if (result.Ok && result.Value is not null)
         {
-            if (!long.TryParse(Id, out var productId)) { _notFound = true; return; }
-
-            var result = await Gateway.GetProductAsync(productId);
-            if (_loadedId != Id) return;
-            if (!result.Ok || result.Value is null)
-            {
-                _notFound = result.NotFound;
-                _error = result.Error;
-                return;
-            }
-
             _product = result.Value;
-            var product = _product;
-            _gallery = product.Images.OrderBy(image => image.SortOrder)
-                .Select((image, index) => new ProductImage(image.Id.ToString(), image.Url, L["{0} · photo {1}", product.Name, index + 1]))
-                .ToList();
-            _prices.Clear();
-            foreach (var variant in product.Variants) _prices[variant.Id.ToString()] = variant.Price;
-            _variants = product.Variants.Select(variant =>
-            {
-                var imageIds = variant.ImageIds.Select(imageId => imageId.ToString()).ToList();
-                var primary = imageIds.FirstOrDefault() ?? _gallery.FirstOrDefault()?.Id ?? "";
-                return new ProductVariant(variant.Id.ToString(), variant.Name, variant.Sku, imageIds, primary, variant.InStock);
-            }).ToList();
-            _selectedVariant = _variants.FirstOrDefault(variant => variant.InStock) ?? _variants.FirstOrDefault();
-            _activeImageId = RepresentativeImage?.Id;
-        }
-        finally
-        {
-            _loading = false;
-            if (_product is null && _notFound && HttpContext is { Response.HasStarted: false })
-                HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+            _images = _product.SortedImages.ToList();
+            SelectVariant((_product.Variants.FirstOrDefault(variant => variant.Id == _variant?.Id)
+                ?? _product.Variants.FirstOrDefault(variant => variant.InStock)
+                ?? _product.Variants.FirstOrDefault())?.Id);
+            return;
         }
 
-        if (_product is not null) _ = LoadRelatedAsync(_product);
+        _product = null;
+        _notFound = result.NotFound;
+        _error = result.NotFound ? null : result.Error ?? L["Please try again in a moment."];
+        if (_notFound && HttpContext is { Response.HasStarted: false }) HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
     }
 
     private async Task LoadRelatedAsync(ProductDetailDto product)
@@ -276,80 +185,33 @@
         var result = await Gateway.ListProductsAsync(product.Category.Id, null, 1, 5);
         if (_product?.Id != product.Id || !result.Ok || result.Value is null) return;
         _related = result.Value.Products.Where(item => item.Id != product.Id).Take(4).ToList();
-        await InvokeAsync(StateHasChanged);
     }
 
-    private void SelectVariant(ProductVariant variant)
+    private void SelectVariant(long? variantId)
     {
-        _selectedVariant = variant;
-        _activeImageId = variant.PrimaryImageId;
-        _showAllImages = false;
-        _quantity = 1;
+        _variant = _product!.Variants.FirstOrDefault(variant => variant.Id == variantId);
+        _imageId = _images.FirstOrDefault(image => _variant?.ImageIds.Contains(image.Id) == true)?.Id ?? _images.FirstOrDefault()?.Id;
+        _quantity = Math.Min(_quantity, MaxQuantity);
     }
 
-    private async Task RequestAddToCart()
+    private async Task AddToCart()
     {
-        if (_product is null || !CanPurchase || _openingSheet) return;
+        if (_product is null || _variant is null || !CanBuy || _adding) return;
         if (!Session.IsAuthenticated)
         {
-            Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString($"/products/{Id}")}");
+            Navigation.NavigateTo(LoginLink.For(Navigation));
             return;
         }
-        _openingSheet = true;
-        var productId = Id;
-        var variantId = _selectedVariant?.Id;
-        try
-        {
-            if (!await Viewport.IsMediaQueryMatchAsync("(max-width: 599px)"))
-            {
-                await AddToCartAsync();
-                return;
-            }
-            var parameters = new DialogParameters<AddToCartSheet>
-            {
-                { sheet => sheet.Name, _product.Name },
-                { sheet => sheet.ImageUrl, RepresentativeImage?.Url },
-                { sheet => sheet.VariantName, _selectedVariant?.Name },
-                { sheet => sheet.PriceText, PriceText },
-                { sheet => sheet.InitialQuantity, _quantity }
-            };
-            var options = new DialogOptions
-            {
-                Position = DialogPosition.BottomCenter, FullWidth = true, MaxWidth = MaxWidth.False,
-                NoHeader = true, BackdropClick = true, CloseOnEscapeKey = true,
-                CloseOnNavigation = true, BackgroundClass = "cart-sheet-backdrop"
-            };
-            var dialog = await DialogService.ShowAsync<AddToCartSheet>(L["Add to cart"], parameters, options);
-            var result = await dialog.Result;
-            if (Id == productId && _selectedVariant?.Id == variantId && result is { Canceled: false, Data: int quantity })
-            {
-                _quantity = quantity;
-                await AddToCartAsync();
-            }
-        }
-        finally { _openingSheet = false; }
-    }
-
-    private async Task AddToCartAsync()
-    {
-        if (_product is null || !CanPurchase || _selectedVariant is null || _quantity is < 1 or > 99 || _adding) return;
         _adding = true;
         try
         {
-            var result = await Cart.AddAsync(long.Parse(_selectedVariant.Id), _quantity);
-            if (result.Ok)
-                Snackbar.Add(L["Added {0} × {1} to your cart.", _quantity, _product.Name], Severity.Success);
-            else
-                Snackbar.Add(result.Error ?? L["Unable to add this product."], Severity.Error);
+            if (await CartAdder.AddAsync(_product.Id, _variant.Id, _product.Name, _quantity)) _quantity = 1;
+            else await LoadAsync(); // The product may just have been discontinued, hidden or sold out.
         }
         finally { _adding = false; }
     }
 
-    private void OnStateChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnSessionChanged() => _ = InvokeAsync(StateHasChanged);
 
-    public void Dispose()
-    {
-        Session.Changed -= OnStateChanged;
-        Cart.Changed -= OnStateChanged;
-    }
+    public void Dispose() => Session.Changed -= OnSessionChanged;
 }

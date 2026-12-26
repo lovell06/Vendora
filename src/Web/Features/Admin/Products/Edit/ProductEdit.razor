@@ -1,0 +1,292 @@
+@page "/admin/products/{Id:long}"
+@inject AdminGatewayClient Admin
+@inject ProductActions Actions
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<PageTitle>@(_product?.Name ?? L["Product"]) | Vendora Admin</PageTitle>
+<UnsavedChangesGuard DirtyCheck="@(() => IsDirty)" />
+
+<AdminPageHeader Title="@(_product?.Name ?? L["Product"])" BackHref="/admin/products">
+    @if (_product is { } shown)
+    {
+        <ProductTags Visible="shown.IsVisible" Discontinued="IsDiscontinued" Deleted="IsDeleted" />
+        @if (shown.IsVisible && !IsDeleted)
+        {
+            <AppButton Variant="ButtonVariant.Text" Href="@($"/products/{shown.Id}")">@L["View in store"]</AppButton>
+        }
+        @if (!IsDeleted)
+        {
+            <button type="button" class="icon-button" aria-label="@L["Change the state of {0}", shown.Name]" aria-haspopup="dialog" @onclick="ChangeStateAsync"><MudIcon Icon="@AppIcons.MoreVert" aria-hidden="true" /></button>
+        }
+    }
+</AdminPageHeader>
+
+@if (_notFound)
+{
+    <EmptyState Alert="true" Icon="@AppIcons.Sell" Shape="ShapeKind.Sunny" Tone="BrandTone.Orange" Title="@L["Product not found"]" Description="@L["Check the address, or find the product in the list."]">
+        <AppButton Href="/admin/products">@L["All products"]</AppButton>
+    </EmptyState>
+}
+else if (_error is not null)
+{
+    <ErrorState Title="@L["Could not load the product."]" Message="@_error" OnRetry="LoadAsync" />
+}
+else if (_product is null)
+{
+    <TableSkeleton Rows="5" />
+}
+else
+{
+    @if (IsDeleted)
+    {
+        <div class="card deleted-note">
+            <div>
+                <h2 class="text-title">@L["This product has been deleted"]</h2>
+                <p>@L["Customers cannot see it. Restore it to change it or sell it again."]</p>
+            </div>
+            <AppButton StartIcon="@AppIcons.Undo" OnClick="@(() => RunAsync(ProductAction.Restore))">@L["Restore"]</AppButton>
+        </div>
+    }
+    <MudForm @ref="_form" Class="form-columns">
+        <div class="form-columns__main">
+            <section class="card" aria-labelledby="info-title">
+                <h2 class="text-title-large" id="info-title">@L["Information"]</h2>
+                <ProductInfoFields @key="_product.Id" Info="_info" CurrentCategory="_product.Category" Disabled="@(IsDeleted || _saving)" />
+            </section>
+            <section class="card" aria-labelledby="variants-title">
+                <div class="card-header">
+                    <h2 class="text-title-large" id="variants-title">@L["Options"]</h2>
+                    @if (!IsDeleted)
+                    {
+                        <AppButton Variant="ButtonVariant.Text" StartIcon="@AppIcons.Inventory" Href="@StockLink">@L["Stock"]</AppButton>
+                        <AppButton Variant="ButtonVariant.Tonal" StartIcon="@AppIcons.Add" OnClick="AddVariantAsync">@L["Add option"]</AppButton>
+                    }
+                </div>
+                <ul class="variant-rows">
+                    @foreach (var variant in Variants)
+                    {
+                        <li @key="variant.Id">
+                            <ShapePhoto Plain="true" ImageUrl="@_product.ImageOf(variant.Id)" />
+                            <div class="variant-rows__name">
+                                <strong>@variant.Name</strong>
+                                <span class="text-muted text-small tabular">@L["{0}, {1} left", variant.Sku, variant.AvailableQuantity]</span>
+                            </div>
+                            <div class="variant-rows__price">
+                                <PriceField Value="@PriceOf(variant)" ValueChanged="@(price => _prices[variant.Id] = price)" AriaLabel="@L["Price of {0}", variant.Name]"
+                                            Disabled="@(IsDeleted || _saving)" />
+                            </div>
+                            @if (!IsDeleted)
+                            {
+                                <div class="variant-rows__actions">
+                                    <button type="button" class="icon-button" aria-label="@L["Edit {0}", variant.Name]" @onclick="@(() => EditVariantAsync(variant))"><MudIcon Icon="@AppIcons.Edit" Size="Size.Small" aria-hidden="true" /></button>
+                                    <button type="button" class="icon-button" aria-label="@L["Remove {0}", variant.Name]" disabled="@(Variants.Count == 1)" @onclick="@(() => RemoveVariantAsync(variant))"><MudIcon Icon="@AppIcons.Delete" Size="Size.Small" aria-hidden="true" /></button>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+                <p class="text-muted text-small">@L["Orders already placed keep the old price. The SKU cannot be changed after it is created."]</p>
+            </section>
+        </div>
+        <aside class="form-columns__side">
+            <section class="card" aria-labelledby="photos-title">
+                <h2 class="text-title-large" id="photos-title">@L["Photos"]</h2>
+                <ProductPhotoGrid @key="IsDeleted" Photos="_photos" Disabled="IsDeleted" OnAdd="AddPhotoAsync" OnMove="MovePhotoAsync" OnRemove="RemovePhotoAsync" />
+                <p class="text-muted text-small">@L["1 to 10 JPG, PNG or WebP photos, up to 5 MB each. Changes to photos are saved at once."]</p>
+            </section>
+            @if (!IsDeleted)
+            {
+                <VisibilitySwitch Value="_product.IsVisible" ValueChanged="@(visible => RunAsync(visible ? ProductAction.Show : ProductAction.Hide))" />
+                @if (_saveError is not null) { <InlineFeedback Message="@_saveError" /> }
+                <AppButton Large="true" OnClick="SaveAsync" Busy="_saving" BusyText="@L["Saving…"]">@L["Save changes"]</AppButton>
+            }
+        </aside>
+    </MudForm>
+}
+
+@code {
+    [Parameter] public long Id { get; set; }
+
+    private MudForm _form = default!;
+    private ManagedProductDto? _product;
+    private ProductInfo _info = new();
+    private readonly Dictionary<long, decimal?> _prices = []; // typed but not saved yet, by variant
+    private IReadOnlyList<PhotoTile> _photos = [];
+    private long _loadedId;
+    private bool _notFound;
+    private bool _saving;
+    private string? _error;
+    private string? _saveError;
+
+    private bool IsDeleted => _product?.DeletedAt is not null;
+    private bool IsDiscontinued => _product?.Status == "Discontinued";
+    private string StockLink => $"/admin/inventory?product={Id}";
+    private List<ManagedVariantDto> Variants => _product!.ActiveVariants.ToList();
+    private decimal? PriceOf(ManagedVariantDto variant) => _prices.TryGetValue(variant.Id, out var typed) ? typed : variant.Price;
+    private List<ManagedVariantDto> NewPrices => Variants.Where(variant => PriceOf(variant) != variant.Price).ToList();
+    private bool IsDirty => _product is not null && !IsDeleted && (!_info.Matches(_product) || NewPrices.Count > 0);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId == Id) return;
+        _loadedId = Id;
+        _product = null;
+        _prices.Clear();
+        await LoadAsync();
+    }
+
+    // Also runs after every change that is saved at once (photos, variants, state). What is typed but not saved stays.
+    private async Task LoadAsync()
+    {
+        _error = null;
+        var result = await Admin.GetProductAsync(Id);
+        _notFound = result.NotFound;
+        if (!result.Ok || result.Value is null)
+        {
+            if (_product is null) _error = result.NotFound ? null : result.Error;
+            else Snackbar.Add(result.Error ?? L["Could not load the product."], Severity.Error);
+            return;
+        }
+
+        var infoChanged = _product is not null && !_info.Matches(_product);
+        _product = result.Value;
+        if (!infoChanged) _info = ProductInfo.From(_product);
+        _photos = _product.Images.Select(image => new PhotoTile(image.Id, image.Url)).ToList();
+    }
+
+    private Task ReloadAsync() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    private async Task SaveAsync()
+    {
+        if (_saving || _product is null) return;
+        _saveError = null;
+        await _form.ValidateAsync();
+        if (!_form.IsValid)
+        {
+            _saveError = L["Check the fields marked in red."];
+            return;
+        }
+
+        _saving = true;
+        _info = _info.Trimmed();
+        try
+        {
+            if (!_info.Matches(_product))
+            {
+                var result = await Admin.UpdateProductAsync(Id, _info.Name, _info.Description, _info.Brand, _info.CategoryId);
+                if (!result.Ok) { _saveError = result.Error; return; }
+            }
+
+            // Every price is a request of its own, so some can be saved while others fail. The failed ones stay typed.
+            var failed = new List<string>();
+            foreach (var variant in NewPrices)
+            {
+                var result = await Admin.UpdateVariantAsync(Id, variant.Id, variant.Name, PriceOf(variant)!.Value, variant.ImageIds);
+                if (result.Ok) _prices.Remove(variant.Id);
+                else failed.Add($"{variant.Name}: {result.Error}");
+            }
+
+            await LoadAsync();
+            if (failed.Count > 0) _saveError = L["These prices were not saved: {0}", string.Join("; ", failed)];
+            else
+            {
+                Snackbar.Add(L["Changes saved"], Severity.Success);
+            }
+        }
+        finally { _saving = false; }
+    }
+
+    private async Task RunAsync(ProductAction action) => await Actions.RunAsync(Id, _product!.Name, action, ReloadAsync);
+
+    private async Task ChangeStateAsync()
+    {
+        if (await ProductStatusDialog.AskAsync(Dialogs, _product!.Name, _product.IsVisible, IsDiscontinued) is { } action)
+            await RunAsync(action);
+    }
+
+    // ---- Variants ----
+
+    private async Task<string?> OpenVariantDialogAsync(ManagedVariantDto? variant)
+    {
+        var dialog = await Dialogs.ShowAsync<VariantDialog>(null, new DialogParameters<VariantDialog>
+        {
+            { x => x.ProductId, Id }, { x => x.Variant, variant }, { x => x.Photos, _photos }
+        }, new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is not { Canceled: false, Data: string name }) return null;
+        await LoadAsync();
+        return name;
+    }
+
+    private async Task AddVariantAsync()
+    {
+        if (await OpenVariantDialogAsync(null) is not { } name) return;
+        Snackbar.Add(L["Added {0}. Add stock to start selling it.", name], Severity.Success, options =>
+        {
+            options.VisibleStateDuration = 8000;
+            options.Action = L["Add stock"];
+            options.OnClick = _ =>
+            {
+                Navigation.NavigateTo(StockLink);
+                return Task.CompletedTask;
+            };
+        });
+    }
+
+    private async Task EditVariantAsync(ManagedVariantDto variant)
+    {
+        if (await OpenVariantDialogAsync(variant) is not null) Snackbar.Add(L["Changes saved"], Severity.Success);
+    }
+
+    // There is no way back from this one, so it asks first.
+    private async Task RemoveVariantAsync(ManagedVariantDto variant)
+    {
+        if (!await Dialogs.ConfirmAsync(L["Remove {0}?", variant.Name], L["Customers can no longer buy it, and it cannot be brought back. Orders already placed stay as they are."], L["Remove"], danger: true)) return;
+        var result = await Admin.RemoveVariantAsync(Id, variant.Id);
+        if (result.Ok)
+        {
+            _prices.Remove(variant.Id);
+            Snackbar.Add(L["Removed {0}", variant.Name], Severity.Success);
+        }
+        else Snackbar.Add(result.Error ?? L["The action failed."], Severity.Error);
+        await LoadAsync();
+    }
+
+    // ---- Photos ----
+
+    private Task AddPhotoAsync(ProductPhoto photo) =>
+        ChangePhotosAsync(Admin.AddImagesAsync(Id, [new ProductImageFile(photo.FileName, photo.ContentType, () => new MemoryStream(photo.Data))]));
+
+    private Task MovePhotoAsync((int From, int To) move)
+    {
+        var photos = _photos.ToList();
+        var moved = photos[move.From];
+        photos.RemoveAt(move.From);
+        photos.Insert(move.To, moved);
+        _photos = photos; // Show the new order while it is being saved.
+        return ChangePhotosAsync(Admin.ArrangeImagesAsync(Id, photos.Select(photo => (long)photo.Key).ToList()));
+    }
+
+    private async Task RemovePhotoAsync(int index)
+    {
+        if (_photos.Count == 1)
+        {
+            Snackbar.Add(L["A product must keep at least one image."], Severity.Warning);
+            return;
+        }
+        if (!await Dialogs.ConfirmAsync(L["Delete this photo?"], L["It cannot be brought back."], L["Delete photo"], danger: true)) return;
+        await ChangePhotosAsync(Admin.RemoveImageAsync(Id, (long)_photos[index].Key));
+    }
+
+    private async Task ChangePhotosAsync(Task<ApiResult<NoContent>> change)
+    {
+        var result = await change;
+        if (!result.Ok) Snackbar.Add(result.PayloadTooLarge ? L["The upload is too large."] : result.Error ?? L["The action failed."], Severity.Error);
+        await LoadAsync();
+    }
+}

@@ -1,0 +1,4 @@
+.history { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.history li { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
+.history strong { flex: none; min-width: 64px; font-size: var(--type-title); font-weight: 740; }
+.history p { margin: 0; overflow-wrap: anywhere; }

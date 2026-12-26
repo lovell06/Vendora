@@ -1,76 +1,37 @@
 @page "/cart"
-@layout HomeLayout
-@using Vendora.Web.Features.Home
 @implements IDisposable
 @inject UserSession Session
-@inject CartState Cart
-@inject CartUiState CartUi
-@inject ViewportState Viewport
 @inject NavigationManager Navigation
-@inject IJSRuntime JS
 
 <PageTitle>@L["Your cart"] | Vendora</PageTitle>
-@if (Viewport.IsCompact)
-{
-    <header class="cart-topbar">
-        <button type="button" class="cart-back" @onclick="GoBack" aria-label="@L["Back"]"><MudIcon Icon="@Icons.Material.Outlined.ArrowBack" aria-hidden="true" /></button>
-        <h1>@(Cart.Count > 0 ? L["Your cart ({0})", Cart.Count] : L["Your cart"])</h1>
-    </header>
-}
-else
-{
-    <StoreHeader />
-}
-<main id="home-content" class="cart-page" tabindex="-1">
-    @if (!Viewport.IsCompact) { <h1 class="cart-page-title">@(Cart.Count > 0 ? L["Your cart ({0})", Cart.Count] : L["Your cart"])</h1> }
-    @if (_ready) { <CartView Mode="CartViewMode.Page" OnContinueShopping="ContinueShopping" OnCheckedOut="OnCheckedOut" /> }
-</main>
+
+<div class="page-container cart-page">
+    <h1 class="text-headline">@L["Your cart"]</h1>
+    @if (_ready) { <CartView Mode="CartViewMode.Page" OnContinueShopping="@(() => Navigation.NavigateTo(ProductsLink.For()))" /> }
+</div>
+
 @code {
     private bool _ready;
 
     protected override async Task OnInitializedAsync()
     {
-        Cart.Changed += OnChanged;
-        Viewport.Changed += OnChanged;
         Session.Changed += OnSessionChanged;
         await Session.EnsureLoadedAsync();
-        if (!Session.IsAuthenticated)
-        {
-            Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString("/cart")}", replace: true);
-            return;
-        }
+        if (!Session.IsAuthenticated) { GoToLogin(); return; }
         if (Session.IsStaff)
         {
             Navigation.NavigateTo("/", replace: true); // staff accounts don't shop (see the role-visibility plan, Q1)
             return;
         }
-        await Viewport.EnsureInitializedAsync();
         _ready = true;
     }
 
-    // Back follows browser history when we arrived from inside the app, otherwise it goes home.
-    private async Task GoBack()
-    {
-        if (CartUi.CameFromInApp)
-        {
-            CartUi.CameFromInApp = false;
-            await JS.InvokeVoidAsync("history.back");
-        }
-        else Navigation.NavigateTo("/", replace: true);
-    }
+    private void GoToLogin() => Navigation.NavigateTo(LoginLink.For(Navigation), replace: true);
 
-    private void ContinueShopping() => Navigation.NavigateTo("/");
-    private void OnCheckedOut() { /* The cart view keeps showing what is left (usually the empty state). */ }
-    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
     private void OnSessionChanged() => _ = InvokeAsync(() =>
     {
-        if (!Session.IsAuthenticated) Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString("/cart")}", replace: true);
+        if (!Session.IsAuthenticated) GoToLogin();
     });
 
-    public void Dispose()
-    {
-        Cart.Changed -= OnChanged;
-        Viewport.Changed -= OnChanged;
-        Session.Changed -= OnSessionChanged;
-    }
+    public void Dispose() => Session.Changed -= OnSessionChanged;
 }

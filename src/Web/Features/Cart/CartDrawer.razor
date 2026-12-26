@@ -3,18 +3,20 @@
 @inject CartState Cart
 @inject IJSRuntime JS
 
-<MudDialog Class="cart-drawer" AriaLabel="@L["Your cart"]">
+<MudDialog Class="side-panel cart-drawer" AriaLabel="@L["Your cart"]">
     <DialogContent>
-        <div class="cart-drawer-root">
-        <header class="cart-drawer-header">
-            <h2 id="cart-drawer-title">@(Cart.Count > 0 ? L["Your cart ({0})", Cart.Count] : L["Your cart"])</h2>
-            <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" data-cart-close aria-label="@L["Close cart"]" />
-        </header>
-        <CartView Mode="CartViewMode.Overlay" OnContinueShopping="Close" OnCheckedOut="Close" />
-        <a class="cart-drawer-link" href="/cart" @onclick="OpenFullPage" @onclick:preventDefault>@L["View full cart"]</a>
+        <div class="side-panel__header">
+            <h2 class="text-title-large">@L["Your cart"]</h2>
+            <button type="button" class="icon-button" data-cart-close aria-label="@L["Close cart"]"><MudIcon Icon="@AppIcons.Close" aria-hidden="true" /></button>
         </div>
+        <CartView Mode="CartViewMode.Overlay" OnContinueShopping="BrowseProducts" OnCheckedOut="Close" />
+        @if (Cart.Lines.Count > 0)
+        {
+            <a class="cart-drawer__link" href="/cart" @onclick="OpenFullPage" @onclick:preventDefault>@L["View full cart"]</a>
+        }
     </DialogContent>
 </MudDialog>
+
 @code {
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
 
@@ -55,6 +57,13 @@
         await Close();
         Navigation.NavigateTo("/cart");
     }
+
+    private async Task BrowseProducts()
+    {
+        await Close();
+        Navigation.NavigateTo(ProductsLink.For());
+    }
+
     public async ValueTask DisposeAsync()
     {
         Cart.Changed -= OnCartChanged;

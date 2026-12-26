@@ -1,0 +1,14 @@
+@* The state of a product in the store. Hidden and discontinued are independent, so both can show. *@
+@if (Deleted) { <span class="tag tag--error">@L["Deleted"]</span> }
+else
+{
+    @if (!Visible) { <span class="tag">@L["Hidden"]</span> }
+    @if (Discontinued) { <span class="tag tag--warning">@L["Discontinued"]</span> }
+    @if (Visible && !Discontinued) { <span class="tag tag--success">@L["On sale"]</span> }
+}
+
+@code {
+    [Parameter, EditorRequired] public bool Visible { get; set; }
+    [Parameter, EditorRequired] public bool Discontinued { get; set; }
+    [Parameter, EditorRequired] public bool Deleted { get; set; }
+}

@@ -1,29 +1,25 @@
 .cart-view { display: flex; flex-direction: column; min-height: 0; }
-.cart-view-body { padding: 0 20px; }
-.cart-view-footer { padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--md-outline-variant); background: var(--md-surface-container-lowest); }
-.cart-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--md-outline-variant); }
-.cart-select-all { display: inline-flex; align-items: center; gap: 12px; font-weight: 500; cursor: pointer; }
-.cart-select-all input { width: 20px; height: 20px; accent-color: var(--md-primary); }
-.cart-lines { list-style: none; margin: 0; padding: 0; }
-.cart-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 48px 24px; }
-.cart-state h2 { margin: 0; font-size: var(--type-title); font-weight: 600; }
-.cart-state p, .cart-inline-error { margin: 0; color: var(--md-on-surface-variant); }
-.cart-inline-error { padding: 8px 0; color: var(--md-error); }
-.cart-view ::deep .cart-progress { margin: 0 -20px; width: auto; }
+.cart-view__body { container: cart / inline-size; min-width: 0; }
+.cart-view__lines { margin: 0; padding: 0; list-style: none; }
+.cart-view__skeleton { height: 88px; margin-block: 14px; border-radius: var(--shape-medium); }
+.cart-view__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.cart-view__toolbar label { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; font-weight: 560; cursor: pointer; }
+.cart-view__toolbar input { width: 22px; height: 22px; margin: 0; accent-color: var(--md-primary); }
 
-/* Floating panel: header and footer stay put, only the list scrolls. */
+/* Side panel: only the list scrolls. */
 .cart-view--overlay { flex: 1; }
-.cart-view--overlay .cart-view-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.cart-view--overlay .cart-view__body { flex: 1; min-height: 0; padding: 0 26px; overflow-y: auto; overscroll-behavior: contain; }
+.cart-view--overlay .cart-view__summary { padding: 18px 26px 24px; background: var(--md-surface-container); }
 
-/* Full page: the page scrolls; the summary is sticky (desktop) or a fixed bottom bar (phones). */
-.cart-view--page .cart-view-body { padding: 0; }
-.cart-view--page .cart-view-footer { position: sticky; bottom: 0; z-index: 5; margin-top: 16px; padding-inline: 0; }
-@media (max-width: 599px) {
-  .cart-view-body { padding: 0 16px; }
-  .cart-view--page .cart-view-footer { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -2px 8px color-mix(in srgb, var(--md-on-surface) 12%, transparent); }
-  .cart-view--page { padding-bottom: 112px; }
+/* Page: the summary stays beside the list; on phones it is the bar at the bottom. */
+.cart-view--page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: start; }
+@media (min-width: 840px) {
+  .cart-view--page:has(.cart-view__summary) { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }
+  .cart-view--page .cart-view__summary { display: block; position: sticky; top: calc(var(--layout-header-height) + 20px); }
 }
-
-@keyframes cart-bar-enter { from { transform: translateY(100%); } to { transform: none; } }
-@media (max-width: 599px) { .cart-view--page .cart-view-footer { animation: cart-bar-enter 260ms cubic-bezier(.2, 0, 0, 1) both; } }
-@media (prefers-reduced-motion: reduce) { .cart-view--page .cart-view-footer { animation: none; } }
+@media (max-width: 839px) {
+  .cart-view--page .cart-view__summary { padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-radius: 0; background: var(--md-surface-container); }
+  .cart-view--page .cart-view__summary ::deep .cart-summary { flex: 1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .cart-view--page .cart-view__summary ::deep .cart-summary__total { display: grid; font-size: var(--type-supporting); }
+  .cart-view--page .cart-view__summary ::deep .cart-summary__note { display: none; }
+}

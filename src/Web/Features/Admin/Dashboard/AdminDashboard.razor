@@ -1,21 +1,33 @@
 @page "/admin"
 @inject UserSession Session
 
-<PageTitle>@L["Overview"] · Vendora Admin</PageTitle>
+<PageTitle>@L["Overview"] | Vendora Admin</PageTitle>
 
-<AdminPageHeader Title="@L["System overview"]" Description="@L["Signed in as {0}", Session.DisplayName]" />
+<AdminPageHeader Title="@L["Overview"]" />
 
-<div class="dash-grid">
-    <a class="dash-card" href="/admin/categories">
-        <MudIcon Icon="@Icons.Material.Outlined.Category" aria-hidden="true" />
-        <span class="dash-card__title">@L["Categories"]</span>
-        <span class="dash-card__desc">@L["Add, rename, delete and restore categories."]</span>
-    </a>
-    <a class="dash-card" href="/admin/products">
-        <MudIcon Icon="@Icons.Material.Outlined.Inventory2" aria-hidden="true" />
-        <span class="dash-card__title">@L["Products"]</span>
-        <span class="dash-card__desc">@L["Create products, edit details, discontinue or delete."]</span>
-    </a>
-</div>
+@if (Session.Current?.Role == "Admin")
+{
+    <div class="dashboard">
+        @foreach (var (href, icon, title, text) in Areas)
+        {
+            <a class="card" href="@href">
+                <MudIcon Icon="@icon" aria-hidden="true" />
+                <h2 class="text-title">@title</h2>
+                <p class="text-muted">@text</p>
+            </a>
+        }
+    </div>
+}
+else
+{
+    <EmptyState Icon="@AppIcons.Inbox" Title="@L["Nothing to do here yet"]" Description="@L["You will prepare and hand over orders here. This part is not ready yet."]" />
+}
 
-<p class="dash-note">@L["Overview metrics will be added in phase G4."]</p>
+@code {
+    private (string Href, string Icon, string Title, string Text)[] Areas =>
+    [
+        ("/admin/products", AppIcons.Sell, L["Products"], L["Add and edit products, prices and photos."]),
+        ("/admin/categories", AppIcons.Category, L["Categories"], L["Add, rename, delete and restore categories."]),
+        ("/admin/inventory", AppIcons.Inventory, L["Stock"], L["Add stock, find what is running low and see the history."])
+    ];
+}
