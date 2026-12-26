@@ -1,4 +1,7 @@
-<a class="brand" href="/" aria-label="@L["Vendora — Home"]">
-    <img class="brand-logo theme-logo-light" src="@Assets["vendora-light.png"]" alt="Vendora" width="2172" height="724" />
-    <img class="brand-logo theme-logo-dark" src="@Assets["vendora-dark.png"]" alt="Vendora" width="2172" height="724" />
+<a class="brand" href="@Href" aria-label="@(Href == "/" ? L["Vendora — Home"] : L["Overview"])">
+    <img class="brand-logo theme-logo-light" src="@Assets["vendora-light.svg"]" alt="Vendora" width="153" height="46" />
+    <img class="brand-logo theme-logo-dark" src="@Assets["vendora-dark.svg"]" alt="Vendora" width="153" height="46" />
 </a>
+@code {
+    [Parameter] public string Href { get; set; } = "/";
+}

@@ -1,7 +1,2 @@
-.status-shell { display: flex; flex-direction: column; min-height: 100dvh; padding: 24px 40px; }
-.status-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 1200px; margin-inline: auto; }
-.status-main { display: grid; place-items: center; flex: 1; padding: 48px 0 96px; }
-@media (max-width: 599px) {
-  .status-shell { padding: 16px; }
-  .status-main { padding: 32px 0 64px; }
-}
+.status-shell { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 var(--layout-gutter) 24px; }
+.status-main { display: grid; flex: 1; place-items: center; }

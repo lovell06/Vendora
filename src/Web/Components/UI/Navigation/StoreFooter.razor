@@ -1,112 +1,78 @@
 @implements IDisposable
 @inject IOptions<StoreInfoOptions> StoreOptions
 @inject UserSession Session
-@inject ViewportState Viewport
-@inject NavigationManager Navigation
 
-<footer class="store-footer @(OnCartPage ? "store-footer--cart" : null)">
-    <div class="footer-container">
-        <div class="footer-grid">
-            <div class="footer-brand">
-                <BrandLink />
-                @if (!string.IsNullOrWhiteSpace(Info.Description) && !Viewport.IsCompact)
+<footer class="store-footer">
+    <div class="store-footer__inner">
+        <div class="store-footer__about">
+            <h2 class="text-title-large">Vendora</h2>
+            @if (!string.IsNullOrWhiteSpace(Info.Description)) { <p>@Info.Description</p> }
+            <address>
+                @if (!string.IsNullOrWhiteSpace(Info.Hotline))
                 {
-                    <p class="footer-desc">@Info.Description</p>
+                    <a href="tel:@Info.HotlineDigits"><MudIcon Icon="@AppIcons.Call" Size="Size.Small" aria-hidden="true" />@Info.Hotline</a>
                 }
-                <address class="footer-contact">
-                    @if (!string.IsNullOrWhiteSpace(Info.Hotline))
-                    {
-                        <a href="tel:@PhoneDigits"><MudIcon Icon="@Icons.Material.Outlined.Phone" Size="Size.Small" aria-hidden="true" /> @Info.Hotline</a>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(Info.Email))
-                    {
-                        <a href="mailto:@Info.Email"><MudIcon Icon="@Icons.Material.Outlined.Mail" Size="Size.Small" aria-hidden="true" /> @Info.Email</a>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(Info.Hours) && !Viewport.IsCompact)
-                    {
-                        <span><MudIcon Icon="@Icons.Material.Outlined.Schedule" Size="Size.Small" aria-hidden="true" /> @Info.Hours</span>
-                    }
-                </address>
-                @if (HasSocial && !Viewport.IsCompact)
+                @if (!string.IsNullOrWhiteSpace(Info.Email))
                 {
-                    <div class="footer-social">@SocialLinks</div>
+                    <a href="mailto:@Info.Email"><MudIcon Icon="@AppIcons.Mail" Size="Size.Small" aria-hidden="true" />@Info.Email</a>
                 }
-            </div>
-
-            <details class="footer-group" open="@(!Viewport.IsCompact)">
-                <summary>@L["Shop"]</summary>
-                <nav aria-label="@L["Shop"]">
-                    <a href="/">@L["All products"]</a>
-                    @if (Session.IsCustomer) { <a href="/cart">@L["Cart"]</a> }
-                </nav>
-            </details>
-
-            @if (Info.ShowPolicyLinks)
-            {
-                <details class="footer-group" open="@(!Viewport.IsCompact)">
-                    <summary>@L["Support"]</summary>
-                    <nav aria-label="@L["Customer support"]">
-                        <a href="/faq">@L["FAQ"]</a>
-                        <a href="/how-to-buy">@L["How to buy"]</a>
-                        <a href="/contact">@L["Contact"]</a>
-                    </nav>
-                </details>
-                <details class="footer-group" open="@(!Viewport.IsCompact)">
-                    <summary>@L["Policies"]</summary>
-                    <nav aria-label="@L["Policies"]">
-                        <a href="/policies/returns">@L["Returns and refunds"]</a>
-                        <a href="/policies/shipping">@L["Shipping"]</a>
-                        <a href="/policies/payment">@L["Payment"]</a>
-                        <a href="/policies/privacy">@L["Privacy"]</a>
-                        <a href="/terms">@L["Terms of use"]</a>
-                        <a href="/policies/complaints">@L["Complaints"]</a>
-                    </nav>
-                </details>
-            }
+                @if (!string.IsNullOrWhiteSpace(Info.Hours))
+                {
+                    <span><MudIcon Icon="@AppIcons.Schedule" Size="Size.Small" aria-hidden="true" />@Info.Hours</span>
+                }
+            </address>
         </div>
 
-        @if (HasSocial && Viewport.IsCompact)
+        <nav aria-label="@L["Shop"]">
+            <h2 class="text-title">@L["Shop"]</h2>
+            <a href="/products">@L["All products"]</a>
+            @if (Session.IsCustomer) { <a href="/cart">@L["Cart"]</a> }
+        </nav>
+
+        @if (Info.ShowPolicyLinks)
         {
-            <div class="footer-social">@SocialLinks</div>
+            <nav aria-label="@L["Customer support"]">
+                <h2 class="text-title">@L["Support"]</h2>
+                <a href="/faq">@L["FAQ"]</a>
+                <a href="/how-to-buy">@L["How to buy"]</a>
+                <a href="/contact">@L["Contact"]</a>
+            </nav>
+            <nav aria-label="@L["Policies"]">
+                <h2 class="text-title">@L["Policies"]</h2>
+                <a href="/policies/returns">@L["Returns and refunds"]</a>
+                <a href="/policies/shipping">@L["Shipping"]</a>
+                <a href="/policies/payment">@L["Payment"]</a>
+                <a href="/policies/privacy">@L["Privacy"]</a>
+                <a href="/terms">@L["Terms of use"]</a>
+                <a href="/policies/complaints">@L["Complaints"]</a>
+            </nav>
         }
 
-        <div class="footer-legal">
-            <span>
-                @if (!string.IsNullOrWhiteSpace(Info.LegalName)) { <text>@Info.LegalName</text> }
-                @if (!string.IsNullOrWhiteSpace(Info.TaxId)) { <text> · @L["Tax ID"] @Info.TaxId</text> }
-                @if (!string.IsNullOrWhiteSpace(Info.Address)) { <text> · @Info.Address</text> }
-            </span>
-            <span class="footer-copy">© @Year Vendora</span>
-        </div>
+        @if (HasSocial)
+        {
+            <nav aria-label="@L["Follow us"]">
+                <h2 class="text-title">@L["Follow us"]</h2>
+                @if (!string.IsNullOrWhiteSpace(Info.Facebook)) { <a href="@Info.Facebook" target="_blank" rel="noopener noreferrer">Facebook</a> }
+                @if (!string.IsNullOrWhiteSpace(Info.Zalo)) { <a href="@Info.Zalo" target="_blank" rel="noopener noreferrer">Zalo</a> }
+                @if (!string.IsNullOrWhiteSpace(Info.TikTok)) { <a href="@Info.TikTok" target="_blank" rel="noopener noreferrer">TikTok</a> }
+            </nav>
+        }
+
+        <p class="store-footer__legal">
+            @if (!string.IsNullOrWhiteSpace(Info.LegalName)) { <span>@Info.LegalName</span> }
+            @if (!string.IsNullOrWhiteSpace(Info.TaxId)) { <span>@L["Tax ID"] @Info.TaxId</span> }
+            @if (!string.IsNullOrWhiteSpace(Info.Address)) { <span>@Info.Address</span> }
+            <span>© @Year Vendora</span>
+        </p>
     </div>
 </footer>
 
 @code {
     private StoreInfoOptions Info => StoreOptions.Value;
-    private int Year => TimeProvider.System.GetLocalNow().Year;
-    private bool OnCartPage => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("cart", StringComparison.OrdinalIgnoreCase);
-    private string PhoneDigits => new string(Info.Hotline.Where(c => char.IsDigit(c) || c == '+').ToArray());
+    private static int Year => TimeProvider.System.GetLocalNow().Year;
     private bool HasSocial => !string.IsNullOrWhiteSpace(Info.Facebook) || !string.IsNullOrWhiteSpace(Info.Zalo) || !string.IsNullOrWhiteSpace(Info.TikTok);
 
-    private RenderFragment SocialLinks => __builder =>
-    {
-        if (!string.IsNullOrWhiteSpace(Info.Facebook)) { <a href="@Info.Facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook">Facebook</a> }
-        if (!string.IsNullOrWhiteSpace(Info.Zalo)) { <a href="@Info.Zalo" target="_blank" rel="noopener noreferrer" aria-label="Zalo">Zalo</a> }
-        if (!string.IsNullOrWhiteSpace(Info.TikTok)) { <a href="@Info.TikTok" target="_blank" rel="noopener noreferrer" aria-label="TikTok">TikTok</a> }
-    };
-
-    protected override async Task OnInitializedAsync()
-    {
-        Viewport.Changed += OnChanged;
-        Session.Changed += OnChanged;
-        await Viewport.EnsureInitializedAsync();
-    }
-
-    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
-
-    public void Dispose()
-    {
-        Viewport.Changed -= OnChanged;
-        Session.Changed -= OnChanged;
-    }
+    protected override void OnInitialized() => Session.Changed += OnSessionChanged;
+    private void OnSessionChanged() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Session.Changed -= OnSessionChanged;
 }

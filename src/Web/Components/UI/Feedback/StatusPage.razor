@@ -1,15 +1,12 @@
-<section class="status-content @(MinimalOnMobile ? "status-minimal-mobile" : null)" aria-labelledby="status-title">
-    <div class="status-symbol"><MudIcon Icon="@Icon" aria-hidden="true" /></div>
-    <p class="status-code">@Code</p>
-    <h1 id="status-title">@Title</h1>
-    <p class="status-description">@Description</p>
-    <MudButton Href="/" Target="_top" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" DropShadow="false" Class="app-button" StartIcon="@Icons.Material.Outlined.Home">@L["Back to home"]</MudButton>
-</section>
+@* A whole page with one message and a way back to the home page. *@
+<EmptyState Page="true" Alert="true" Icon="@Icon" ImageUrl="@ImageUrl" Shape="ShapeKind.Sunny" Tone="Tone" Title="@Title" Description="@Description">
+    <AppButton Large="true" Href="/">@L["Back to home"]</AppButton>
+</EmptyState>
 
 @code {
-    [Parameter] public bool MinimalOnMobile { get; set; }
-    [Parameter, EditorRequired] public string Code { get; set; } = "";
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter, EditorRequired] public string Description { get; set; } = "";
-    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    [Parameter] public string Icon { get; set; } = AppIcons.Error;
+    [Parameter] public string? ImageUrl { get; set; }
+    [Parameter] public BrandTone Tone { get; set; } = BrandTone.Orange;
 }

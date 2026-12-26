@@ -1,0 +1,36 @@
+@* Up to three products on large areas of colour. On a wide screen one panel is open and the others are strips that
+   open when pressed; below 840px the panels are a row to swipe through. *@
+
+<section class="hero" aria-label="@L["Highlights"]">
+    @foreach (var (product, index) in Products.Select((product, index) => (product, index)))
+    {
+        var look = Looks[index % Looks.Length];
+        <div class="hero-panel aurora @look.Field.FieldClass() @(index == _open ? "hero-panel--open" : null)" @key="product.Id">
+            <ShapePhoto Class="hero-panel__art" Shape="look.Shape" Tone="look.Tone" ImageUrl="@product.ImageUrl" Eager="true" />
+            <div class="hero-panel__text">
+                <h2 class="hero-panel__title">@product.Name</h2>
+                <p class="text-title-large tabular">@PriceFormatter.FormatFrom(product.MinPrice, product.MaxPrice, product.Currency)</p>
+                <AppButton Large="true" Variant="look.Button" Href="@($"/products/{product.Id}")">@L["View product"]</AppButton>
+            </div>
+            @if (index != _open)
+            {
+                <button type="button" class="hero-panel__opener" aria-label="@L["Show {0}", product.Name]" @onclick="() => _open = index"></button>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ProductSummaryDto> Products { get; set; } = [];
+
+    private sealed record Look(BrandTone Field, ShapeKind Shape, BrandTone Tone, ButtonVariant Button);
+
+    private static readonly Look[] Looks =
+    [
+        new(BrandTone.Blue, ShapeKind.Sunny, BrandTone.Orange, ButtonVariant.White),
+        new(BrandTone.Orange, ShapeKind.Clover, BrandTone.Yellow, ButtonVariant.Navy),
+        new(BrandTone.Yellow, ShapeKind.Square, BrandTone.Blue, ButtonVariant.Navy)
+    ];
+
+    private int _open;
+}

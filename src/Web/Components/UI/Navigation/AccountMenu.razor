@@ -1,0 +1,90 @@
+@* Opened by any button with popovertarget="account-menu". The browser shows and hides it (popover attribute),
+   so it opens without waiting for the server and closes on Escape or a click outside. *@
+@implements IDisposable
+@inject UserSession Session
+@inject SignOutService SignOut
+@inject ThemeState ThemeState
+@inject NavigationManager Navigation
+
+<div id="account-menu" popover class="menu-panel account-menu @Class" aria-label="@L["Account and settings"]">
+    @if (Session.IsAuthenticated)
+    {
+        <div class="account-menu__who">
+            <span class="account-menu__email">@Session.Current?.Email</span>
+            <span class="text-muted text-small">@RoleLabel@(Session.Current?.Role == "Employee" ? " · " + L["View only"] : "")</span>
+        </div>
+        <a class="menu-item" href="/account"><MudIcon Icon="@AppIcons.Person" aria-hidden="true" />@L["Account"]</a>
+        @if (Session.IsStaff && !InAdmin)
+        {
+            <a class="menu-item" href="/admin"><MudIcon Icon="@AppIcons.Dashboard" aria-hidden="true" />@L["Admin area"]</a>
+        }
+    }
+    else
+    {
+        <a class="menu-item" href="@LoginLink.For(Navigation)"><MudIcon Icon="@AppIcons.Login" aria-hidden="true" />@L["Sign in"]</a>
+        <a class="menu-item" href="/register"><MudIcon Icon="@AppIcons.PersonAdd" aria-hidden="true" />@L["Register"]</a>
+    }
+    <hr />
+    <button type="button" class="menu-item" @onclick="SwitchLanguage"><MudIcon Icon="@AppIcons.Translate" aria-hidden="true" />@L["Language: {0}", Cultures.DisplayName(Cultures.Current)]</button>
+    <button type="button" class="menu-item" @onclick="SwitchTheme"><MudIcon Icon="@ThemeIcon" aria-hidden="true" />@L["Theme: {0}", ThemeLabel]</button>
+    <button type="button" class="menu-item" data-motion-toggle>
+        <span class="motion-on"><MudIcon Icon="@AppIcons.Pause" aria-hidden="true" />@L["Stop moving background"]</span>
+        <span class="motion-off"><MudIcon Icon="@AppIcons.Play" aria-hidden="true" />@L["Start moving background"]</span>
+    </button>
+    @if (Session.IsAuthenticated)
+    {
+        <hr />
+        <button type="button" class="menu-item" data-close @onclick="() => SignOut.SignOutAsync()"><MudIcon Icon="@AppIcons.Logout" aria-hidden="true" />@L["Sign out"]</button>
+    }
+</div>
+
+@code {
+    [Parameter] public bool InAdmin { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string RoleLabel => Session.Current?.Role switch
+    {
+        "Admin" => L["Administrator"],
+        "Employee" => L["Staff"],
+        _ => L["Customer"]
+    };
+
+    private string ThemeLabel => ThemeState.Preference switch { "light" => L["Light"], "dark" => L["Dark"], _ => L["System"] };
+    private string ThemeIcon => ThemeState.Preference switch
+    {
+        "light" => AppIcons.LightMode,
+        "dark" => AppIcons.DarkMode,
+        _ => AppIcons.SystemMode
+    };
+
+    protected override void OnInitialized()
+    {
+        Session.Changed += Refresh;
+        ThemeState.Changed += Refresh;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    // Each press moves to the next choice: system, light, dark.
+    private Task SwitchTheme() => ThemeState.SetPreferenceAsync(ThemeState.Preference switch
+    {
+        "system" => "light",
+        "light" => "dark",
+        _ => "system"
+    });
+
+    private void SwitchLanguage()
+    {
+        var next = Cultures.Supported[(Array.IndexOf(Cultures.Supported, Cultures.Current) + 1) % Cultures.Supported.Length];
+        Navigation.NavigateTo(Cultures.SwitchLink(next, "/" + Navigation.ToBaseRelativePath(Navigation.Uri)), forceLoad: true);
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args) => Refresh();
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Session.Changed -= Refresh;
+        ThemeState.Changed -= Refresh;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

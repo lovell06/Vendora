@@ -24,12 +24,12 @@ The `http` profile sets the environment to `Development`. The `https` profile in
 
 | Route | Purpose | Guide |
 | --- | --- | --- |
-| `/`, `/home` | Listing, searching, and filtering Catalog products; cart and account panels | [Home](Features/Home/README.md) |
+| `/`, `/home` | Newest products, categories, and store contact details | [Home](Features/Home/README.md) |
+| `/products?category=…&q=…` | Product list with category filter, search, and paging | [Products](Features/Products/README.md) |
 | `/products/{Id}` | Details, variants, image gallery, and quantity selection | [Products](Features/Products/README.md) |
 | `/login`, `/dang-nhap` | Login form; creates the session | [Authentication](Features/Authentication/README.md) |
 | `/register`, `/dang-ky` | Registration form (name, email, phone, password) | [Authentication](Features/Authentication/README.md) |
 | `/verify-email?userId=…&token=…` | Opened from the verification email; a "Verify email" button confirms the address | [Authentication](Features/Authentication/README.md) |
-| `/preview/product-cards` | Product card component samples in Development (static, no API) | [Shared UI](Components/UI/README.md) |
 | `/not-found`, `/Error` | Recovery pages for 404/500 errors | [Shared UI](Components/UI/README.md) |
 
 ## Structure and integrations
@@ -41,7 +41,8 @@ The `http` profile sets the environment to `Development`. The `https` profile in
 | `Features/` | Screens, state, validation, and interactions grouped by feature |
 | `Components/UI/` | Shared presentation components |
 | `Components/Theming/` | MudBlazor providers, palettes, and theme state |
-| `wwwroot/` | CSS, JavaScript, and Inter fonts |
+| `Components/Layout/` | `MainLayout` (header, footer, bottom navigation on phones) for the store, plus the layouts for status and account forms |
+| `wwwroot/` | CSS, JavaScript, fonts, and logos |
 
 All data comes from the API Gateway through `GatewayClient` (`/api/products`, `/api/categories`, `/api/auth/*`, `/api/carts/*`, `/api/products/batch`). Errors use the backend's `{ code, message, type }` body and the message is shown to the user.
 
@@ -51,7 +52,7 @@ Sign-in stores the access and refresh tokens in the browser's protected session 
 
 `App.razor` renders `Routes` and `HeadOutlet` in Interactive Server mode without prerendering. `Routes` contains one `AppProviders` instance for themes, popovers, dialogs, and snackbars. System/Light/Dark themes are synchronized through `ThemeState` and `theme.js`; the browser key `vendora-theme` stores the appearance preference.
 
-CSS uses semantic color roles and locally hosted Inter. Shared CSS lives in `wwwroot/app.css`; feature CSS isolation handles screen composition. Read the [UI guide](Components/UI/README.md) before reusing or adding components.
+`wwwroot/app.css` holds every color, size, and motion value plus the shared classes; feature CSS isolation handles screen composition and never writes a color. The font is Roboto Flex, hosted locally. `shapes.js` draws the shapes behind the product photos and `motion.js` plays closing motion and stores the "moving background" preference (`vendora-motion`). Read the [UI guide](Components/UI/README.md) before reusing or adding components.
 
 ## Verification when making changes
 
@@ -61,7 +62,7 @@ Build from the repository root:
 dotnet build src/Web/Vendora.Web.csproj
 ```
 
-Manually check compact/wide windows, light/dark/system themes, keyboard operation, navigation, empty results, and an unavailable Gateway. Feature READMEs list additional scenarios. The Web changes that connected it to the API were made without a `dotnet` SDK, so they have not been built or run yet; the repository has no automated test projects.
+Manually check compact/wide windows, light/dark/system themes, keyboard operation, navigation, empty results, and an unavailable Gateway. Feature READMEs list additional scenarios. There are no automated tests for Web.
 
 [Back to the project overview](../../README.md).
 
@@ -71,11 +72,11 @@ The storefront footer reads business details from the `Store` section of [appset
 
 ## Who sees what
 
-Guests see Register and Sign in. Customers see the cart and their account menu. `Admin` and `Employee` accounts do not shop: the cart button, add-to-cart buttons, and `/cart` are hidden for them, and the product page offers an admin link instead. Web has no HTTP authentication scheme, so route access is enforced by `AuthorizeRouteView` (see [Admin](Features/Admin/README.md)).
+Everyone has the account menu (language, theme, moving background); guests find Sign in and Register there. Customers also see the cart. `Admin` and `Employee` accounts do not shop: the cart button, add-to-cart buttons, and `/cart` are hidden for them, and the product page offers an admin link instead. Web has no HTTP authentication scheme, so route access is enforced by `AuthorizeRouteView` (see [Admin](Features/Admin/README.md)).
 
 ## Languages
 
-The UI is in English by default, with Vietnamese as an option (the language menu next to the theme menu, on every layout).
+The UI is in English by default, with Vietnamese as an option (in the account menu, and next to the theme menu on the sign-in pages).
 
 - Write UI text in English and wrap it: `@L["Add product"]` in Razor (`L` is injected by the `_Imports.razor` files), `L["Deleted {0}", name]` for values, and `Text.Get("…")` in services. Validation attributes use `ErrorMessageResourceType = typeof(ValidationText)`.
 - Add the Vietnamese translation to `Localization/SharedResource.vi.resx` with the English text as the `name`. A missing entry falls back to English.

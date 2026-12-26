@@ -1,31 +1,18 @@
-﻿<script type="module" src="@Assets["Components/Layout/ReconnectModal.razor.js"]"></script>
+@* Shown by the browser when the connection to the server drops. The script finds its parts by ID, so keep the IDs. *@
+<script type="module" src="@Assets["Components/Layout/ReconnectModal.razor.js"]"></script>
 
 <dialog id="components-reconnect-modal" data-nosnippet>
     <div class="components-reconnect-container">
-        <div class="components-rejoining-animation" aria-hidden="true">
-            <div></div>
-            <div></div>
-        </div>
-        <p class="components-reconnect-first-attempt-visible">
-            Rejoining the server...
-        </p>
+        <div class="components-rejoining-animation" aria-hidden="true"></div>
+        <p class="components-reconnect-first-attempt-visible">@L["Connecting to the store again…"]</p>
+        @{ var retry = L["Still not connected. Trying again in {0} seconds.", "|"].Value.Split('|'); }
         <p class="components-reconnect-repeated-attempt-visible">
-            Rejoin failed... trying again in <span id="components-seconds-to-next-attempt"></span> seconds.
+            @retry[0]<span id="components-seconds-to-next-attempt"></span>@retry[^1]
         </p>
-        <p class="components-reconnect-failed-visible">
-            Failed to rejoin.<br />Please retry or reload the page.
-        </p>
-        <button id="components-reconnect-button" class="components-reconnect-failed-visible">
-            Retry
-        </button>
-        <p class="components-pause-visible">
-            The session has been paused by the server.
-        </p>
-        <p class="components-resume-failed-visible">
-            Failed to resume the session.<br />Please retry or reload the page.
-        </p>
-        <button id="components-resume-button" class="components-pause-visible components-resume-failed-visible">
-            Resume
-        </button>
+        <p class="components-reconnect-failed-visible">@L["Could not connect again. Try once more, or reload the page."]</p>
+        <button id="components-reconnect-button" class="reconnect-button components-reconnect-failed-visible">@L["Try again"]</button>
+        <p class="components-pause-visible">@L["This page was paused because it was not used for a while."]</p>
+        <p class="components-resume-failed-visible">@L["This page could not continue. Reload it to start again."]</p>
+        <button id="components-resume-button" class="reconnect-button components-pause-visible components-resume-failed-visible">@L["Continue"]</button>
     </div>
 </dialog>

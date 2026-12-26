@@ -3,10 +3,10 @@
     [Parameter, EditorRequired] public string Name { get; set; } = "";
     private string Icon => Name switch
     {
-        "search" => Icons.Material.Outlined.Search,
-        "bag" => Icons.Material.Outlined.ShoppingBag,
-        "user" => Icons.Material.Outlined.PersonOutline,
-        "grid" => Icons.Material.Outlined.GridView,
+        "search" => AppIcons.Search,
+        "bag" => AppIcons.ShoppingBag,
+        "user" => AppIcons.Person,
+        "grid" => AppIcons.GridView,
         _ => throw new ArgumentOutOfRangeException(nameof(Name), Name, "Unknown shared icon.")
     };
 }

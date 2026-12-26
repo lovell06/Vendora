@@ -1,0 +1,48 @@
+@using Microsoft.AspNetCore.Components.Routing
+@implements IDisposable
+@inject UserSession Session
+@inject NavigationManager Navigation
+
+<nav class="bottom-nav" aria-label="@L["Main navigation"]">
+    @foreach (var item in Items)
+    {
+        <a href="@item.Href" aria-current="@(IsCurrent(item) ? "page" : null)">
+            <span class="bottom-nav__icon"><MudIcon Icon="@item.Icon" aria-hidden="true" /></span>
+            @item.Label
+        </a>
+    }
+</nav>
+
+@code {
+    private sealed record Item(string Href, string Label, string Icon);
+
+    private IReadOnlyList<Item> Items =>
+    [
+        new("/", L["Home"], AppIcons.Home),
+        new("/products", L["Products"], AppIcons.GridView),
+        Session.IsAuthenticated
+            ? new Item("/account", L["Account"], AppIcons.Person)
+            : new Item("/login", L["Sign in"], AppIcons.Login)
+    ];
+
+    private string CurrentPath => "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/').ToLowerInvariant();
+
+    private bool IsCurrent(Item item) => CurrentPath == item.Href
+        || (item.Href == "/" && CurrentPath == "/home")
+        || (item.Href == "/account" && CurrentPath == "/tai-khoan");
+
+    protected override void OnInitialized()
+    {
+        Session.Changed += Refresh;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => Refresh();
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Session.Changed -= Refresh;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

@@ -19,9 +19,7 @@
 }
 else
 {
-    <StoreHeader>
-        <MudButton Href="/" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="app-button">@L["Continue shopping"]</MudButton>
-    </StoreHeader>
+    <StoreHeader />
 }
 <main id="home-content" class="cart-page" tabindex="-1">
     @if (!Viewport.IsCompact) { <h1 class="cart-page-title">@(Cart.Count > 0 ? L["Your cart ({0})", Cart.Count] : L["Your cart"])</h1> }

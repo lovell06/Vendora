@@ -1,0 +1,45 @@
+@* A picture or an icon on one of the brand shapes. Product photos usually keep their background, so by default
+   the photo sits in a rounded frame and the shape shows around it. Set Cutout for pictures with a transparent background. *@
+<div class="shape-photo @Tone.ToneClass() @(Cutout ? null : "shape-photo--framed") @Class"
+     style="--polygon: var(--polygon-@Name(Shape)); --polygon-hover: var(--polygon-@Name(HoverShape ?? Shape))">
+    <span class="shape-photo__shape" aria-hidden="true"></span>
+    @if (ChildContent is not null)
+    {
+        @ChildContent
+    }
+    else if (!string.IsNullOrWhiteSpace(ImageUrl) && !_failed)
+    {
+        <img src="@ImageUrl" alt="@Alt" loading="@(Eager ? "eager" : "lazy")" decoding="async" @onerror="() => _failed = true" />
+    }
+    else
+    {
+        <MudIcon Icon="@Icon" Class="shape-photo__icon" aria-hidden="true" />
+    }
+</div>
+
+@code {
+    [Parameter] public ShapeKind Shape { get; set; } = ShapeKind.Sunny;
+    [Parameter] public ShapeKind? HoverShape { get; set; }
+    [Parameter] public BrandTone Tone { get; set; } = BrandTone.Orange;
+    [Parameter] public string? ImageUrl { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+    [Parameter] public bool Cutout { get; set; }
+    [Parameter] public bool Eager { get; set; }
+
+    /// <summary>Shown when there is no picture, or when it cannot be loaded.</summary>
+    [Parameter] public string Icon { get; set; } = AppIcons.Image;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool _failed;
+    private string? _previousUrl;
+
+    protected override void OnParametersSet()
+    {
+        if (_previousUrl == ImageUrl) return;
+        _previousUrl = ImageUrl;
+        _failed = false;
+    }
+
+    private static string Name(ShapeKind shape) => shape.ToString().ToLowerInvariant();
+}
