@@ -24,6 +24,9 @@
     <Project Path="src/Services/Identity/Infrastructure/Vendora.Services.Identity.Infrastructure.csproj" />
     <Project Path="src/Services/Identity/Worker/Vendora.Services.Identity.Worker.csproj" />
   </Folder>
+  <Folder Name="/Services/Imaging/">
+    <Project Path="src/Services/Imaging/Api/Vendora.Services.Imaging.Api.csproj" />
+  </Folder>
   <Folder Name="/Services/Inventory/">
     <Project Path="src/Services/Inventory/Api/Vendora.Services.Inventory.Api.csproj" />
     <Project Path="src/Services/Inventory/Application/Vendora.Services.Inventory.Application.csproj" />

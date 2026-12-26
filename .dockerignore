@@ -18,6 +18,9 @@ initservice.sh
 docs/
 tests/
 
+# Imaging downloads its model while the image is built
+**/*.onnx
+
 .vscode/
 .idea/
 .vs/
