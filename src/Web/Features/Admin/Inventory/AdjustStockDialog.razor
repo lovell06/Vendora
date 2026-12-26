@@ -6,7 +6,7 @@
     <TitleContent>@L["Adjust stock"]</TitleContent>
     <DialogContent>
         <div class="stock-item">
-            <ShapePhoto Plain="true" ImageUrl="@Row.ImageUrl" />
+            <ShapePhoto Plain="true" ImageUrl="@Row.Image?.Url" Cutout="@(Row.Image?.ShowAsCutout == true)" />
             <div>
                 <strong>@(Row.ProductName ?? Row.Sku)</strong>
                 <p class="text-muted text-small tabular">@Row.VariantName</p>

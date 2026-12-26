@@ -8,13 +8,13 @@ public sealed record CategoryListDto(int Page, int TotalCount, IReadOnlyList<Cat
 
 // InStock is null when Inventory did not answer, so "unknown" is not shown as "out of stock".
 public sealed record ProductSummaryDto(
-    long Id, string Name, decimal MinPrice, decimal MaxPrice, string Currency, string? ImageUrl,
+    long Id, string Name, decimal MinPrice, decimal MaxPrice, string Currency, string? ImageUrl, bool ImageIsCutout,
     int CategoryId, bool? InStock);
 
 public sealed record ProductListDto(
     CategoryDto? Category, int Page, int TotalCount, IReadOnlyList<ProductSummaryDto> Products);
 
-public sealed record ProductImageDto(long Id, string Url, int SortOrder);
+public sealed record ProductImageDto(long Id, string Url, int SortOrder, bool IsCutout);
 
 public sealed record ProductVariantDto(
     long Id, string Sku, string Name, decimal Price, IReadOnlyList<long> ImageIds,
@@ -29,8 +29,8 @@ public sealed record ProductDetailDto(
     public bool IsDiscontinued => Status == "Discontinued";
 
     /// <summary>The first photo of the variant, or the main photo of the product when the variant has none.</summary>
-    public string? ImageOf(ProductVariantDto? variant) =>
-        (SortedImages.FirstOrDefault(image => variant?.ImageIds.Contains(image.Id) == true) ?? SortedImages.FirstOrDefault())?.Url;
+    public ProductImageDto? ImageOf(ProductVariantDto? variant) =>
+        SortedImages.FirstOrDefault(image => variant?.ImageIds.Contains(image.Id) == true) ?? SortedImages.FirstOrDefault();
 
     // The API does not promise an order.
     public IEnumerable<ProductImageDto> SortedImages => Images.OrderBy(image => image.SortOrder);

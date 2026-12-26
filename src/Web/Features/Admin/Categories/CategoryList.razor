@@ -35,8 +35,9 @@ else
             var style = CategoryStyle.For(category.Id);
             var deleted = _deleted.Contains(category.Id);
             var products = _products.GetValueOrDefault(category.Id);
+            var first = products?.Products.FirstOrDefault();
             <li class="card" @key="category.Id">
-                <ShapePhoto Class="category-rows__photo" Shape="style.Shape" Tone="style.Tone" ImageUrl="@products?.Products.FirstOrDefault()?.ImageUrl" Icon="@AppIcons.Category" />
+                <ShapePhoto Class="category-rows__photo" Shape="style.Shape" Tone="style.Tone" ImageUrl="@first?.ImageUrl" Cutout="@(first?.ImageIsCutout == true)" Icon="@AppIcons.Category" />
                 <div class="category-rows__name">
                     <h2 class="text-title">@category.Name</h2>
                     <p class="text-muted text-small tabular">@(products is null ? "" : products.TotalCount == 1 ? L["1 product"] : L["{0} products", products.TotalCount])</p>

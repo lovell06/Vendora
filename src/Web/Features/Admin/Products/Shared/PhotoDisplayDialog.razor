@@ -1,0 +1,49 @@
+<MudDialog Class="photo-display-dialog">
+    <TitleContent>@L["Choose how the photo is shown"]</TitleContent>
+    <DialogContent>
+        <p class="text-muted">@L["We removed the background from the photo you uploaded. The original photo is still available."]</p>
+        <fieldset class="photo-options">
+            <legend class="visually-hidden">@L["Choose how the photo is shown"]</legend>
+            <label>
+                <ShapePhoto Shape="Style.Shape" Tone="Style.Tone" ImageUrl="@CutoutUrl" Cutout="true" Eager="true" />
+                <span>
+                    <input type="radio" name="@_name" checked="@_useCutout" @onchange="@(() => _useCutout = true)" />
+                    @L["Background removed"]
+                </span>
+            </label>
+            <label>
+                <ShapePhoto Shape="Style.Shape" Tone="Style.Tone" ImageUrl="@OriginalUrl" Cutout="false" Eager="true" />
+                <span>
+                    <input type="radio" name="@_name" checked="@(!_useCutout)" @onchange="@(() => _useCutout = false)" />
+                    @L["Keep original"]
+                </span>
+            </label>
+        </fieldset>
+    </DialogContent>
+    <DialogActions>
+        <AppButton Variant="ButtonVariant.Text" OnClick="@(() => Dialog.Cancel())">@L["Close"]</AppButton>
+        <AppButton OnClick="@(() => Dialog.Close(DialogResult.Ok(_useCutout)))">@L["Use this photo"]</AppButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter, EditorRequired] public string CutoutUrl { get; set; } = "";
+    [Parameter, EditorRequired] public string OriginalUrl { get; set; } = "";
+    [Parameter, EditorRequired] public CategoryStyle Style { get; set; } = CategoryStyle.All;
+    [Parameter] public bool UseCutout { get; set; }
+
+    private readonly string _name = $"photo-display-{Guid.NewGuid():N}";
+    private bool _useCutout;
+
+    protected override void OnInitialized() => _useCutout = UseCutout;
+
+    public static async Task<bool?> AskAsync(IDialogService dialogs, CategoryStyle style, string cutoutUrl, string originalUrl, bool useCutout)
+    {
+        var dialog = await dialogs.ShowAsync<PhotoDisplayDialog>(null, new DialogParameters<PhotoDisplayDialog>
+        {
+            { x => x.Style, style }, { x => x.CutoutUrl, cutoutUrl }, { x => x.OriginalUrl, originalUrl }, { x => x.UseCutout, useCutout }
+        }, new DialogOptions { MaxWidth = MaxWidth.Small, CloseOnEscapeKey = true });
+        return await dialog.Result is { Canceled: false, Data: bool choice } ? choice : null;
+    }
+}

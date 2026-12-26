@@ -6,7 +6,7 @@
     {
         var look = Looks[index % Looks.Length];
         <div class="hero-panel aurora @look.Field.FieldClass() @(index == _open ? "hero-panel--open" : null)" @key="product.Id">
-            <ShapePhoto Class="hero-panel__art" Shape="look.Shape" Tone="look.Tone" ImageUrl="@product.ImageUrl" Eager="true" />
+            <ShapePhoto Class="hero-panel__art" Shape="look.Shape" Tone="look.Tone" ImageUrl="@product.ImageUrl" Cutout="product.ImageIsCutout" Eager="true" />
             <div class="hero-panel__text">
                 <h2 class="hero-panel__title">@product.Name</h2>
                 <p class="text-title-large tabular">@PriceFormatter.FormatFrom(product.MinPrice, product.MaxPrice, product.Currency)</p>

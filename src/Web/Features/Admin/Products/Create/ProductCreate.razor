@@ -1,5 +1,8 @@
 @page "/admin/products/new"
-@implements IDisposable
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IDialogService Dialogs
+@inject ILogger<ProductCreate> Logger
 @inject AdminGatewayClient Admin
 @inject ProductDraft Draft
 @inject UserSession Session
@@ -47,13 +50,15 @@
     <aside class="form-columns__side">
         <section class="card" aria-labelledby="photos-title">
             <h2 class="text-title-large" id="photos-title">@L["Photos"]</h2>
-            <ProductPhotoGrid Photos="Photos" OnAdd="AddPhoto" OnMove="MovePhoto" OnRemove="@(index => Draft.RemovePhoto(Draft.Photos[index]))" />
-            <p class="text-muted text-small">@L["1 to 10 JPG, PNG or WebP photos, up to 5 MB each."]</p>
+            <ProductPhotoGrid Photos="Photos" PreviewOnShape="true" Style="PhotoStyle" Disabled="_creating"
+                              OnAdd="AddPhoto" OnMove="MovePhoto" OnRemove="RemovePhotoAsync" ReadingChanged="@(reading => _reading = reading)"
+                              OnChoose="ChoosePhotoAsync" OnCutout="@(key => _cutouts.Add((ProductPhoto)key))" />
+            <p class="text-muted text-small">@L["1 to 10 JPG, PNG or WebP photos, up to 5 MB each."] @L["Backgrounds are removed automatically. Review the photos before saving."]</p>
             @if (_tried && Draft.Photos.Count == 0) { <p class="photo-error text-small" role="alert">@L["Add at least one photo"]</p> }
         </section>
         <VisibilitySwitch @bind-Value="Draft.IsVisible" />
         @if (_error is not null) { <InlineFeedback Message="@_error" /> }
-        <AppButton Large="true" OnClick="CreateAsync" Busy="_creating" BusyText="@L["Creating…"]">@L["Create product"]</AppButton>
+        <AppButton Large="true" OnClick="CreateAsync" Disabled="_reading" Busy="_creating" BusyText="@L["Creating…"]">@L["Create product"]</AppButton>
     </aside>
 </MudForm>
 
@@ -62,12 +67,31 @@
     private const long MaxTotalBytes = 25 * 1024 * 1024;
 
     private MudForm _form = default!;
+    private CutoutQueue<ProductPhoto> _cutouts = default!;
+    private readonly Dictionary<ProductPhoto, string> _urls = [];
+    private IJSObjectReference? _module;
+    private bool _disposed;
+    private bool _reading;
     private bool _tried;
     private bool _creating;
     private bool _created;
     private string? _error;
 
-    private IReadOnlyList<PhotoTile> Photos => Draft.Photos.Select(photo => new PhotoTile(photo, photo.Preview)).ToList();
+    private CategoryStyle PhotoStyle => Draft.Info.CategoryId == 0 ? CategoryStyle.All : CategoryStyle.For(Draft.Info.CategoryId);
+
+    private IReadOnlyList<PhotoTile> Photos => Draft.Photos.Select(photo =>
+    {
+        var url = _urls.GetValueOrDefault(photo);
+        var selected = photo.UseCutout ? url : null;
+        return new PhotoTile(photo, selected ?? photo.Preview, selected is not null,
+            photo.Cutout is not null && url is not null, _cutouts.Status(photo));
+    }).ToList();
+
+    protected override void OnInitialized()
+    {
+        _cutouts = new(PreparePhotoAsync, () => InvokeAsync(StateHasChanged), Logger);
+        foreach (var photo in Draft.Photos) _cutouts.Add(photo);
+    }
 
     private Func<string?, string?> SkuRule(VariantDraft variant) => text =>
     {
@@ -89,6 +113,68 @@
             return;
         }
         Draft.Photos.Add(photo);
+        _cutouts.Add(photo);
+    }
+
+    private async Task<bool> PreparePhotoAsync(ProductPhoto photo, CancellationToken ct)
+    {
+        // A restored draft keeps the bytes and the choice, but its previous object URL was revoked.
+        var bytes = photo.Cutout;
+        var useCutout = photo.UseCutout;
+        if (bytes is null && !useCutout)
+        {
+            var result = await Admin.PreviewCutoutAsync(photo.ToFile(), ct);
+            ct.ThrowIfCancellationRequested();
+            if (!result.Ok) return false;
+            if (result.Status == System.Net.HttpStatusCode.NoContent)
+            {
+                if (photo.ContentType is not ("image/png" or "image/webp")) return false;
+            }
+            else if (result.Value is { Length: > 0 and <= 1024 * 1024 }) bytes = result.Value;
+            else return false;
+            useCutout = true;
+        }
+
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./Features/Admin/Products/Create/ProductCreate.razor.js");
+        ct.ThrowIfCancellationRequested();
+        using var stream = new DotNetStreamReference(new MemoryStream(bytes ?? photo.Data, writable: false));
+        var url = await _module.InvokeAsync<string>("previewUrl", stream, bytes is null ? photo.ContentType : "image/webp");
+        if (ct.IsCancellationRequested)
+        {
+            await RevokeAsync(url);
+            return false;
+        }
+
+        _urls[photo] = url;
+        photo.Cutout = bytes;
+        photo.UseCutout = useCutout;
+        return true;
+    }
+
+    private async Task ChoosePhotoAsync(object key)
+    {
+        var photo = (ProductPhoto)key;
+        if (_creating || !_urls.TryGetValue(photo, out var url) || photo.Cutout is null) return;
+        if (await PhotoDisplayDialog.AskAsync(Dialogs, PhotoStyle, url, photo.Preview, photo.UseCutout) is { } choice)
+            photo.UseCutout = choice;
+    }
+
+    private async Task RemovePhotoAsync(int index)
+    {
+        var photo = Draft.Photos[index];
+        _cutouts.Remove(photo);
+        Draft.RemovePhoto(photo);
+        if (_urls.Remove(photo, out var url)) await RevokeAsync(url);
+    }
+
+    private async Task RevokeAsync(string url)
+    {
+        try { await JS.InvokeVoidAsync("URL.revokeObjectURL", url); }
+        catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException) { }
+        catch (Exception ex) when (ex is JSException or OperationCanceledException)
+        {
+            Logger.LogWarning(ex, "Could not release a product photo preview");
+        }
     }
 
     private void MovePhoto((int From, int To) move)
@@ -100,7 +186,7 @@
 
     private async Task CreateAsync()
     {
-        if (_creating) return;
+        if (_creating || _reading || _disposed) return;
         _tried = true;
         _error = null;
         await _form.ValidateAsync();
@@ -110,15 +196,34 @@
             return;
         }
 
+        if (_creating || _reading || _disposed) return;
         _creating = true;
+        StateHasChanged();
+        try
+        {
+            if (_cutouts.HasPending)
+            {
+                var dialog = await Dialogs.ShowAsync<PendingPhotosDialog>((string?)null,
+                    new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+                if (await dialog.Result is not { Canceled: false, Data: bool wait }) return;
+                if (wait) await _cutouts.Completion;
+                else _cutouts.CancelAll();
+            }
+            if (!_disposed && Session.IsAuthenticated) await SaveAsync();
+        }
+        finally { _creating = false; }
+    }
+
+    private async Task SaveAsync()
+    {
         var info = Draft.Info.Trimmed();
         var result = await Admin.CreateProductAsync(new CreateProductInput(
             info.Name, info.Description, info.Brand, info.CategoryId, Draft.IsVisible,
             Draft.Variants.Select(variant => new ProductVariantInput(
                 variant.Sku.Trim().ToUpperInvariant(), variant.Name.Trim(), variant.Price!.Value, PhotoIndexes(variant))).ToList(),
-            Draft.Photos.Select(photo => new ProductImageFile(photo.FileName, photo.ContentType, () => new MemoryStream(photo.Data))).ToList()));
-        _creating = false;
+            Draft.Photos.Select(photo => photo.ToFile()).ToList()));
 
+        if (_disposed) return;
         if (result.Ok)
         {
             _created = true;
@@ -142,8 +247,15 @@
     }
 
     // Leaving the page discards the draft. When the session has ended, it stays so that signing in again restores the form.
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
+        _disposed = true;
+        _cutouts.CancelAll();
         if (Session.IsAuthenticated) Draft.Reset();
+        foreach (var url in _urls.Values) await RevokeAsync(url);
+        await _cutouts.Completion;
+        if (_module is null) return;
+        try { await _module.DisposeAsync(); }
+        catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException or OperationCanceledException) { }
     }
 }

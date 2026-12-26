@@ -1,7 +1,8 @@
 .gallery { display: grid; min-width: 0; border-radius: var(--shape-extra-large); transition: background .5s; }
 .gallery ::deep .gallery__photo { grid-template: 100% / 100%; height: clamp(320px, 46vw, 600px); padding: 5%; }
 .gallery ::deep .gallery__photo .shape-photo__shape { height: 90%; }
-.gallery ::deep .gallery__photo img { width: auto; height: 70%; border-radius: 12%; }
+.gallery ::deep .gallery__photo.shape-photo--framed img { width: auto; max-width: 100%; height: 70%; border-radius: 12%; }
+.gallery ::deep .gallery__photo:not(.shape-photo--framed) img { width: 86%; height: 86%; }
 
 .gallery__thumbnails { display: flex; justify-content: safe center; gap: 8px; padding: 4px 16px 16px; overflow-x: auto; scrollbar-width: none; }
 .gallery__thumbnails button {
@@ -18,4 +19,4 @@
 }
 .gallery__thumbnails button[aria-pressed="true"] { border-radius: 34px; box-shadow: 0 0 0 3px var(--brand-navy); }
 .gallery__thumbnails button:focus-visible { outline-offset: 5px; }
-.gallery__thumbnails img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gallery__thumbnails ::deep .shape-photo { width: 100%; height: 100%; background: inherit; border-radius: inherit; }

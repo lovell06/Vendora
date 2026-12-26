@@ -15,8 +15,13 @@ public sealed class GatewayTransport(HttpClient http, UserSession session, ILogg
         HttpMethod method, string url, HttpContent form, bool auth = true, CancellationToken ct = default) =>
         SendCoreAsync<T>(method, url, form, auth, ct);
 
+    public Task<ApiResult<byte[]>> SendFormForBytesAsync(
+        HttpMethod method, string url, HttpContent form, CancellationToken ct = default) =>
+        SendCoreAsync<byte[]>(method, url, form, true, ct, (content, token) => content.ReadAsByteArrayAsync(token));
+
     private async Task<ApiResult<T>> SendCoreAsync<T>(
-        HttpMethod method, string url, HttpContent? content, bool auth, CancellationToken ct)
+        HttpMethod method, string url, HttpContent? content, bool auth, CancellationToken ct,
+        Func<HttpContent, CancellationToken, Task<T>>? read = null)
     {
         try
         {
@@ -36,7 +41,9 @@ public sealed class GatewayTransport(HttpClient http, UserSession session, ILogg
                 if (typeof(T) == typeof(NoContent))
                     return ApiResult<T>.Success(default!, response.StatusCode);
 
-                var value = await response.Content.ReadFromJsonAsync<T>(ct);
+                var value = read is null
+                    ? await response.Content.ReadFromJsonAsync<T>(ct)
+                    : await read(response.Content, ct);
                 return value is null
                     ? ApiResult<T>.Fail(Vendora.Web.Localization.Text.Get("The server returned an empty response."), response.StatusCode)
                     : ApiResult<T>.Success(value, response.StatusCode);

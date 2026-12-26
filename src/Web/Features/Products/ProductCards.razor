@@ -12,7 +12,7 @@
         <ProductCard @key="product.Id" Name="@product.Name" Category="@CategoryName(product.CategoryId)"
                      Style="CategoryStyle.For(product.CategoryId)" Featured="@(FeatureFirst && index == 0)"
                      PriceText="@PriceFormatter.FormatFrom(product.MinPrice, product.MaxPrice, product.Currency)"
-                     ImageUrl="@product.ImageUrl" PhotoId="@CartAdder.PhotoId(product.Id)" DetailsHref="@($"/products/{product.Id}")" InStock="product.InStock"
+                     ImageUrl="@product.ImageUrl" ImageIsCutout="product.ImageIsCutout" PhotoId="@CartAdder.PhotoId(product.Id)" DetailsHref="@($"/products/{product.Id}")" InStock="product.InStock"
                      Busy="@(_busyProductId == product.Id)"
                      OnAddToCart="@(Session.IsStaff ? default : EventCallback.Factory.Create<MouseEventArgs>(this, () => AddToCart(product)))" />
     }

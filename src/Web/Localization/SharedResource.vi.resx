@@ -462,4 +462,22 @@
   <data name="{0} is now shown in the store" xml:space="preserve"><value>{0} đã hiện ngoài cửa hàng</value></data>
   <data name="{0} is no longer for sale" xml:space="preserve"><value>Đã ngừng bán {0}</value></data>
   <data name="{0} is for sale again" xml:space="preserve"><value>Đã bán lại {0}</value></data>
+  <data name="Removing background…" xml:space="preserve"><value>Đang xóa nền…</value></data>
+  <data name="Background removed" xml:space="preserve"><value>Đã xóa nền</value></data>
+  <data name="Keep original" xml:space="preserve"><value>Giữ ảnh gốc</value></data>
+  <data name="Choose how the photo is shown" xml:space="preserve"><value>Chọn cách hiện ảnh</value></data>
+  <data name="Choose how it is shown" xml:space="preserve"><value>Chọn cách hiện ảnh</value></data>
+  <data name="Use this photo" xml:space="preserve"><value>Dùng ảnh này</value></data>
+  <data name="Could not remove the background. Using the original photo." xml:space="preserve"><value>Chưa xóa nền được, đang dùng ảnh gốc.</value></data>
+  <data name="Original photo" xml:space="preserve"><value>Ảnh gốc</value></data>
+  <data name="Remove background" xml:space="preserve"><value>Xóa nền</value></data>
+  <data name="Choose" xml:space="preserve"><value>Chọn</value></data>
+  <data name="We removed the background from the photo you uploaded. The original photo is still available." xml:space="preserve"><value>Hệ thống đã xóa nền ảnh bạn vừa tải lên. Ảnh gốc vẫn được giữ lại.</value></data>
+  <data name="Wait for the photos" xml:space="preserve"><value>Chờ xử lý ảnh xong</value></data>
+  <data name="Use the original photos" xml:space="preserve"><value>Dùng ảnh gốc</value></data>
+  <data name="Some photos are still being processed. You can wait or create the product now with the originals for those photos." xml:space="preserve"><value>Một số ảnh vẫn đang được xử lý. Bạn có thể chờ hoặc tạo sản phẩm ngay và dùng ảnh gốc cho những ảnh này.</value></data>
+  <data name="Backgrounds are removed automatically. Review the photos before saving." xml:space="preserve"><value>Ảnh còn nền sẽ được xóa nền tự động, bạn xem lại rồi mới lưu.</value></data>
+  <data name="Could not read the photos. Try again." xml:space="preserve"><value>Không đọc được ảnh. Bạn thử lại nhé.</value></data>
+  <data name="The background of this image has not been removed yet." xml:space="preserve"><value>Ảnh này chưa có bản xóa nền.</value></data>
+  <data name="A product can have at most {0} photos." xml:space="preserve"><value>Mỗi sản phẩm có tối đa {0} ảnh.</value></data>
 </root>

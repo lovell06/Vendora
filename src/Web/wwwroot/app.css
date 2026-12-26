@@ -763,6 +763,16 @@ button.option { min-height: 60px; padding-inline: 18px; }
 /* MudForm inside a dialog; the padding leaves room for the label above the first field */
 .dialog-form { display: grid; gap: 14px; padding-top: 6px; }
 .mud-dialog .mud-dialog-actions { gap: 8px; padding: 16px 28px 28px; }
+
+.mud-dialog.photo-display-dialog { width: min(520px, 100% - 32px); margin-inline: 0; --dialog-inset: 28px; }
+.photo-display-dialog .mud-dialog-title { padding: var(--dialog-inset) var(--dialog-inset) 18px; }
+.photo-display-dialog .mud-dialog-content { padding: 0 var(--dialog-inset); }
+.photo-display-dialog .mud-dialog-actions { padding: 18px var(--dialog-inset) var(--dialog-inset); }
+@media (max-width: 599px) {
+  .mud-dialog.photo-display-dialog { --dialog-inset: 24px; }
+  .photo-display-dialog .mud-dialog-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photo-display-dialog .mud-dialog-actions .app-button { margin: 0; padding-inline: 8px; }
+}
 .leaving { pointer-events: none; }
 
 /* Panels built on the popover attribute (account menu, admin menu on phones). The browser opens and closes them. */

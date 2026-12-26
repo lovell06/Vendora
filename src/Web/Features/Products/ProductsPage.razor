@@ -37,10 +37,11 @@
         }
         else
         {
+            var first = _products.FirstOrDefault();
             <div class="banner aurora @Style.Field.FieldClass()">
                 <h1 class="text-display-small">@Heading</h1>
                 <p class="tabular" aria-live="polite">@CountText</p>
-                <ShapePhoto Class="banner__art" Shape="Style.Shape" Tone="Style.FieldTone" ImageUrl="@_products.FirstOrDefault()?.ImageUrl" Icon="@AppIcons.Storefront" Eager="true" />
+                <ShapePhoto Class="banner__art" Shape="Style.Shape" Tone="Style.FieldTone" ImageUrl="@first?.ImageUrl" Cutout="@(first?.ImageIsCutout == true)" Icon="@AppIcons.Storefront" Eager="true" />
             </div>
         }
 

@@ -22,7 +22,17 @@ The back office lives in Vendora.Web at `/admin`. Only `Admin` and `Employee` ac
 
 ## Photos
 
-[ProductPhotoGrid](Products/Shared/ProductPhotoGrid.razor) adds, reorders (drag, or the menu of a photo), and deletes photos. It checks the type and the size of 5 MB itself. A new product sends all its photos in one request, kept in memory until then, with a limit of 25 MB in total; an existing product sends each photo as soon as it is chosen.
+[ProductPhotoGrid](Products/Shared/ProductPhotoGrid.razor) accepts 1 to 10 JPG, PNG or WebP photos of up to 5 MB each. The first photo is the main one. Drag a photo or use its menu to reorder it. Keep each `.photo-tile` directly inside `.photo-grid` for the drag handler.
+
+**New product.** The circuit keeps the originals in [ProductDraft](Products/Create/ProductDraft.cs), with a 25 MB total limit on originals. [CutoutQueue](Products/Shared/CutoutQueue.cs) sends one photo at a time to `POST /api/products/images/cutout`. A WebP result of up to 1 MB is selected by default. A 204 means the original PNG or WebP is already transparent. The browser gets the preview bytes once through a stream and shares the object URL across the grid and dialog. Removing a photo or leaving the page cancels pending work and releases the URL. Returning after session expiry rebuilds previews from the draft and restarts unfinished work.
+
+Use the photo button or menu to compare versions on the category shape. The dialog never opens automatically. A failed attempt leaves the original usable and offers **Try again**. If processing is still underway, **Create product** offers to wait and create automatically or use originals for the remaining photos. Closing the prompt cancels creation.
+
+The request pairs each `Cutouts` file with a zero-based `CutoutImageIndexes` value in the final order of `Images`. It repeats `DisplayCutoutIndexes` for selected cutouts, including transparent originals that have no separate file. Keeping the original still saves an available cutout for later.
+
+**Existing product.** Adding a photo saves the original immediately. The page queues the returned image ID for `POST /api/products/{id}/images/{imageId}/cutout`. The menu also offers background removal for earlier photos. A badge and a **Choose** snackbar action announce a new cutout. Only a confirmed change sends `PUT /api/products/{id}/images/{imageId}/display`. The two URLs may be identical for a transparent original. The display flag still controls how the store frames it. Changes reload the product while keeping unsaved information and prices.
+
+To verify, try reordering and deleting photos while processing, a transparent PNG, a failed request and retry, both choices when creating early, and switching an existing photo back to the original. Check the result in the storefront and confirm that a deleted product has no photo actions.
 
 ## Undo and confirmation
 

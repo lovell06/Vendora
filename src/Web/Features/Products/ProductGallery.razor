@@ -1,14 +1,15 @@
 @* The large photo of a product on the colours of its category, with the other photos below. *@
 <section class="gallery aurora @Field.FieldClass()" aria-label="@L["Product photos"]">
-    <ShapePhoto Class="gallery__photo" ImageUrl="@Active?.Url" Alt="@Alt" PhotoId="@PhotoId" Shape="Shape" Tone="Tone" Eager="true" />
+    @{ var active = Active; }
+    <ShapePhoto Class="gallery__photo" ImageUrl="@active?.Url" Cutout="@(active?.IsCutout == true)" Alt="@Alt" PhotoId="@PhotoId" Shape="Shape" Tone="Tone" Eager="true" />
     @if (Images.Count > 1)
     {
         <div class="gallery__thumbnails" role="group" aria-label="@L["Choose a photo"]">
             @foreach (var (image, index) in Images.Select((image, index) => (image, index)))
             {
-                <button type="button" @key="image.Id" aria-label="@L["Photo {0} of {1}", index + 1, Images.Count]" aria-pressed="@(image.Id == Active?.Id ? "true" : "false")"
+                <button type="button" @key="image.Id" aria-label="@L["Photo {0} of {1}", index + 1, Images.Count]" aria-pressed="@(image.Id == active?.Id ? "true" : "false")"
                         @onclick="@(() => ActiveIdChanged.InvokeAsync(image.Id))">
-                    <img src="@image.Url" alt="" width="68" height="68" loading="lazy" decoding="async" />
+                    <ShapePhoto Plain="true" ImageUrl="@image.Url" Cutout="image.IsCutout" />
                 </button>
             }
         </div>
