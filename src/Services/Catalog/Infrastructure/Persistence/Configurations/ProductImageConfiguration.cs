@@ -4,7 +4,10 @@ public class ProductImageConfiguration : IEntityTypeConfiguration<ProductImage>
 {
     public void Configure(EntityTypeBuilder<ProductImage> builder)
     {
-        builder.ToTable("product_images");
+        builder.ToTable("product_images", table => table.HasCheckConstraint(
+            "ck_product_images_cutout",
+            "(cutout_object_key IS NULL) = (cutout_size_bytes IS NULL) "
+            + "AND (NOT use_cutout OR cutout_object_key IS NOT NULL)"));
         builder.HasKey(image => image.Id);
         builder.HasIndex(image => new { image.ProductId, image.SortOrder }).IsUnique();
         builder.HasIndex(image => image.ProductId)
@@ -43,6 +46,18 @@ public class ProductImageConfiguration : IEntityTypeConfiguration<ProductImage>
 
         builder.Property(image => image.CreatedAt)
             .HasColumnName("created_at")
+            .IsRequired();
+
+        builder.Property(image => image.CutoutObjectKey)
+            .HasColumnName("cutout_object_key")
+            .HasMaxLength(256);
+
+        builder.Property(image => image.CutoutSizeBytes)
+            .HasColumnName("cutout_size_bytes");
+
+        builder.Property(image => image.UseCutout)
+            .HasColumnName("use_cutout")
+            .HasDefaultValue(false)
             .IsRequired();
     }
 }

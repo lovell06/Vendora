@@ -25,6 +25,7 @@ public static class ListProducts
         decimal MaxPrice,
         string Currency,
         string? ImageUrl,
+        bool ImageIsCutout,
         bool? InStock = null);
 
     // A page as read from the database, where stock is not known.

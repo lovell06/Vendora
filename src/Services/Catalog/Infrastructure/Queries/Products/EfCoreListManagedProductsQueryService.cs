@@ -59,10 +59,14 @@ public sealed class EfCoreListManagedProductsQueryService(ApplicationDbContext c
                     .Where(variant => variant.DeletedAt == null)
                     .Max(variant => (decimal?)variant.Price) ?? 0m,
                 product.Currency,
-                ImageObjectKey = product.Images
+                Image = product.Images
                     .OrderByDescending(image => image.IsPrimary)
                     .ThenBy(image => image.SortOrder)
-                    .Select(image => image.ObjectKey)
+                    .Select(image => new
+                    {
+                        ObjectKey = image.UseCutout ? image.CutoutObjectKey! : image.ObjectKey,
+                        image.UseCutout
+                    })
                     .FirstOrDefault(),
                 VariantCount = product.Variants.Count(variant => variant.DeletedAt == null),
                 product.Status,
@@ -85,7 +89,8 @@ public sealed class EfCoreListManagedProductsQueryService(ApplicationDbContext c
                     row.MinPrice,
                     row.MaxPrice,
                     row.Currency,
-                    row.ImageObjectKey is null ? null : $"{baseUrl}/{row.ImageObjectKey.Trim('/')}",
+                    row.Image is null ? null : $"{baseUrl}/{row.Image.ObjectKey.Trim('/')}",
+                    row.Image?.UseCutout ?? false,
                     row.VariantCount,
                     row.Status.ToString(),
                     row.IsVisible,

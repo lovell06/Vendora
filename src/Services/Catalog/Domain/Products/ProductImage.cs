@@ -13,6 +13,17 @@ public class ProductImage
     public int SortOrder { get; private set; }
     public DateTimeOffset CreatedAt { get; init; }
 
+    // The image without its background. The same file as ObjectKey when the image never had a background.
+    public string? CutoutObjectKey { get; private set; }
+    public long? CutoutSizeBytes { get; private set; }
+
+    // Whether the store shows the cutout instead of the original.
+    public bool UseCutout { get; private set; }
+
+    // Every file of the image, each named once.
+    public IReadOnlyList<string> ObjectKeys =>
+        CutoutObjectKey is null || CutoutObjectKey == ObjectKey ? [ObjectKey] : [ObjectKey, CutoutObjectKey];
+
     public Product? Product { get; init; }
 
     private ProductImage()
@@ -26,7 +37,10 @@ public class ProductImage
         long sizeBytes,
         bool isPrimary,
         int sortedOrder,
-        DateTimeOffset creationDate)
+        DateTimeOffset creationDate,
+        string? cutoutObjectKey = null,
+        long? cutoutSizeBytes = null,
+        bool useCutout = false)
     {
         if (productId < 0)
             return Result<ProductImage>.Failure(Errors.InvalidProductId);
@@ -43,7 +57,7 @@ public class ProductImage
         if (sortedOrder < 1)
             return Result<ProductImage>.Failure(Errors.InvalidProductImageIndex);
         
-        return Result<ProductImage>.Success(new ProductImage
+        var image = new ProductImage
         {
             Id = 0,
             ProductId = productId,
@@ -53,7 +67,31 @@ public class ProductImage
             SizeBytes = sizeBytes,
             SortOrder = sortedOrder,
             CreatedAt = creationDate
-        });
+        };
+
+        if (cutoutObjectKey is not null)
+            image.SetCutout(cutoutObjectKey, cutoutSizeBytes ?? 0);
+
+        var showResult = image.ShowCutout(useCutout);
+
+        return showResult.IsFailure
+            ? Result<ProductImage>.Failure(showResult.Error)
+            : Result<ProductImage>.Success(image);
+    }
+
+    internal void SetCutout(string objectKey, long sizeBytes)
+    {
+        CutoutObjectKey = objectKey;
+        CutoutSizeBytes = sizeBytes;
+    }
+
+    internal Result ShowCutout(bool useCutout)
+    {
+        if (useCutout && CutoutObjectKey is null)
+            return Result.Failure(Errors.ProductImageCutoutMissing);
+
+        UseCutout = useCutout;
+        return Result.Success();
     }
 
     internal Result SetPrimary()

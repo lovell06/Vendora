@@ -101,8 +101,8 @@ public sealed class ProductQueryTests
         var queries = Substitute.For<ListProducts.IQueryService>();
         queries.ExecuteAsync(null!, Ct).ReturnsForAnyArgs(new ListProducts.ProductPage(null, 2,
         [
-            new(new(10, 1, "Phone", 100, 200, "VND", null), [1, 2]),
-            new(new(11, 1, "Case", 100, 100, "VND", null), [3])
+            new(new(10, 1, "Phone", 100, 200, "VND", null, false), [1, 2]),
+            new(new(11, 1, "Case", 100, 100, "VND", null, false), [3])
         ]));
 
         return new ListProducts.Handler(queries, _inventory, NullLogger<ListProducts.Handler>.Instance)

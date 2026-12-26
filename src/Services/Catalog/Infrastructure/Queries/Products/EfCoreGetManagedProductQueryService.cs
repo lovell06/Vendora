@@ -42,8 +42,11 @@ public sealed class EfCoreGetManagedProductQueryService(ApplicationDbContext con
                     .OrderBy(image => image.SortOrder)
                     .Select(image => new GetManagedProduct.ProductImageDto(
                         image.Id,
+                        $"{baseUrl}/{(image.UseCutout ? image.CutoutObjectKey! : image.ObjectKey).Trim('/')}",
+                        image.SortOrder,
+                        image.UseCutout,
                         $"{baseUrl}/{image.ObjectKey.Trim('/')}",
-                        image.SortOrder))
+                        image.CutoutObjectKey == null ? null : $"{baseUrl}/{image.CutoutObjectKey.Trim('/')}"))
                     .ToList()))
             .SingleOrDefaultAsync(cancellationToken);
     }

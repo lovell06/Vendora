@@ -19,7 +19,7 @@ public static class GetProduct
         IReadOnlyList<ProductVariantDto> Variants,
         IReadOnlyList<ProductImageDto> Images);
 
-    public sealed record ProductImageDto(long Id, string Url, int SortOrder);
+    public sealed record ProductImageDto(long Id, string Url, int SortOrder, bool IsCutout);
 
     public sealed record ProductVariantDto(
         long Id,
