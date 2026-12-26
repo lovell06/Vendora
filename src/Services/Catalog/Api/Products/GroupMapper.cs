@@ -1,6 +1,7 @@
 using Vendora.Services.Catalog.Api.Products.AddImages;
 using Vendora.Services.Catalog.Api.Products.AddVariant;
 using Vendora.Services.Catalog.Api.Products.ArrangeImages;
+using Vendora.Services.Catalog.Api.Products.CutOutImage;
 using Vendora.Services.Catalog.Api.Products.GetManaged;
 using Vendora.Services.Catalog.Api.Products.GetVariant;
 using Vendora.Services.Catalog.Api.Products.Hide;
@@ -38,5 +39,6 @@ public static class GroupMapper
         group.MapAddProductImagesEndpoint();
         group.MapArrangeProductImagesEndpoint();
         group.MapRemoveProductImageEndpoint();
+        group.MapCutOutProductImageEndpoint();
     }
 }
