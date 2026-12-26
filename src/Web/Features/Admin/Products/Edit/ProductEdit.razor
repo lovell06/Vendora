@@ -99,7 +99,7 @@ else
                 <ProductPhotoGrid @key="(Id, IsDeleted)" Photos="Photos" Disabled="IsDeleted" OnAdd="AddPhotoAsync" OnMove="MovePhotoAsync"
                                   OnRemove="RemovePhotoAsync" OnCutout="@(key => _cutouts.Add((long)key))" OnChoose="ChoosePhotoAsync" />
                 <p class="text-muted text-small">@L["1 to 10 JPG, PNG or WebP photos, up to 5 MB each. Changes to photos are saved at once."]
-                    @if (!IsDeleted) { @L["Backgrounds are removed automatically. Review the photos before saving."] }
+                    @if (!IsDeleted) { @(" " + L["Backgrounds are removed automatically. Review the photos before saving."]) }
                 </p>
             </section>
             @if (!IsDeleted)
@@ -306,11 +306,11 @@ else
 
         await LoadAsync();
         ct.ThrowIfCancellationRequested();
-        var image = _images.FirstOrDefault(photo => photo.Id == imageId);
+        var (index, image) = _images.Index().FirstOrDefault(entry => entry.Item.Id == imageId);
         if (image?.CutoutUrl is null) return false;
 
         _ready.Add(imageId);
-        Snackbar.Add(L["Background removed"], Severity.Success, options =>
+        Snackbar.Add(L["Photo {0}: background removed", index + 1], Severity.Success, options =>
         {
             options.VisibleStateDuration = 8000;
             options.Action = L["Choose"];

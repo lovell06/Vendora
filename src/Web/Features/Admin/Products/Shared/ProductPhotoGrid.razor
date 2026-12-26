@@ -29,7 +29,7 @@
                 }
                 else if (photo.Status == CutoutStatus.Ready)
                 {
-                    <span class="tag tag--success">@L["Background removed"]</span>
+                    <span class="tag tag--success">@L["Background removed, not used yet"]</span>
                 }
                 else if (PreviewOnShape && (photo.IsCutout || photo.CanChoose))
                 {
@@ -179,11 +179,12 @@
         var limit = TimeSpan.FromSeconds(8);
         try
         {
-            var small = await file.RequestImageFileAsync("image/jpeg", 240, 240).AsTask().WaitAsync(limit);
+            var previewType = file.ContentType is "image/png" or "image/webp" ? "image/png" : "image/jpeg";
+            var small = await file.RequestImageFileAsync(previewType, 240, 240).AsTask().WaitAsync(limit);
             await using var stream = small.OpenReadStream(2 * 1024 * 1024);
             using var content = new MemoryStream();
             await stream.CopyToAsync(content).WaitAsync(limit);
-            return content.Length == 0 ? null : $"data:image/jpeg;base64,{Convert.ToBase64String(content.ToArray())}";
+            return content.Length == 0 ? null : $"data:{previewType};base64,{Convert.ToBase64String(content.ToArray())}";
         }
         catch (Exception ex) when (ex is TimeoutException or JSException or IOException) { return null; }
     }

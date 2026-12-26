@@ -464,6 +464,8 @@
   <data name="{0} is for sale again" xml:space="preserve"><value>Đã bán lại {0}</value></data>
   <data name="Removing background…" xml:space="preserve"><value>Đang xóa nền…</value></data>
   <data name="Background removed" xml:space="preserve"><value>Đã xóa nền</value></data>
+  <data name="Background removed, not used yet" xml:space="preserve"><value>Đã xóa nền, chưa dùng</value></data>
+  <data name="Photo {0}: background removed" xml:space="preserve"><value>Ảnh {0}: đã xóa nền</value></data>
   <data name="Keep original" xml:space="preserve"><value>Giữ ảnh gốc</value></data>
   <data name="Choose how the photo is shown" xml:space="preserve"><value>Chọn cách hiện ảnh</value></data>
   <data name="Choose how it is shown" xml:space="preserve"><value>Chọn cách hiện ảnh</value></data>

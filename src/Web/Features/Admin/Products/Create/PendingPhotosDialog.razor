@@ -1,7 +1,7 @@
 <MudDialog>
     <TitleContent>@L["Removing background…"]</TitleContent>
     <DialogContent>
-        <p class="text-muted">@L["Some photos are still being processed. You can wait or create the product now with the originals for those photos."]</p>
+        <p class="text-muted mb-4">@L["Some photos are still being processed. You can wait or create the product now with the originals for those photos."]</p>
         <div class="options options--list">
             <button type="button" class="option" @onclick="@(() => Dialog.Close(DialogResult.Ok(true)))">
                 <MudIcon Icon="@AppIcons.Hourglass" aria-hidden="true" /> @L["Wait for the photos"]
