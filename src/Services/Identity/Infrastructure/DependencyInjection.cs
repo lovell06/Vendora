@@ -4,6 +4,7 @@ using Vendora.Contracts.Messaging;
 using Vendora.Services.Identity.Application.IntegrationEvents;
 using Vendora.Services.Identity.Infrastructure.Authentication;
 using Vendora.Services.Identity.Infrastructure.Email;
+using Vendora.Services.Identity.Infrastructure.Queries;
 using Vendora.Services.Identity.Infrastructure.Repositories;
 
 namespace Vendora.Services.Identity.Infrastructure;
@@ -19,6 +20,7 @@ public static class DependencyInjection
                 .AddEmailServices()
                 .AddInfrastructureOptions()
                 .AddPersistenceServices(configuration)
+                .AddQueryServices()
                 .AddRedisConnection(configuration)
                 .AddRepositoryServices();
 
