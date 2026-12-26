@@ -24,7 +24,7 @@ public sealed class RequestLoggingBehavior<TRequest, TResponse>(
         var code = string.IsNullOrWhiteSpace(error.Code) ? "(no code)" : error.Code;
         var traceId = Activity.Current?.Id ?? "none";
 
-        if (error.Type == ErrorType.Unexpected)
+        if (error.Type is ErrorType.Unexpected or ErrorType.Unavailable)
         {
             logger.LogError("{UseCase} failed: {ErrorCode}. {ErrorMessage} (TraceId {TraceId})",
                 UseCase, code, error.Message, traceId);
