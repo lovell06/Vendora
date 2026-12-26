@@ -16,7 +16,11 @@ Cuts products out of their photos. Catalog calls it when an admin wants an image
 | `400` `product_image.no_subject` | No product was found |
 | `503` | One image is being processed and ten are waiting |
 
-Admins use `POST /api/products/images/cutout` of Catalog, a form with one file in the field `image`. It gives the same answers and stores nothing. When Imaging is off, fails or takes longer than 20 seconds, Catalog answers `503` `product_image.cutout_unavailable`, and everything else keeps working.
+Admins use `POST /api/products/images/cutout` of Catalog, a form with one file in the field `image`. It gives the same answers and stores nothing.
+
+`POST /api/products/{id}/images/{imageId}/cutout` does the same for an image that a product already has. It stores the result next to the original, and `PUT /api/products/{id}/images/{imageId}/display` with `{ "useCutout": true }` makes the store show it.
+
+When Imaging is off, fails or takes longer than 20 seconds, Catalog answers `503` `product_image.cutout_unavailable`, and everything else keeps working.
 
 ## Model
 
