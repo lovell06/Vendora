@@ -96,7 +96,7 @@
   <data name="Enter a category name" xml:space="preserve"><value>Nhập tên danh mục</value></data>
   <data name="Enter a product name" xml:space="preserve"><value>Nhập tên sản phẩm</value></data>
   <data name="Enter a valid email address." xml:space="preserve"><value>Nhập email hợp lệ.</value></data>
-  <data name="Enter a valid phone number." xml:space="preserve"><value>Nhập số điện thoại hợp lệ.</value></data>
+  <data name="Enter 9 to 15 digits, without spaces." xml:space="preserve"><value>Nhập 9 tới 15 chữ số, không có khoảng trắng.</value></data>
   <data name="Enter your email address." xml:space="preserve"><value>Nhập địa chỉ email.</value></data>
   <data name="Enter your full name." xml:space="preserve"><value>Nhập họ và tên.</value></data>
   <data name="Enter your password." xml:space="preserve"><value>Nhập mật khẩu.</value></data>
