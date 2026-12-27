@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Vendora.TestSupport\Vendora.TestSupport.csproj" />
     <ProjectReference Include="..\..\src\Services\Cart\Infrastructure\Vendora.Services.Cart.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Catalog\Api\Vendora.Services.Catalog.Api.csproj" />
     <ProjectReference Include="..\..\src\Services\Catalog\Infrastructure\Vendora.Services.Catalog.Infrastructure.csproj" />
@@ -28,6 +29,7 @@
     <ProjectReference Include="..\..\src\Services\Inventory\Api\Vendora.Services.Inventory.Api.csproj" />
     <ProjectReference Include="..\..\src\Services\Inventory\Infrastructure\Vendora.Services.Inventory.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Inventory\Worker\Vendora.Services.Inventory.Worker.csproj" />
+    <ProjectReference Include="..\..\src\Services\Ordering\Api\Vendora.Services.Ordering.Api.csproj" />
     <ProjectReference Include="..\..\src\Services\Ordering\Infrastructure\Vendora.Services.Ordering.Infrastructure.csproj" />
   </ItemGroup>
 

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.OpenApi;
 using Vendora.Services.Ordering.Api.Constants;
 using Vendora.Services.Ordering.Api.ExceptionHandlers;
+using Vendora.Services.Ordering.Infrastructure.Shipping;
 
 namespace Vendora.Services.Ordering.Api;
 
@@ -13,6 +14,7 @@ public static class DependencyInjection
             return services
                 .AddJwtBearerAuthentication(configuration)
                 .AddApplicationAuthorization()
+                .RequireShippingFees()
                 .AddVendoraProblemDetails()
                 .AddAuthorizationLogging()
                 .AddOpenApi(options =>
@@ -80,7 +82,21 @@ public static class DependencyInjection
                     policy.RequireAuthenticatedUser();
                     policy.RequireRole(RoleNames.Admin, RoleNames.Employee);
                 });
+
+                options.AddPolicy(AuthorizationPolicies.Customer, policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+                    policy.RequireRole(RoleNames.Customer);
+                });
             });
+            return services;
+        }
+
+        // Only here and not for the Worker, which shares the infrastructure but never prices an order.
+        private IServiceCollection RequireShippingFees()
+        {
+            services.AddOptions<ShippingOptions>().ValidateOnStart();
+
             return services;
         }
     }

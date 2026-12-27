@@ -1,3 +1,5 @@
+using Vendora.Services.Ordering.Application.Orders;
+
 namespace Vendora.Services.Ordering.Application;
 
 public static class DependencyInjection
@@ -8,6 +10,7 @@ public static class DependencyInjection
         {
             return services
                 .AddMediatRHandlers()
+                .AddScoped<CartPricer>()
                 .AddTimeProvider();
         }
         

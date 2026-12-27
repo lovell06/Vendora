@@ -106,17 +106,14 @@ public sealed class OrderTests
     }
 
     [Fact]
-    public void New_order_must_have_an_email_an_address_a_key_and_an_item()
+    public void New_order_must_have_an_email_an_address_and_a_key()
     {
         var address = Address().Value;
-        List<OrderItem> items = [Item(1, 1)];
+        var pricing = Pricing(0, Item(1, 1));
 
-        Assert.ThrowsAny<ArgumentException>(() => Order.Place(Customer, " ", address, PaymentMethod.Cod, "key", items, 0, "VND", PlacedAt));
-        Assert.ThrowsAny<ArgumentException>(() => Order.Place(Customer, "a@b.c", null!, PaymentMethod.Cod, "key", items, 0, "VND", PlacedAt));
-        Assert.ThrowsAny<ArgumentException>(() => Order.Place(Customer, "a@b.c", address, PaymentMethod.Cod, "", items, 0, "VND", PlacedAt));
-        Assert.ThrowsAny<ArgumentException>(() => Order.Place(Customer, "a@b.c", address, PaymentMethod.Cod, "key", items, -1, "VND", PlacedAt));
-        Assert.Equal("order.empty_items",
-            Order.Place(Customer, "a@b.c", address, PaymentMethod.Cod, "key", [], 0, "VND", PlacedAt).Error.Code);
+        Assert.ThrowsAny<ArgumentException>(() => Order.Place(Customer, " ", address, PaymentMethod.Cod, "key", pricing, PlacedAt));
+        Assert.ThrowsAny<ArgumentException>(() => Order.Place(Customer, "a@b.c", null!, PaymentMethod.Cod, "key", pricing, PlacedAt));
+        Assert.ThrowsAny<ArgumentException>(() => Order.Place(Customer, "a@b.c", address, PaymentMethod.Cod, "", pricing, PlacedAt));
     }
 
     [Fact]
@@ -137,14 +134,15 @@ public sealed class OrderTests
     }
 
     [Fact]
-    public void Two_legacy_orders_of_a_customer_have_different_keys()
+    public void Legacy_orders_have_no_shipping_fee_and_a_key_of_their_own()
     {
-        var first = Order.PlaceLegacy(Customer, [Item(1, 1)], "VND", PlacedAt).Value;
-        var second = Order.PlaceLegacy(Customer, [Item(1, 1)], "VND", PlacedAt).Value;
+        var first = Order.PlaceLegacy(Customer, Pricing(30_000, Item(2, 100)), PlacedAt);
+        var second = Order.PlaceLegacy(Customer, Pricing(30_000, Item(2, 100)), PlacedAt);
 
         Assert.NotEqual(first.IdempotencyKey, second.IdempotencyKey);
         Assert.All([first, second], order =>
         {
+            Assert.Equal((200m, 0m, 200m), (order.Subtotal, order.ShippingFee, order.Total));
             Assert.StartsWith("legacy-", order.IdempotencyKey);
             Assert.InRange(order.IdempotencyKey.Length, 1, Order.MaxIdempotencyKeyLength);
         });
@@ -161,7 +159,10 @@ public sealed class OrderTests
     }
 
     private static Order Place(PaymentMethod method, decimal shippingFee, params List<OrderItem> items) =>
-        Order.Place(Customer, "lan@example.test", Address().Value, method, "key-1", items, shippingFee, "VND", PlacedAt).Value;
+        Order.Place(Customer, "lan@example.test", Address().Value, method, "key-1", Pricing(shippingFee, [.. items]), PlacedAt);
+
+    private static OrderPricing Pricing(decimal shippingFee, params OrderItem[] items) =>
+        OrderPricing.Calculate(items, new ShippingFeePolicy(shippingFee, freeThreshold: decimal.MaxValue)).Value;
 
     private static OrderItem Item(int quantity, decimal price) =>
         OrderItem.Create(1, 2, "SKU", "Phone", "Black", quantity, price).Value;

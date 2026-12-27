@@ -7,6 +7,8 @@ services:
       - composes/shared/environments/aspnetcore.env
       - composes/ordering/environments/jwt.env
       - composes/ordering/environments/services.env
+    environment:
+      Services__Identity__BaseAddress: http://identity-api:8080/
     secrets:
       - source: ordering_connection_string
         target: ConnectionStrings__Postgres
@@ -31,6 +33,8 @@ services:
       catalog-api: 
         condition: service_healthy
       cart-api:
+        condition: service_healthy
+      identity-api:
         condition: service_healthy
 
 secrets:

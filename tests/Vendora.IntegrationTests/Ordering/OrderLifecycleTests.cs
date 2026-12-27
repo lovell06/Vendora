@@ -31,7 +31,9 @@ public sealed class OrderLifecycleTests(PostgresServer postgres) : IAsyncLifetim
             ["ConnectionStrings:Postgres"] = await postgres.CreateDatabaseAsync(Ct),
             ["Services:Catalog:BaseAddress"] = "http://localhost",
             ["Services:Inventory:BaseAddress"] = "http://localhost",
-            ["Services:Cart:BaseAddress"] = "http://localhost"
+            ["Services:Cart:BaseAddress"] = "http://localhost",
+            ["Shipping:FlatFee"] = "30000",
+            ["Shipping:FreeThreshold"] = "500000"
         };
 
         _services = new ServiceCollection()
@@ -127,8 +129,10 @@ public sealed class OrderLifecycleTests(PostgresServer postgres) : IAsyncLifetim
     private static Order NewOrder(Guid userId, string key) => Order.Place(
         userId, "lan@example.test",
         ShippingAddress.Create("Lan", "0901234567", "Đà Nẵng", null, "Hải Châu", "2 Bạch Đằng", null).Value,
-        PaymentMethod.Vnpay, key, [OrderItem.Create(1, 7, "SKU", "Phone", "Black", 2, 100_000).Value],
-        shippingFee: 30_000, "VND", DateTimeOffset.UnixEpoch).Value;
+        PaymentMethod.Vnpay, key,
+        OrderPricing.Calculate(
+            [OrderItem.Create(1, 7, "SKU", "Phone", "Black", 2, 100_000).Value], new ShippingFeePolicy(30_000, 500_000)).Value,
+        DateTimeOffset.UnixEpoch);
 
     private async Task<Result> SendAsync(ICommand command)
     {

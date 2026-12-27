@@ -9,7 +9,8 @@ public static class DependencyInjection
             return services
                 .AddCartServiceClient(configuration)
                 .AddCatalogServiceClient(configuration)
-                .AddInventoryServiceClient(configuration);
+                .AddInventoryServiceClient(configuration)
+                .AddIdentityServiceClient(configuration);
         }
 
         private IServiceCollection AddCartServiceClient(IConfiguration configuration)
@@ -46,6 +47,20 @@ public static class DependencyInjection
                 client.BaseAddress = new Uri(
                     configuration["Services:Inventory:BaseAddress"]
                     ?? throw new InvalidOperationException("Missing Services:Inventory:BaseAddress Configuration."));
+
+                client.Timeout = TimeSpan.FromSeconds(5);
+            });
+
+            return services;
+        }
+
+        private IServiceCollection AddIdentityServiceClient(IConfiguration configuration)
+        {
+            services.AddHttpClient<IIdentityServiceClient, HttpIdentityServiceClient>(client =>
+            {
+                client.BaseAddress = new Uri(
+                    configuration["Services:Identity:BaseAddress"]
+                    ?? throw new InvalidOperationException("Missing Services:Identity:BaseAddress Configuration."));
 
                 client.Timeout = TimeSpan.FromSeconds(5);
             });
