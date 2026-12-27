@@ -40,7 +40,7 @@ Choose PostgreSQL and RabbitMQ credentials, then use matching values in the corr
 | `catalog/environments/azureblob.env` | `ConnectionStrings__AzureBlobStorage` pointing at Azurite, for example `DefaultEndpointsProtocol=http;AccountName=<account_name>;AccountKey=<base64_key>;BlobEndpoint=http://object-storage:10000/<account_name>;` |
 | `catalog/environments/services.env` | `Services__Inventory__BaseAddress=http://inventory-api:8080/` |
 | `cart/environments/services.env` | `Services__Catalog__BaseAddress=http://catalog-api:8080/` |
-| `ordering/environments/services.env` | `Services__Cart__BaseAddress=http://cart-api:8080/`, `Services__Catalog__BaseAddress=http://catalog-api:8080/`, `Services__Inventory__BaseAddress=http://inventory-api:8080/` |
+| `ordering/environments/services.env` | `Services__Cart__BaseAddress=http://cart-api:8080/`, `Services__Catalog__BaseAddress=http://catalog-api:8080/`, `Services__Inventory__BaseAddress=http://inventory-api:8080/`. Optional: `Shipping__FlatFee` and `Shipping__FreeThreshold` in VND, in place of the sample 30000 and 500000. [ordering/api.yaml](ordering/api.yaml) already sets the address of Identity |
 
 Exchange, queue names, and routing keys live in `src/Contracts/Messaging`. Each consuming worker declares a durable **quorum** queue and binds it to the `vendora.events` topic exchange for every event type it has a handler for, so no binding-key configuration is needed. The `rabbitmq.consumer.keys.env` files used before 2026-12-06 are no longer loaded and can be deleted.
 
@@ -59,7 +59,7 @@ Catalog, Identity, and Ordering workers publish from their outbox. Outbox and in
 | Worker | File not loaded | Keys needed when using the clients |
 | --- | --- | --- |
 | Cart | `cart/environments/services.env` | `Services__Catalog__BaseAddress` |
-| Ordering | `ordering/environments/services.env` | `Services__Cart__BaseAddress`, `Services__Catalog__BaseAddress`, `Services__Inventory__BaseAddress` |
+| Ordering | `ordering/environments/services.env` | `Services__Cart__BaseAddress`, `Services__Catalog__BaseAddress`, `Services__Inventory__BaseAddress`, `Services__Identity__BaseAddress` |
 
 For workflows using these clients, provide the keys through an environment file already loaded by the worker or adjust its `env_file` configuration. This requires configuration changes beyond starting the existing files; running containers alone does not establish that all business workflows work.
 

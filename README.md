@@ -120,11 +120,14 @@ Placing an order reads the selected cart items, takes current prices from Catalo
 
 | Action | Request | Who | Stock | Event |
 | --- | --- | --- | --- | --- |
-| Place | `POST /api/orders/place` | Signed-in user | Reserved | `ordering.order-placed` |
+| Quote | `POST /api/orders/quote` | Customer | Unchanged | None |
+| Place | `POST /api/orders/place` | Customer | Reserved | `ordering.order-placed` |
 | Prepare, deliver, complete | `POST /api/orders/prepare`, `/deliver`, `/complete` | Staff | Unchanged | None |
 | Cancel | `POST /api/orders/cancel` | The customer who placed it | Released | `ordering.order-cancelled` |
 
 An order can only move along the arrows above; asking for a step it cannot take, or has already taken, returns 409. Every change adds one line to `order_status_history` with who made it, or no one when the system did. The order also keeps its own subtotal, shipping fee and total. `AwaitingPayment` and `Returned` exist in the code, but nothing sets them yet.
+
+A quote returns the selected cart items at current prices with the subtotal, shipping fee and total. The fee is the same for every address and is waived when the subtotal reaches a threshold. Both amounts are samples until you set your own: `Shipping:FlatFee` (30,000 VND) and `Shipping:FreeThreshold` (500,000 VND) in Ordering's [`appsettings.json`](src/Services/Ordering/Api/appsettings.json), or `Shipping__FlatFee` and `Shipping__FreeThreshold` in the environment. Ordering reads them when it starts, and does not start if one is missing or negative. Quoting and placing use the same calculation and refuse items that are no longer for sale, but the current checkout does not charge the fee yet, because the cart does not show it.
 
 ## API
 
@@ -138,7 +141,7 @@ All requests go through the Gateway at `http://localhost:8080`.
 | `/api/categories` | Catalog | Browse categories; create, update, delete, restore | Reading is public; changes need Admin |
 | `/api/carts` | Cart | List, add, update, and remove items | Customer |
 | `/api/inventory-items` | Inventory | Check availability, reserve; find items by SKU or low stock, adjust stock, and read the adjustment history | Availability is public; reserving needs a signed-in user; the rest needs Admin |
-| `/api/orders` | Ordering | Place, view, and cancel; prepare, deliver, complete | Signed-in user; lifecycle steps need staff |
+| `/api/orders` | Ordering | Quote, place, view, and cancel; prepare, deliver, complete | Quoting and placing need a Customer, viewing and cancelling a signed-in user; lifecycle steps need staff |
 | `/media` | Azurite | Product images, in Development | Public |
 
 Errors use `application/problem+json` (RFC 9457). Use `code` in client logic and `traceId` to find the request in the logs:
