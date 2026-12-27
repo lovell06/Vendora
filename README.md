@@ -69,7 +69,9 @@ Access tokens are JWTs signed by Identity with an RSA private key; the Gateway a
 
 Identity keeps sign-in data (email, password hash, role, status) in `accounts` and the profile (name, phone number) in `users`. A user shares its id with its account, and that id is the token's `sub` claim and the user id stored by the other services.
 
-`Order` and `InventoryItem` use PostgreSQL `xmin` for optimistic concurrency.
+`Order`, `InventoryItem`, and `StockReservation` use PostgreSQL `xmin` for optimistic concurrency.
+
+Inventory accepts one reservation per order at `POST /internal/reservations`. Repeating the same request holds stock only once. The Worker releases it once on `ordering.order-cancelled` or `ordering.order-rejected`. For orders without a reservation record, cancellation still releases the items listed in the event.
 
 ### Product photos
 
@@ -197,14 +199,14 @@ Checked against the source on 2026-12-24.
 
 | Area | Gap |
 | --- | --- |
-| Reservations | Any signed-in user can call `/api/inventory-items/reserve`; there is no service-to-service policy |
+| Reservations | Ordering still uses `/api/inventory-items/reserve`, which any signed-in user can call. It does not use the internal endpoint or publish `ordering.order-rejected` yet |
 | Placing orders | Stock is reserved over HTTP inside the Ordering transaction, with no compensation or idempotency key. A timeout after a successful reservation leaves stock reserved |
 | Rejected orders | When a reservation fails, the transaction is rolled back, so the `Rejected` order is never stored |
 | Completing orders | Nothing calls `InventoryItem.Commit`, so completing an order does not reduce on-hand stock and its reservation is never cleared |
 | Payment | There is no payment step; `PaidAt` is never set |
 | Sessions | Sign-in returns a refresh token, but no endpoint accepts it. Sessions end when the access token expires, after 60 minutes by default |
 | Gateway routes | All routes are in `appsettings.Development.json`, and `/media` hard-codes the Azurite account `catalogdevaccount` |
-| Tests | Tests cover sign-in, email rules, adding to the cart, message cleanup, and migrations. Everything else is untested |
+| Tests | Tests cover sign-in, email rules, cart additions, stock reservations and releases, message cleanup, and migrations. Order placement still lacks an end-to-end test |
 
 ## Guides
 
