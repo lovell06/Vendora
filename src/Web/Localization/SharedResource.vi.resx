@@ -421,6 +421,7 @@
   <data name="This SKU is already in use" xml:space="preserve"><value>SKU này đã được dùng</value></data>
   <data name="This product has been deleted" xml:space="preserve"><value>Sản phẩm này đã bị xoá</value></data>
   <data name="This product is no longer for sale." xml:space="preserve"><value>Sản phẩm này không còn bán.</value></data>
+  <data name="Some items are no longer for sale." xml:space="preserve"><value>Một số món không còn bán.</value></data>
   <data name="Try another SKU, or show everything." xml:space="preserve"><value>Thử SKU khác hoặc xem tất cả.</value></data>
   <data name="Try another word or category." xml:space="preserve"><value>Thử từ khóa hoặc danh mục khác.</value></data>
   <data name="Turn off to hide the product from customers." xml:space="preserve"><value>Tắt để ẩn sản phẩm khỏi khách.</value></data>

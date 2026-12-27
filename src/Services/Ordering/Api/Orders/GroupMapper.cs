@@ -5,6 +5,7 @@ using Vendora.Services.Ordering.Api.Orders.Get;
 using Vendora.Services.Ordering.Api.Orders.List;
 using Vendora.Services.Ordering.Api.Orders.Place;
 using Vendora.Services.Ordering.Api.Orders.Prepare;
+using Vendora.Services.Ordering.Api.Orders.Quote;
 
 namespace Vendora.Services.Ordering.Api.Orders;
 
@@ -15,6 +16,7 @@ public static class GroupMapper
         public void MapOrderingEndpoints()
         {
             var orders = api.MapGroup("/orders").WithTags("Orders");
+            orders.MapQuoteOrderEndpoint();
             orders.MapPlaceOrderEndpoint();
             orders.MapGetOrderEndpoint();
             orders.MapListOrdersEndpoint();

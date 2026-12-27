@@ -50,61 +50,46 @@ public class Order
     {
     }
 
-    public static Result<Order> Place(
+    public static Order Place(
         Guid userId,
         string customerEmail,
         ShippingAddress shippingAddress,
         PaymentMethod paymentMethod,
         string idempotencyKey,
-        List<OrderItem> items,
-        decimal shippingFee,
-        string currency,
+        OrderPricing pricing,
         DateTimeOffset createdAt)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(customerEmail);
         ArgumentNullException.ThrowIfNull(shippingAddress);
         ArgumentException.ThrowIfNullOrWhiteSpace(idempotencyKey);
-        ArgumentOutOfRangeException.ThrowIfNegative(shippingFee);
 
-        return Create(
-            userId, customerEmail, shippingAddress, paymentMethod, idempotencyKey, items, shippingFee, currency, createdAt);
+        return Create(userId, customerEmail, shippingAddress, paymentMethod, idempotencyKey, pricing, createdAt);
     }
 
-    // For the current checkout, which does not ask for an address yet. Goes away when it does.
-    public static Result<Order> PlaceLegacy(
-        Guid userId,
-        List<OrderItem> items,
-        string currency,
-        DateTimeOffset createdAt)
+    // For the current checkout, which does not ask for an address or show a shipping fee yet. Goes away when it does.
+    public static Order PlaceLegacy(Guid userId, OrderPricing pricing, DateTimeOffset createdAt)
     {
+        var withoutShippingFee = OrderPricing.Calculate(pricing.Items, new ShippingFeePolicy(0, 0)).Value;
+
         return Create(
             userId,
             customerEmail: null,
             shippingAddress: null,
             PaymentMethod.Cod,
             idempotencyKey: $"{LegacyIdempotencyKeyPrefix}{Guid.CreateVersion7():N}",
-            items,
-            shippingFee: 0,
-            currency,
+            withoutShippingFee,
             createdAt);
     }
 
-    private static Result<Order> Create(
+    private static Order Create(
         Guid userId,
         string? customerEmail,
         ShippingAddress? shippingAddress,
         PaymentMethod paymentMethod,
         string idempotencyKey,
-        List<OrderItem> items,
-        decimal shippingFee,
-        string currency,
+        OrderPricing pricing,
         DateTimeOffset createdAt)
     {
-        if (items.Count == 0)
-            return Result<Order>.Failure(OrderErrors.EmptyItems);
-
-        var subtotal = items.Sum(item => item.SubTotal);
-
         var order = new Order
         {
             Id = 0,
@@ -113,14 +98,14 @@ public class Order
             Status = OrderStatus.Pending,
             CustomerEmail = customerEmail,
             ShippingAddress = shippingAddress,
-            Subtotal = subtotal,
-            ShippingFee = shippingFee,
-            Total = subtotal + shippingFee,
-            Currency = currency,
+            Subtotal = pricing.Subtotal,
+            ShippingFee = pricing.ShippingFee,
+            Total = pricing.Total,
+            Currency = pricing.Currency,
             PaymentMethod = paymentMethod,
             PaymentStatus = PaymentStatus.Unpaid,
             CreatedAt = createdAt,
-            _items = items
+            _items = [.. pricing.Items]
         };
 
         order._statusHistory.Add(new OrderStatusChange
@@ -131,7 +116,7 @@ public class Order
             OccurredAt = createdAt
         });
 
-        return Result<Order>.Success(order);
+        return order;
     }
 
     public Result Confirm(DateTimeOffset confirmedAt) =>

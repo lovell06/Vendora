@@ -1,3 +1,5 @@
+using Vendora.Services.Ordering.Api.Constants;
+
 namespace Vendora.Services.Ordering.Api.Orders.Place;
 
 public static class PlaceOrderEndpoint
@@ -7,7 +9,7 @@ public static class PlaceOrderEndpoint
         public void MapPlaceOrderEndpoint()
         {
             orders.MapPost(PlaceOrderRequest.Pattern, Handle)
-                .RequireAuthorization();
+                .RequireAuthorization(AuthorizationPolicies.Customer);
         }
     }
 
