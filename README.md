@@ -124,6 +124,8 @@ Placing an order reads the selected cart items, takes current prices from Catalo
 | Prepare, deliver, complete | `POST /api/orders/prepare`, `/deliver`, `/complete` | Staff | Unchanged | None |
 | Cancel | `POST /api/orders/cancel` | The customer who placed it | Released | `ordering.order-cancelled` |
 
+An order can only move along the arrows above; asking for a step it cannot take, or has already taken, returns 409. Every change adds one line to `order_status_history` with who made it, or no one when the system did. The order also keeps its own subtotal, shipping fee and total. `AwaitingPayment` and `Returned` exist in the code, but nothing sets them yet.
+
 ## API
 
 All requests go through the Gateway at `http://localhost:8080`.
@@ -201,9 +203,10 @@ Checked against the source on 2026-12-24.
 | --- | --- |
 | Reservations | Ordering still uses `/api/inventory-items/reserve`, which any signed-in user can call. It does not use the internal endpoint or publish `ordering.order-rejected` yet |
 | Placing orders | Stock is reserved over HTTP inside the Ordering transaction, with no compensation or idempotency key. A timeout after a successful reservation leaves stock reserved |
+| Order details | Orders have room for a delivery address, email, shipping fee and idempotency key, but placing an order does not fill them in yet |
 | Rejected orders | When a reservation fails, the transaction is rolled back, so the `Rejected` order is never stored |
 | Completing orders | Nothing calls `InventoryItem.Commit`, so completing an order does not reduce on-hand stock and its reservation is never cleared |
-| Payment | There is no payment step; `PaidAt` is never set |
+| Payment | There is no payment step. An order counts as paid in cash when staff complete it |
 | Sessions | Sign-in returns a refresh token, but no endpoint accepts it. Sessions end when the access token expires, after 60 minutes by default |
 | Gateway routes | All routes are in `appsettings.Development.json`, and `/media` hard-codes the Azurite account `catalogdevaccount` |
 | Tests | Tests cover sign-in, email rules, cart additions, stock reservations and releases, message cleanup, and migrations. Order placement still lacks an end-to-end test |

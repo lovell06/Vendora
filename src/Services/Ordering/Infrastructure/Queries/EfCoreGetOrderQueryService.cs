@@ -12,7 +12,7 @@ public sealed class EfCoreGetOrderQueryService(ApplicationDbContext context) : G
                 o.Id,
                 o.Status.ToString(),
                 o.Currency,
-                o.TotalAmount,
+                o.Total,
                 o.CreatedAt,
                 o.Items.Select(i => new GetOrder.OrderItemDto(
                     i.ProductId,

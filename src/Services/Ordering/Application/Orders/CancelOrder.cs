@@ -30,7 +30,7 @@ public static class CancelOrder
             if (order is null || order.UserId != cmd.UserId)
                 return Result.Failure(Errors.OrderNotFound);
 
-            var cancelOrderResult = order.Cancel(utcNow);
+            var cancelOrderResult = order.Cancel(cmd.UserId, utcNow);
 
             if (cancelOrderResult.IsFailure)
                 return Result.Failure(cancelOrderResult.Error);
