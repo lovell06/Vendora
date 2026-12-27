@@ -37,7 +37,7 @@ public sealed class OrderLifecycleTests(PostgresServer postgres) : IAsyncLifetim
         Assert.True((await SendAsync(new PrepareOrder.Command(id, Staff))).IsSuccess);
         Assert.Equal("order.cannot_prepare", (await SendAsync(new PrepareOrder.Command(id, Staff))).Error.Code);
         Assert.True((await SendAsync(new DeliverOrder.Command(id, Staff))).IsSuccess);
-        Assert.Equal("order.cannot_cancel", (await SendAsync(new CancelOrder.Command(Customer, id))).Error.Code);
+        Assert.Equal("order.cannot_cancel", (await SendAsync(new CancelOrder.Command(Customer, id, null))).Error.Code);
         Assert.True((await SendAsync(new CompleteOrder.Command(id, Staff))).IsSuccess);
 
         var order = await ReadOrderAsync();
@@ -70,7 +70,7 @@ public sealed class OrderLifecycleTests(PostgresServer postgres) : IAsyncLifetim
         await WithDatabaseAsync(async first =>
         {
             var seenByStaff = await first.Orders.SingleAsync(o => o.Id == id, Ct);
-            Assert.True((await SendAsync(new CancelOrder.Command(Customer, id))).IsSuccess);
+            Assert.True((await SendAsync(new CancelOrder.Command(Customer, id, null))).IsSuccess);
 
             Assert.True(seenByStaff.Prepare(Staff, DateTimeOffset.UtcNow).IsSuccess);
             await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => first.SaveChangesAsync(Ct));

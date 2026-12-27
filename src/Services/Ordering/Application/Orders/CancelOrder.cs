@@ -2,7 +2,7 @@ namespace Vendora.Services.Ordering.Application.Orders;
 
 public static class CancelOrder
 {
-    public sealed record Command(Guid UserId, long OrderId) : ICommand;
+    public sealed record Command(Guid UserId, long OrderId, string? Reason) : ICommand;
 
     public static class Errors
     {
@@ -30,7 +30,7 @@ public static class CancelOrder
             if (order is null || order.UserId != cmd.UserId)
                 return Result.Failure(Errors.OrderNotFound);
 
-            var cancelOrderResult = order.Cancel(cmd.UserId, utcNow);
+            var cancelOrderResult = order.CancelByCustomer(cmd.Reason, utcNow);
 
             if (cancelOrderResult.IsFailure)
                 return Result.Failure(cancelOrderResult.Error);
@@ -41,6 +41,8 @@ public static class CancelOrder
                 OccurredAt = utcNow,
                 OrderId = order.Id,
                 UserId = order.UserId,
+                Reason = order.CancelReason,
+                CancelledBy = OrderCancelledBy.Customer,
                 CancelledOrderItems = [.. order.Items.Select(i => new CancelledOrderItemDto
                 {
                     ProductVariantId = i.VariantId, 

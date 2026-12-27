@@ -57,4 +57,11 @@ public static class OrderErrors
         Message = "The order cannot be cancelled in its current status.",
         Type = ErrorType.Conflict
     };
+
+    public static readonly Error CancelReasonTooLong = new()
+    {
+        Code = "order.cancel_reason_too_long",
+        Message = $"The reason cannot be longer than {Order.MaxCancelReasonLength} characters.",
+        Type = ErrorType.Validation
+    };
 }
