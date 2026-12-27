@@ -179,11 +179,18 @@ internal sealed class OrderingApi : IAsyncDisposable
             productVariantIds, shippingAddressId = AddressId, paymentMethod = paymentMethod ?? "Cod", expectedTotal, note
         }, key, customer, role, ct);
 
-    public async Task<HttpResponseMessage> PostAsync(
-        string url, object body, string? key = null, Guid? customer = null, string? role = "Customer", CancellationToken? ct = null)
+    public Task<HttpResponseMessage> PostAsync(
+        string url, object body, string? key = null, Guid? customer = null, string? role = "Customer", CancellationToken? ct = null) =>
+        SendAsync(HttpMethod.Post, url, JsonContent.Create(body), key, customer, role, ct);
+
+    public Task<HttpResponseMessage> GetAsync(string url, Guid? customer = null, string? role = "Customer") =>
+        SendAsync(HttpMethod.Get, url, content: null, key: null, customer, role, ct: null);
+
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpMethod method, string url, HttpContent? content, string? key, Guid? customer, string? role, CancellationToken? ct)
     {
         using var client = _app.GetTestClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = JsonContent.Create(body) };
+        using var request = new HttpRequestMessage(method, url) { Content = content };
         if (role is not null)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken(customer ?? Customer, role));
         if (key is not null)

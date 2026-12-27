@@ -57,8 +57,8 @@ public sealed class OrderLifecycleTests(PostgresServer postgres) : IAsyncLifetim
 
         await using var scope = _api.Services.CreateAsyncScope();
         var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-        Assert.Equal(30_300m, (await sender.Send(new GetOrder.Query(Customer, id), Ct)).Value.Order.TotalAmount);
-        Assert.Equal(30_300m, Assert.Single((await sender.Send(new ListOrders.Query(Customer, 1, 10), Ct)).Value.Items).TotalAmount);
+        Assert.Equal(30_300m, (await sender.Send(new GetOrder.Query(Customer, id), Ct)).Value.Order.Total);
+        Assert.Equal(30_300m, Assert.Single((await sender.Send(new ListOrders.Query(Customer, 1, 10), Ct)).Value.Items).Total);
     }
 
     [Fact]

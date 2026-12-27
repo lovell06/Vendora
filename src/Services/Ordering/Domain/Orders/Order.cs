@@ -118,10 +118,9 @@ public class Order
         return result;
     }
 
-    // Once staff prepare the order, only the store may still cancel it.
     public Result CancelByCustomer(string? reason, DateTimeOffset cancelledAt)
     {
-        if (Status is not (OrderStatus.AwaitingPayment or OrderStatus.Confirmed))
+        if (!Status.CanBeCancelledByCustomer())
             return Result.Failure(OrderErrors.CannotCancel);
 
         reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();

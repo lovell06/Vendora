@@ -9,8 +9,11 @@ public sealed class ListOrdersRequest
     public int Page { get; init; }
     public int Size { get; init; }
 
+    // Can be repeated to read orders in any of several statuses.
+    public string[]? Status { get; init; }
+
     public ListOrders.Query ToQuery(Guid userId)
     {
-        return new ListOrders.Query(userId, Page, Size);
+        return new ListOrders.Query(userId, Page, Size, Status);
     }
 }
