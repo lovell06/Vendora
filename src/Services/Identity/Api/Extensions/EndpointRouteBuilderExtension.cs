@@ -1,3 +1,4 @@
+using Vendora.Services.Identity.Api.Addresses;
 using Vendora.Services.Identity.Api.Users;
 
 namespace Vendora.Services.Identity.Api.Extensions;
@@ -13,6 +14,7 @@ public static class EndpointRouteBuilderExtension
 
         api.MapAuth();
         api.MapUserEndpoints();
+        api.MapAddressEndpoints();
 
         return app;
     }

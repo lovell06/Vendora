@@ -13,6 +13,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .WithOne()
             .HasForeignKey<User>(user => user.Id)
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasMany(user => user.Addresses)
+            .WithOne()
+            .HasForeignKey(address => address.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         /*
          * Field configuring
