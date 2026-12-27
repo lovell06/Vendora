@@ -31,6 +31,7 @@
     <ProjectReference Include="..\..\src\Services\Inventory\Worker\Vendora.Services.Inventory.Worker.csproj" />
     <ProjectReference Include="..\..\src\Services\Ordering\Api\Vendora.Services.Ordering.Api.csproj" />
     <ProjectReference Include="..\..\src\Services\Ordering\Infrastructure\Vendora.Services.Ordering.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Services\Ordering\Worker\Vendora.Services.Ordering.Worker.csproj" />
   </ItemGroup>
 
 </Project>

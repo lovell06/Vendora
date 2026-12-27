@@ -118,13 +118,18 @@ Both patterns live in [`BuildingBlocks/Messaging.EfCore`](src/BuildingBlocks/Mes
 
 To place a cash-on-delivery order, send an `Idempotency-Key` header and a body with `productVariantIds`, `shippingAddressId`, `paymentMethod` (`Cod`), `expectedTotal` and an optional `note`. Ordering copies the customer's address from Identity, prices the cart again and returns 409 if the total has changed. It saves a `Pending` order with the customer's email before asking Inventory to reserve stock by order ID.
 
-A successful reservation confirms the order and returns 201 with its location. A failed reservation leaves a `Rejected` order with the reason in its history. Reusing the same key for the same customer returns 200 with the existing order in any status, even after Cart removes the items. Staff are users with the `Admin` or `Employee` role.
+A successful reservation confirms the order and returns 201 with its location. A failed reservation leaves a `Rejected` order with the reason in its history. Reusing the same key for the same customer returns 200 with the existing order in any status, even after Cart removes the items.
+
+If Ordering stops before it saves the result, the order stays `Pending`. The Ordering Worker rejects such orders two minutes after they were placed, with the reason `placing_order.timed_out`. Set `OrderExpiry:PendingAfter` in its [`appsettings.json`](src/Services/Ordering/Worker/appsettings.json), or `OrderExpiry__PendingAfter` in the environment, to change the time; it cannot be less than 30 seconds. Several Workers can look at the same time: each order is closed once.
+
+Staff are users with the `Admin` or `Employee` role.
 
 | Action | Request | Who | Stock | Event |
 | --- | --- | --- | --- | --- |
 | Quote | `POST /api/orders/quote` | Customer | Unchanged | None |
 | Place, confirmed | `POST /api/orders/place` | Customer | Reserved | `ordering.order-placed`, `ordering.order-confirmed` |
 | Place, rejected | `POST /api/orders/place` | Customer | Any reservation released by the Inventory Worker | `ordering.order-rejected` |
+| Placing never finished | None, the Ordering Worker looks every minute | System | Any reservation released by the Inventory Worker | `ordering.order-rejected` |
 | Prepare, deliver, complete | `POST /api/orders/prepare`, `/deliver`, `/complete` | Staff | Unchanged | None |
 | Cancel | `POST /api/orders/cancel` | The customer who placed it, before staff prepare it | Released | `ordering.order-cancelled` |
 
