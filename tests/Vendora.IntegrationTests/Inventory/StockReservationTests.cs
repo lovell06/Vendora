@@ -252,6 +252,20 @@ public sealed class StockReservationTests(PostgresServer postgres) : IAsyncLifet
     }
 
     [Fact]
+    public async Task Rejection_of_an_order_that_never_held_stock_closes_it()
+    {
+        await StockAsync(10, 3);
+
+        await DispatchAsync("ordering.order-rejected",
+            new { Id = Guid.NewGuid(), OccurredAt = DateTimeOffset.UnixEpoch, OrderId = 1, Reason = "placing_order.timed_out" });
+
+        await using var context = NewContext();
+        Assert.Equal(StockReservationStatus.Released, (await context.StockReservations.SingleAsync(Ct)).Status);
+        Assert.Equal("stock_reservation.closed", (await ReserveAsync(1, [new(10, 2)])).Error.Code);
+        await AssertReservedAsync(0);
+    }
+
+    [Fact]
     public async Task A_failed_release_throws_so_the_inbox_can_retry_the_whole_order()
     {
         await StockAsync(10, 3);

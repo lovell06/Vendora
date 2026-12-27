@@ -41,6 +41,27 @@ public sealed class EfCoreOrderRepository(ApplicationDbContext context) : IOrder
             .SingleOrDefaultAsync(o => o.Id == orderId, ct);
     }
 
+    public async Task<Order?> TryGetForUpdateAsync(long orderId, CancellationToken ct)
+    {
+        // Lock first, then read: EF Core gets the address column names wrong when a raw query returns the order.
+        var locked = await context.Database
+            .SqlQuery<long>($"SELECT id FROM orders WHERE id = {orderId} FOR UPDATE SKIP LOCKED")
+            .ToListAsync(ct);
+
+        return locked is [] ? null : await GetAsync(orderId, ct);
+    }
+
+    public Task<List<long>> ListIdsAsync(
+        OrderStatus status, DateTimeOffset createdBefore, long afterId, int limit, CancellationToken ct)
+    {
+        return context.Orders
+            .Where(o => o.Status == status && o.CreatedAt < createdBefore && o.Id > afterId)
+            .OrderBy(o => o.Id)
+            .Select(o => o.Id)
+            .Take(limit)
+            .ToListAsync(ct);
+    }
+
     public async Task<List<Order>> ListAsync(CancellationToken ct)
     {
         return await context.Orders.ToListAsync(ct);
