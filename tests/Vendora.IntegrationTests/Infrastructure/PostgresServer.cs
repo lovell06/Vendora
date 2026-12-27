@@ -27,6 +27,13 @@ public sealed class PostgresServer : IAsyncLifetime
         command.CommandText = $"CREATE DATABASE {name}";
         await command.ExecuteNonQueryAsync(ct);
 
-        return new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = name }.ConnectionString;
+        // Each database has its own pool, and a pool keeps idle connections for five minutes by default.
+        // Those of finished tests would add up to the server's limit of 100, so let go of them at once.
+        return new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+        {
+            Database = name,
+            ConnectionIdleLifetime = 1,
+            ConnectionPruningInterval = 1
+        }.ConnectionString;
     }
 }
