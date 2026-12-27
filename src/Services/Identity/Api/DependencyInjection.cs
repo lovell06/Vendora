@@ -89,6 +89,12 @@ public static class DependencyInjection
                     policy.RequireAuthenticatedUser();
                     policy.RequireRole(RoleNames.Admin);
                 });
+
+                options.AddPolicy(AuthorizationPolicies.Customer, policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+                    policy.RequireRole(RoleNames.Customer);
+                });
             });
             return services;
         }

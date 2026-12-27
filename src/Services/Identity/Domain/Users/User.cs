@@ -6,12 +6,16 @@ namespace Vendora.Services.Identity.Domain.Users;
 public class User
 {
     public const int MaxFullNameLength = 256;
+    public const int MaxAddresses = 10;
 
     public Guid Id { get; init; }
     public string FullName { get; private set; } = string.Empty;
     public PhoneNumber PhoneNumber { get; private set; } = null!;
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }
+
+    private readonly List<UserAddress> _addresses = [];
+    public IReadOnlyList<UserAddress> Addresses => _addresses;
 
     private User()
     {
@@ -94,4 +98,69 @@ public class User
 
         return Result.Success();
     }
+
+    // The first address becomes the default one.
+    public Result<UserAddress> AddAddress(AddressDetails details, DateTimeOffset createdAt)
+    {
+        var current = CurrentAddresses().ToList();
+
+        if (current.Count >= MaxAddresses)
+            return Result<UserAddress>.Failure(AddressErrors.LimitReached);
+
+        var address = UserAddress.Create(Id, details, isDefault: current.Count == 0, createdAt);
+
+        _addresses.Add(address);
+
+        return Result<UserAddress>.Success(address);
+    }
+
+    public Result UpdateAddress(Guid addressId, AddressDetails details, DateTimeOffset updatedAt)
+    {
+        if (FindAddress(addressId) is not { } address)
+            return Result.Failure(AddressErrors.NotFound);
+
+        address.ChangeDetails(details, updatedAt);
+
+        return Result.Success();
+    }
+
+    public Result SetDefaultAddress(Guid addressId, DateTimeOffset updatedAt)
+    {
+        if (FindAddress(addressId) is not { } address)
+            return Result.Failure(AddressErrors.NotFound);
+
+        if (address.IsDefault)
+            return Result.Success();
+
+        CurrentAddresses().SingleOrDefault(other => other.IsDefault)?.SetDefault(false, updatedAt);
+        address.SetDefault(true, updatedAt);
+
+        return Result.Success();
+    }
+
+    // When the default address goes, the newest of the others takes its place.
+    public Result RemoveAddress(Guid addressId, DateTimeOffset deletedAt)
+    {
+        if (FindAddress(addressId) is not { } address)
+            return Result.Failure(AddressErrors.NotFound);
+
+        var wasDefault = address.IsDefault;
+        address.Delete(deletedAt);
+
+        if (wasDefault)
+        {
+            CurrentAddresses()
+                .OrderByDescending(other => other.CreatedAt)
+                .ThenByDescending(other => other.Id)
+                .FirstOrDefault()
+                ?.SetDefault(true, deletedAt);
+        }
+
+        return Result.Success();
+    }
+
+    private UserAddress? FindAddress(Guid addressId) =>
+        CurrentAddresses().SingleOrDefault(address => address.Id == addressId);
+
+    private IEnumerable<UserAddress> CurrentAddresses() => _addresses.Where(address => !address.IsDeleted);
 }
