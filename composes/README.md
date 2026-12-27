@@ -82,6 +82,12 @@ docker compose stop identity-worker identity-api
 docker compose up -d --build identity-api identity-worker
 ```
 
+**Ordering gained a second migration on 2026-12-27.** `ExtendOrders` adds columns to `orders`, fills them in for existing orders, and creates `order_status_history`. It keeps existing orders and their amounts, so do not remove the volumes for it. The previous version cannot place orders on the new schema, so back up the database first if you may need to go back:
+
+```sh
+docker compose exec postgres sh -c 'pg_dump -U "$POSTGRES_USER" <ordering_database>' > ordering-backup.sql
+```
+
 If you do not have an RSA key pair, install OpenSSL to run the following commands. Generate keys only when none exist; these commands write to the destination paths:
 
 ```sh
