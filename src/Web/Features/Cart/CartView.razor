@@ -2,7 +2,6 @@
 @implements IDisposable
 @inject CartState Cart
 @inject ISnackbar Snackbar
-@inject IDialogService DialogService
 @inject IJSRuntime JS
 
 <div class="cart-view cart-view--@(Mode == CartViewMode.Overlay ? "overlay" : "page")">
@@ -56,7 +55,7 @@
     @if (Cart.Lines.Count > 0)
     {
         <div class="cart-view__summary @(Mode == CartViewMode.Page ? "card page-bar" : null)">
-            <CartSummary OnCheckout="Checkout" />
+            <CartSummary />
         </div>
     }
 </div>
@@ -65,8 +64,6 @@
     private ElementReference _selectAll;
 
     [Parameter] public CartViewMode Mode { get; set; } = CartViewMode.Overlay;
-    // Called after a successful checkout so the overlay can close itself.
-    [Parameter] public EventCallback OnCheckedOut { get; set; }
     [Parameter] public EventCallback OnContinueShopping { get; set; }
 
     protected override async Task OnInitializedAsync()
@@ -115,25 +112,6 @@
                 }
             };
         });
-    }
-
-    private async Task Checkout()
-    {
-        if (Cart.SelectedCount == 0 || Cart.HasMixedCurrency) return;
-        var total = PriceFormatter.Format(Cart.SelectedTotal, Cart.SelectedCurrency!);
-        var confirmed = await DialogService.ShowMessageBoxAsync(
-            L["Place order"],
-            Cart.SelectedCount == 1 ? L["Place an order for 1 item, total {0}?", total] : L["Place an order for {0} items, total {1}?", Cart.SelectedCount, total],
-            yesText: L["Place order"], cancelText: L["Cancel"]);
-        if (confirmed != true) return;
-
-        var result = await Cart.CheckoutAsync();
-        if (result.Ok)
-        {
-            Snackbar.Add(L["Order placed."], Severity.Success);
-            await OnCheckedOut.InvokeAsync();
-        }
-        else Snackbar.Add(result.Error ?? L["Unable to place your order."], Severity.Error);
     }
 
     public void Dispose()

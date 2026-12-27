@@ -1,4 +1,3 @@
-@* The total of the selected lines and the button that places the order. *@
 @implements IDisposable
 @inject CartState Cart
 
@@ -9,13 +8,10 @@
     </div>
     @if (Cart.HasMixedCurrency) { <p class="cart-summary__note" role="alert">@L["Selected items use different currencies. Select items with one currency to check out."]</p> }
     else if (Cart.SelectedCount == 0) { <p class="cart-summary__note text-muted">@L["Select at least one item to check out."]</p> }
-    <AppButton Large="true" OnClick="OnCheckout" Disabled="@(Cart.SelectedCount == 0 || Cart.HasMixedCurrency || Cart.IsAnyBusy)" Busy="@Cart.PlacingOrder" BusyText="@L["Placing order…"]">@L["Place order"]</AppButton>
+    <AppButton Large="true" Disabled="true">@L["Coming soon"]</AppButton>
 </div>
 
 @code {
-    [Parameter] public EventCallback OnCheckout { get; set; }
-
-    // The parameters never change, so a new total does not arrive through them.
     protected override void OnInitialized() => Cart.Changed += OnCartChanged;
     private void OnCartChanged() => _ = InvokeAsync(StateHasChanged);
     public void Dispose() => Cart.Changed -= OnCartChanged;

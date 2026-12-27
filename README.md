@@ -116,18 +116,21 @@ Both patterns live in [`BuildingBlocks/Messaging.EfCore`](src/BuildingBlocks/Mes
 </picture>
 </p>
 
-Placing an order reads the selected cart items, takes current prices from Catalog, and reserves stock in Inventory, all over HTTP. If the reservation succeeds, the order is saved as `Confirmed`. Staff are users with the `Admin` or `Employee` role.
+To place a cash-on-delivery order, send an `Idempotency-Key` header and a body with `productVariantIds`, `shippingAddressId`, `paymentMethod` (`Cod`), `expectedTotal` and an optional `note`. Ordering copies the customer's address from Identity, prices the cart again and returns 409 if the total has changed. It saves a `Pending` order with the customer's email before asking Inventory to reserve stock by order ID.
+
+A successful reservation confirms the order and returns 201 with its location. A failed reservation leaves a `Rejected` order with the reason in its history. Reusing the same key for the same customer returns 200 with the existing order in any status, even after Cart removes the items. Staff are users with the `Admin` or `Employee` role.
 
 | Action | Request | Who | Stock | Event |
 | --- | --- | --- | --- | --- |
 | Quote | `POST /api/orders/quote` | Customer | Unchanged | None |
-| Place | `POST /api/orders/place` | Customer | Reserved | `ordering.order-placed` |
+| Place, confirmed | `POST /api/orders/place` | Customer | Reserved | `ordering.order-placed`, `ordering.order-confirmed` |
+| Place, rejected | `POST /api/orders/place` | Customer | Any reservation released by the Inventory Worker | `ordering.order-rejected` |
 | Prepare, deliver, complete | `POST /api/orders/prepare`, `/deliver`, `/complete` | Staff | Unchanged | None |
 | Cancel | `POST /api/orders/cancel` | The customer who placed it | Released | `ordering.order-cancelled` |
 
 An order can only move along the arrows above; asking for a step it cannot take, or has already taken, returns 409. Every change adds one line to `order_status_history` with who made it, or no one when the system did. The order also keeps its own subtotal, shipping fee and total. `AwaitingPayment` and `Returned` exist in the code, but nothing sets them yet.
 
-A quote returns the selected cart items at current prices with the subtotal, shipping fee and total. The fee is the same for every address and is waived when the subtotal reaches a threshold. Both amounts are samples until you set your own: `Shipping:FlatFee` (30,000 VND) and `Shipping:FreeThreshold` (500,000 VND) in Ordering's [`appsettings.json`](src/Services/Ordering/Api/appsettings.json), or `Shipping__FlatFee` and `Shipping__FreeThreshold` in the environment. Ordering reads them when it starts, and does not start if one is missing or negative. Quoting and placing use the same calculation and refuse items that are no longer for sale, but the current checkout does not charge the fee yet, because the cart does not show it.
+A quote returns the selected cart items at current prices with the subtotal, shipping fee and total. The fee is the same for every address and is waived when the subtotal reaches a threshold. Both amounts are samples until you set your own: `Shipping:FlatFee` (30,000 VND) and `Shipping:FreeThreshold` (500,000 VND) in Ordering's [`appsettings.json`](src/Services/Ordering/Api/appsettings.json), or `Shipping__FlatFee` and `Shipping__FreeThreshold` in the environment. Ordering reads them when it starts, and does not start if one is missing or negative. Quotes and orders include the same shipping fee and reject the selection if any item is no longer for sale.
 
 ## API
 
@@ -141,7 +144,7 @@ All requests go through the Gateway at `http://localhost:8080`.
 | `/api/categories` | Catalog | Browse categories; create, update, delete, restore | Reading is public; changes need Admin |
 | `/api/carts` | Cart | List, add, update, and remove items | Customer |
 | `/api/inventory-items` | Inventory | Check availability, reserve; find items by SKU or low stock, adjust stock, and read the adjustment history | Availability is public; reserving needs a signed-in user; the rest needs Admin |
-| `/api/orders` | Ordering | Quote, place, view, and cancel; prepare, deliver, complete | Quoting and placing need a Customer, viewing and cancelling a signed-in user; lifecycle steps need staff |
+| `/api/orders` | Ordering | Quote, place a COD order, view, cancel, prepare, deliver, complete | Quoting and placing need a Customer, viewing and cancelling a signed-in user; lifecycle steps need staff |
 | `/media` | Azurite | Product images, in Development | Public |
 
 Errors use `application/problem+json` (RFC 9457). Use `code` in client logic and `traceId` to find the request in the logs:
@@ -200,19 +203,18 @@ CI builds and tests every pull request and every push to `main`.
 
 ## Known gaps
 
-Checked against the source on 2026-12-24.
+Checked against the source on 2026-12-27.
 
 | Area | Gap |
 | --- | --- |
-| Reservations | Ordering still uses `/api/inventory-items/reserve`, which any signed-in user can call. It does not use the internal endpoint or publish `ordering.order-rejected` yet |
-| Placing orders | Stock is reserved over HTTP inside the Ordering transaction, with no compensation or idempotency key. A timeout after a successful reservation leaves stock reserved |
-| Order details | Orders have room for a delivery address, email, shipping fee and idempotency key, but placing an order does not fill them in yet |
-| Rejected orders | When a reservation fails, the transaction is rolled back, so the `Rejected` order is never stored |
+| Reservations | Any signed-in user can still call the old `/api/inventory-items/reserve` endpoint |
+| Pending orders | If Ordering stops between the two commits or the second save fails, the order can stay `Pending` with stock reserved. There is no automatic recovery yet |
+| Web cart | Checkout is temporarily disabled. Customers can still select items and change quantities |
 | Completing orders | Nothing calls `InventoryItem.Commit`, so completing an order does not reduce on-hand stock and its reservation is never cleared |
-| Payment | There is no payment step. An order counts as paid in cash when staff complete it |
+| Payment | Only cash on delivery is supported. Staff mark the order paid by completing it |
 | Sessions | Sign-in returns a refresh token, but no endpoint accepts it. Sessions end when the access token expires, after 60 minutes by default |
 | Gateway routes | All routes are in `appsettings.Development.json`, and `/media` hard-codes the Azurite account `catalogdevaccount` |
-| Tests | Tests cover sign-in, email rules, cart additions, stock reservations and releases, message cleanup, and migrations. Order placement still lacks an end-to-end test |
+| Tests | Order placement tests use PostgreSQL and the Ordering API. They simulate the other four services, so delivery of events between real services remains untested |
 
 ## Guides
 

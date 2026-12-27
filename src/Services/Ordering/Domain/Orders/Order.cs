@@ -8,7 +8,7 @@ public class Order
     public const int MaxTrackingCodeLength = 64;
     public const int MaxCancelReasonLength = 512;
 
-    // Marks orders without an address and an email. The ExtendOrders migration gave the same prefix to older orders.
+    // Reserved for keys assigned by the ExtendOrders migration.
     public const string LegacyIdempotencyKeyPrefix = "legacy-";
 
     public long Id { get; init; }
@@ -63,33 +63,6 @@ public class Order
         ArgumentNullException.ThrowIfNull(shippingAddress);
         ArgumentException.ThrowIfNullOrWhiteSpace(idempotencyKey);
 
-        return Create(userId, customerEmail, shippingAddress, paymentMethod, idempotencyKey, pricing, createdAt);
-    }
-
-    // For the current checkout, which does not ask for an address or show a shipping fee yet. Goes away when it does.
-    public static Order PlaceLegacy(Guid userId, OrderPricing pricing, DateTimeOffset createdAt)
-    {
-        var withoutShippingFee = OrderPricing.Calculate(pricing.Items, new ShippingFeePolicy(0, 0)).Value;
-
-        return Create(
-            userId,
-            customerEmail: null,
-            shippingAddress: null,
-            PaymentMethod.Cod,
-            idempotencyKey: $"{LegacyIdempotencyKeyPrefix}{Guid.CreateVersion7():N}",
-            withoutShippingFee,
-            createdAt);
-    }
-
-    private static Order Create(
-        Guid userId,
-        string? customerEmail,
-        ShippingAddress? shippingAddress,
-        PaymentMethod paymentMethod,
-        string idempotencyKey,
-        OrderPricing pricing,
-        DateTimeOffset createdAt)
-    {
         var order = new Order
         {
             Id = 0,
@@ -122,8 +95,8 @@ public class Order
     public Result Confirm(DateTimeOffset confirmedAt) =>
         ChangeStatus(OrderStatus.Confirmed, OrderErrors.CannotConfirm, actorId: null, confirmedAt);
 
-    public Result Reject(DateTimeOffset rejectedAt) =>
-        ChangeStatus(OrderStatus.Rejected, OrderErrors.CannotReject, actorId: null, rejectedAt);
+    public Result Reject(string reason, DateTimeOffset at) =>
+        ChangeStatus(OrderStatus.Rejected, OrderErrors.CannotReject, actorId: null, at, reason);
 
     public Result Prepare(Guid actorId, DateTimeOffset preparedAt) =>
         ChangeStatus(OrderStatus.Preparing, OrderErrors.CannotPrepare, actorId, preparedAt);
@@ -149,7 +122,8 @@ public class Order
         ChangeStatus(OrderStatus.Cancelled, OrderErrors.CannotCancel, actorId, cancelledAt);
 
     // The only place that changes the status, so that every change is checked and leaves one line in the history.
-    private Result ChangeStatus(OrderStatus to, Error notAllowed, Guid? actorId, DateTimeOffset occurredAt)
+    private Result ChangeStatus(
+        OrderStatus to, Error notAllowed, Guid? actorId, DateTimeOffset occurredAt, string? note = null)
     {
         if (!Status.CanChangeTo(to))
             return Result.Failure(notAllowed);
@@ -160,6 +134,7 @@ public class Order
             FromStatus = Status,
             ToStatus = to,
             ActorId = actorId,
+            Note = note,
             OccurredAt = occurredAt
         });
 

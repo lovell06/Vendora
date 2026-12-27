@@ -28,7 +28,7 @@ public sealed class OrderTests
     private static readonly (OrderStatus To, string Error, Func<Order, Result> Change, Guid? Actor)[] Actions =
     [
         (OrderStatus.Confirmed, "order.cannot_confirm", order => order.Confirm(Later), null),
-        (OrderStatus.Rejected, "order.cannot_reject", order => order.Reject(Later), null),
+        (OrderStatus.Rejected, "order.cannot_reject", order => order.Reject("placing_order.service_unavailable", Later), null),
         (OrderStatus.Preparing, "order.cannot_prepare", order => order.Prepare(Staff, Later), Staff),
         (OrderStatus.Delivering, "order.cannot_delivery", order => order.Deliver(Staff, Later), Staff),
         (OrderStatus.Completed, "order.cannot_complete", order => order.Complete(Staff, Later), Staff),
@@ -133,19 +133,20 @@ public sealed class OrderTests
         Assert.All(refused, result => Assert.Equal("order.shipping_address_invalid", result.Error.Code));
     }
 
-    [Fact]
-    public void Legacy_orders_have_no_shipping_fee_and_a_key_of_their_own()
+    [Theory]
+    [InlineData("inventory_item.insufficient_available_stock")]
+    [InlineData("placing_order.service_unavailable")]
+    public void Rejection_records_the_reason_only_on_the_new_history_line(string reason)
     {
-        var first = Order.PlaceLegacy(Customer, Pricing(30_000, Item(2, 100)), PlacedAt);
-        var second = Order.PlaceLegacy(Customer, Pricing(30_000, Item(2, 100)), PlacedAt);
+        var order = Place(PaymentMethod.Cod, shippingFee: 30_000, Item(2, 100));
 
-        Assert.NotEqual(first.IdempotencyKey, second.IdempotencyKey);
-        Assert.All([first, second], order =>
-        {
-            Assert.Equal((200m, 0m, 200m), (order.Subtotal, order.ShippingFee, order.Total));
-            Assert.StartsWith("legacy-", order.IdempotencyKey);
-            Assert.InRange(order.IdempotencyKey.Length, 1, Order.MaxIdempotencyKeyLength);
-        });
+        Assert.True(order.Reject(reason, Later).IsSuccess);
+
+        Assert.Equal(OrderStatus.Rejected, order.Status);
+        Assert.Equal((200m, 30_000m, 30_200m), (order.Subtotal, order.ShippingFee, order.Total));
+        Assert.Null(order.StatusHistory[0].Note);
+        var rejection = order.StatusHistory[1];
+        Assert.Equal((reason, Later, null), (rejection.Note, rejection.OccurredAt, rejection.ActorId));
     }
 
     private static Order OrderIn(OrderStatus status)

@@ -2,45 +2,32 @@ using Vendora.BuildingBlocks.Http;
 
 namespace Vendora.Services.Ordering.Infrastructure.Clients;
 
-public class HttpInventoryServiceClient(HttpClient client, ICurrentUser user) : IInventoryServiceClient
+public sealed class HttpInventoryServiceClient(HttpClient client) : IInventoryServiceClient
 {
-    public async Task<Result> ReserveAsync(IReadOnlyList<OrderItem> orderItems, CancellationToken ct)
+    public async Task<Result> ReserveAsync(long orderId, IReadOnlyList<OrderItem> orderItems, CancellationToken ct)
     {
-        using var message = new HttpRequestMessage(
-            method: HttpMethod.Post,
-            requestUri: "/api/inventory-items/reserve");
-
-        message.Headers.Authorization = new AuthenticationHeaderValue(
-            scheme: "bearer",
-            parameter: await user.GetAccessTokenAsync());
-        
-        message.Content = JsonContent.Create(new ReservedItemsDto
+        using var message = new HttpRequestMessage(HttpMethod.Post, "/internal/reservations");
+        message.Content = JsonContent.Create(new
         {
-            Items =
-            [
-                .. orderItems.Select(i => new ReservedItemDto
-                {
-                    ProductVariantId = i.VariantId,
-                    Quantity = i.Quantity
-                })
-            ]
+            OrderId = orderId,
+            Items = orderItems.Select(i => new { ProductVariantId = i.VariantId, i.Quantity })
         });
 
-        var response = await client.SendAsync(message, ct);
+        var result = await client.SendToServiceAsync(message, "Inventory", ct);
+        if (result.IsFailure)
+            return Result.Failure(result.Error);
 
-        return response.IsSuccessStatusCode
-            ? Result.Success()
-            : Result.Failure(await response.ReadErrorAsync(ct));
+        using var response = result.Value;
+        if (response.IsSuccessStatusCode)
+            return Result.Success();
+
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+        {
+            var error = await response.ReadErrorAsync(ct);
+            if (error.Code == "inventory_item.insufficient_available_stock")
+                return Result.Failure(error);
+        }
+
+        return Result.Failure(ServiceHttp.Unavailable($"Inventory answered {(int)response.StatusCode}."));
     }
-}
-
-public struct ReservedItemDto
-{
-    public long ProductVariantId { get; init; }
-    public int Quantity { get; init; }
-}
-
-public sealed class ReservedItemsDto
-{
-    public required IReadOnlyList<ReservedItemDto> Items { get; init; }
 }

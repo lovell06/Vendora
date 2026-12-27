@@ -68,11 +68,4 @@ public sealed class GatewayClient(GatewayTransport transport, UserSession sessio
 
     public Task<ApiResult<NoContent>> RemoveFromCartAsync(long variantId, CancellationToken ct = default) =>
         transport.SendAsync<NoContent>(HttpMethod.Delete, $"api/carts/remove-item/{variantId}", auth: true, ct: ct);
-
-    // ---- Ordering ----
-
-    // Places an order for the given cart items (the backend reads them from the signed-in user's cart).
-    public Task<ApiResult<NoContent>> PlaceOrderAsync(IEnumerable<long> variantIds, CancellationToken ct = default) =>
-        transport.SendAsync<NoContent>(HttpMethod.Post, "api/orders/place",
-            new { productVariantIds = variantIds.Distinct().ToList() }, auth: true, ct: ct);
 }

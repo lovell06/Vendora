@@ -25,6 +25,8 @@ public static class DependencyInjection
                 .AddEventTypeRegistry(registry =>
                 {
                     registry.Map(RoutingKeys.Ordering.OrderPlaced, typeof(OrderPlacedEvent));
+                    registry.Map(RoutingKeys.Ordering.OrderConfirmed, typeof(OrderConfirmedEvent));
+                    registry.Map(RoutingKeys.Ordering.OrderRejected, typeof(OrderRejectedEvent));
                     registry.Map(RoutingKeys.Ordering.OrderCancelled, typeof(OrderCancelledEvent));
                 });
         }

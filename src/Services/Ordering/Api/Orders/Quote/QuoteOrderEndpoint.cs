@@ -9,7 +9,8 @@ public static class QuoteOrderEndpoint
         public void MapQuoteOrderEndpoint()
         {
             orders.MapPost(QuoteOrderRequest.Pattern, Handle)
-                .RequireAuthorization(AuthorizationPolicies.Customer);
+                .RequireAuthorization(AuthorizationPolicies.Customer)
+                .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         }
     }
 

@@ -7,6 +7,17 @@ public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     
     public Guid UserId => GetUserId();
 
+    public string Email
+    {
+        get
+        {
+            var email = _context.User.FindFirstValue(JwtRegisteredClaimNames.Email);
+            return !string.IsNullOrWhiteSpace(email)
+                ? email
+                : throw new InvalidOperationException("Missing or invalid email claim.");
+        }
+    }
+
     public async Task<string> GetAccessTokenAsync()
     {
         var token = await _context.GetTokenAsync("access_token");

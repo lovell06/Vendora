@@ -9,7 +9,7 @@
             <h2 class="text-title-large">@L["Your cart"]</h2>
             <button type="button" class="icon-button" data-cart-close aria-label="@L["Close cart"]"><MudIcon Icon="@AppIcons.Close" aria-hidden="true" /></button>
         </div>
-        <CartView Mode="CartViewMode.Overlay" OnContinueShopping="BrowseProducts" OnCheckedOut="Close" />
+        <CartView Mode="CartViewMode.Overlay" OnContinueShopping="BrowseProducts" />
         @if (Cart.Lines.Count > 0)
         {
             <a class="cart-drawer__link" href="/cart" @onclick="OpenFullPage" @onclick:preventDefault>@L["View full cart"]</a>
@@ -42,7 +42,7 @@
     private void OnCartChanged() => _ = InvokeAsync(StateHasChanged);
     private bool _closing;
 
-    // Server-side close paths (checkout, continue shopping, full page): play the exit, then close.
+    // Server-side close paths (continue shopping, full page): play the exit, then close.
     private async Task Close()
     {
         if (_closing) return;
