@@ -17,5 +17,6 @@ public static class RoutingKeys
     {
         public const string OrderPlaced = "ordering.order-placed";
         public const string OrderCancelled = "ordering.order-cancelled";
+        public const string OrderRejected = "ordering.order-rejected";
     }
 }

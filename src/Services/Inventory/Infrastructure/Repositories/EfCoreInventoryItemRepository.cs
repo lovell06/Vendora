@@ -2,6 +2,20 @@ namespace Vendora.Services.Inventory.Infrastructure.Repositories;
 
 public sealed class EfCoreInventoryItemRepository(ApplicationDbContext context) : IInventoryItemRepository
 {
+    public Task<List<InventoryItem>> ListForUpdateAsync(long[] productVariantIds, CancellationToken cancellationToken)
+    {
+        // Match the primary key order EF uses when updating stock.
+        return context.InventoryItems
+            .FromSql($"""
+                SELECT *, xmin
+                FROM inventory_items
+                WHERE product_variant_id = ANY ({productVariantIds})
+                ORDER BY id
+                FOR UPDATE
+                """)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<List<InventoryItem>> ListAsync(IReadOnlyList<long> productVariantIds, CancellationToken cancellation)
     {
         return await context.InventoryItems

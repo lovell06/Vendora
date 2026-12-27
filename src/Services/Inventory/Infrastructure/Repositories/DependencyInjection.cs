@@ -7,6 +7,7 @@ public static class DependencyInjection
         internal IServiceCollection AddRepositoryServices()
         {
             services.AddScoped<IInventoryItemRepository, EfCoreInventoryItemRepository>();
+            services.AddScoped<IStockReservationRepository, EfCoreStockReservationRepository>();
         
             return services;
         }

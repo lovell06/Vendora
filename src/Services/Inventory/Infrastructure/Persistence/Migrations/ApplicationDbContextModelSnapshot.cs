@@ -181,6 +181,59 @@ namespace Vendora.Services.Inventory.Infrastructure.Persistence.Migrations
                     b.ToTable("inventory_items", (string)null);
                 });
 
+            modelBuilder.Entity("Vendora.Services.Inventory.Domain.StockReservations.StockReservation", b =>
+                {
+                    b.Property<long>("OrderId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("order_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("OrderId");
+
+                    b.ToTable("stock_reservations", (string)null);
+                });
+
+            modelBuilder.Entity("Vendora.Services.Inventory.Domain.StockReservations.StockReservationItem", b =>
+                {
+                    b.Property<long>("OrderId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("order_id");
+
+                    b.Property<long>("ProductVariantId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("product_variant_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.HasKey("OrderId", "ProductVariantId");
+
+                    b.ToTable("stock_reservation_items", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_stock_reservation_items_quantity", "quantity > 0");
+                        });
+                });
+
             modelBuilder.Entity("Vendora.Services.Inventory.Domain.InventoryItems.InventoryAdjustment", b =>
                 {
                     b.HasOne("Vendora.Services.Inventory.Domain.InventoryItems.InventoryItem", null)
@@ -190,9 +243,23 @@ namespace Vendora.Services.Inventory.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Vendora.Services.Inventory.Domain.StockReservations.StockReservationItem", b =>
+                {
+                    b.HasOne("Vendora.Services.Inventory.Domain.StockReservations.StockReservation", null)
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Vendora.Services.Inventory.Domain.InventoryItems.InventoryItem", b =>
                 {
                     b.Navigation("Adjustments");
+                });
+
+            modelBuilder.Entity("Vendora.Services.Inventory.Domain.StockReservations.StockReservation", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

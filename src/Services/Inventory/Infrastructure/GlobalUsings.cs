@@ -5,4 +5,5 @@ global using Microsoft.Extensions.DependencyInjection;
 global using Vendora.Services.Inventory.Application.Abstractions.Persistence;
 global using Vendora.Services.Inventory.Application.InventoryItems;
 global using Vendora.Services.Inventory.Domain.InventoryItems;
+global using Vendora.Services.Inventory.Domain.StockReservations;
 global using Vendora.Services.Inventory.Infrastructure.Persistence;
