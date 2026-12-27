@@ -1,10 +1,31 @@
+using Npgsql;
+
 namespace Vendora.Services.Ordering.Infrastructure.Repositories;
 
 public sealed class EfCoreOrderRepository(ApplicationDbContext context) : IOrderRepository
 {
-    public void Add(Order order)
+    public Task<Order?> GetByIdempotencyKeyAsync(Guid userId, string key, CancellationToken ct) =>
+        context.Orders.AsNoTracking()
+            .SingleOrDefaultAsync(o => o.UserId == userId && o.IdempotencyKey == key, ct);
+
+    public async Task<bool> TryInsertAsync(Order order, CancellationToken ct)
     {
-        context.Add(order);
+        context.Orders.Add(order);
+        try
+        {
+            await context.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_orders_user_id_idempotency_key"
+        })
+        {
+            // Discard the failed insert, including its items and initial history entry.
+            context.ChangeTracker.Clear();
+            return false;
+        }
     }
 
     public async Task<Order?> GetAsync(long orderId, CancellationToken ct)

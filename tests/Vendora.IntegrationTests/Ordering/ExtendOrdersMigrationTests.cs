@@ -44,11 +44,14 @@ public sealed class ExtendOrdersMigrationTests(PostgresServer postgres)
         Assert.Equal(
             ["Pending", "Rejected", "Confirmed", "Preparing", "Delivering", "Completed", "Cancelled", "Completed"],
             orders.Select(o => o.Status.ToString()));
+        Assert.Distinct(orders.Select(order => order.IdempotencyKey));
         Assert.All(orders, order =>
         {
             Assert.Equal(order.Items.Sum(i => i.SubTotal), order.Total);
             Assert.Equal((order.Id * 1000 + 0.5m, 0m), (order.Subtotal, order.ShippingFee));
             Assert.Equal(($"legacy-{order.Id}", PaymentMethod.Cod), (order.IdempotencyKey, order.PaymentMethod));
+            Assert.StartsWith(Order.LegacyIdempotencyKeyPrefix, order.IdempotencyKey);
+            Assert.InRange(order.IdempotencyKey.Length, 1, Order.MaxIdempotencyKeyLength);
             Assert.Null(order.CustomerEmail);
             Assert.Null(order.ShippingAddress);
             Assert.Empty(order.StatusHistory);

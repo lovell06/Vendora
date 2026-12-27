@@ -48,6 +48,7 @@
   <data name="Close" xml:space="preserve"><value>Đóng</value></data>
   <data name="Close cart" xml:space="preserve"><value>Đóng giỏ hàng</value></data>
   <data name="Color theme" xml:space="preserve"><value>Giao diện màu</value></data>
+  <data name="Coming soon" xml:space="preserve"><value>Sắp có</value></data>
   <data name="Complaints" xml:space="preserve"><value>Giải quyết khiếu nại</value></data>
   <data name="Confirm" xml:space="preserve"><value>Xác nhận</value></data>
   <data name="Confirm password" xml:space="preserve"><value>Nhập lại mật khẩu</value></data>

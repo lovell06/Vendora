@@ -40,7 +40,6 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
     public int Count => Lines.Sum(line => line.Quantity);
     public bool Loading { get; private set; }
     public string? Error { get; private set; }
-    public bool PlacingOrder { get; private set; }
     public event Action? Changed;
 
     // Raised when a background change (quantity, remove) failed and was rolled back.
@@ -58,7 +57,7 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
     public bool SomeSelected => _selected.Count > 0 && !AllSelected;
     public bool IsSelected(long variantId) => _selected.Contains(variantId);
     public bool IsBusy(long variantId) => _busy.Contains(variantId);
-    public bool IsAnyBusy => _busy.Count > 0 || PlacingOrder;
+    public bool IsAnyBusy => _busy.Count > 0;
 
     public void SetSelected(long variantId, bool selected)
     {
@@ -227,41 +226,6 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
             return [];
         }
         return removed;
-    }
-
-    // Places an order for the selected lines. The backend removes ordered items from the cart through an
-    // event, so they are dropped locally first and the cart is read again a little later.
-    public async Task<ApiResult<NoContent>> CheckoutAsync()
-    {
-        var chosen = SelectedLines;
-        if (chosen.Count == 0 || PlacingOrder)
-            return ApiResult<NoContent>.Fail(Vendora.Web.Localization.Text.Get("Select at least one item to check out."), System.Net.HttpStatusCode.BadRequest);
-
-        PlacingOrder = true;
-        Changed?.Invoke();
-        try
-        {
-            var result = await gateway.PlaceOrderAsync(chosen.Select(l => l.VariantId));
-            if (result.Ok)
-            {
-                var ids = chosen.Select(l => l.VariantId).ToHashSet();
-                Lines = Lines.Where(l => !ids.Contains(l.VariantId)).ToList();
-                foreach (var id in ids) { _selected.Remove(id); _known.Remove(id); }
-                _ = RefreshLaterAsync();
-            }
-            return result;
-        }
-        finally
-        {
-            PlacingOrder = false;
-            Changed?.Invoke();
-        }
-    }
-
-    private async Task RefreshLaterAsync()
-    {
-        await Task.Delay(2000);
-        try { await RefreshAsync(); } catch (Exception) { /* The circuit may be gone. */ }
     }
 
     public void Clear()
