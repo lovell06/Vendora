@@ -91,7 +91,7 @@ public static class PlaceOrder
                 orderItems.Add(orderItemResult.Value);
             }
 
-            var orderResult = Order.Place(
+            var orderResult = Order.PlaceLegacy(
                 userId: cmd.UserId,
                 items: orderItems,
                 currency: productVariantsInfo.Values.ToArray()[0].Currency,

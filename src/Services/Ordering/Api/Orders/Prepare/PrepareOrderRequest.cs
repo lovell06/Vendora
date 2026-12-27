@@ -8,8 +8,8 @@ public sealed class PrepareOrderRequest
 
     public long OrderId { get; init; }
 
-    public PrepareOrder.Command ToCommand()
+    public PrepareOrder.Command ToCommand(Guid actorId)
     {
-        return new PrepareOrder.Command(OrderId);
+        return new PrepareOrder.Command(OrderId, actorId);
     }
 }

@@ -9,11 +9,11 @@ public static class OrderErrors
         Type = ErrorType.Validation
     };
 
-    public static readonly Error CannotAddItem = new()
+    public static readonly Error ShippingAddressInvalid = new()
     {
-        Code = "order.cannot_add_item",
-        Message = "Item is already exists in order.",
-        Type = ErrorType.Conflict
+        Code = "order.shipping_address_invalid",
+        Message = "The shipping address misses a required field or has one that is too long.",
+        Type = ErrorType.Validation
     };
 
     public static readonly Error CannotReject = new()
@@ -55,13 +55,6 @@ public static class OrderErrors
     {
         Code = "order.cannot_cancel",
         Message = "The order cannot be cancelled in its current status.",
-        Type = ErrorType.Conflict
-    };
-
-    public static readonly Error CannotMaskAsPaid = new()
-    {
-        Code = "order.cannot_mask_as_paid",
-        Message = "The order cannot be masked as paid in its current status.",
         Type = ErrorType.Conflict
     };
 }

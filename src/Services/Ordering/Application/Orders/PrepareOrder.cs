@@ -2,7 +2,7 @@ namespace Vendora.Services.Ordering.Application.Orders;
 
 public static class PrepareOrder
 {
-    public sealed record Command(long OrderId) : ICommand;
+    public sealed record Command(long OrderId, Guid ActorId) : ICommand;
 
     public sealed class Handler(
         IOrderRepository orderRepository,
@@ -24,7 +24,7 @@ public static class PrepareOrder
                     Type = ErrorType.NotFound
                 });
 
-            var prepareOrderResult = order.Prepare(utcNow);
+            var prepareOrderResult = order.Prepare(cmd.ActorId, utcNow);
 
             if (prepareOrderResult.IsFailure)
                 return Result.Failure(prepareOrderResult.Error);

@@ -8,8 +8,8 @@ public sealed class DeliverOrderRequest
 
     public long OrderId { get; init; }
 
-    public DeliverOrder.Command ToCommand()
+    public DeliverOrder.Command ToCommand(Guid actorId)
     {
-        return new DeliverOrder.Command(OrderId);
+        return new DeliverOrder.Command(OrderId, actorId);
     }
 }

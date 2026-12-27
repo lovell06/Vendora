@@ -16,9 +16,10 @@ public static class CompleteOrderEndpoint
     private static async Task<IResult> Handle(
         CompleteOrderRequest request,
         ISender sender,
+        ICurrentUser user,
         CancellationToken cancellationToken)
     {
-        var cmd = request.ToCommand();
+        var cmd = request.ToCommand(user.UserId);
 
         var result = await sender.Send(cmd, cancellationToken);
 

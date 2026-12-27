@@ -8,8 +8,8 @@ public sealed class CompleteOrderRequest
 
     public long OrderId { get; init; }
 
-    public CompleteOrder.Command ToCommand()
+    public CompleteOrder.Command ToCommand(Guid actorId)
     {
-        return new CompleteOrder.Command(OrderId);
+        return new CompleteOrder.Command(OrderId, actorId);
     }
 }

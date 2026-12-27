@@ -2,7 +2,7 @@ namespace Vendora.Services.Ordering.Application.Orders;
 
 public static class CompleteOrder
 {
-    public sealed record Command(long OrderId) : ICommand;
+    public sealed record Command(long OrderId, Guid ActorId) : ICommand;
 
     public sealed class Handler(
         IOrderRepository orderRepository,
@@ -24,7 +24,7 @@ public static class CompleteOrder
                     Type = ErrorType.NotFound
                 });
 
-            var completeOrderResult = order.Complete(utcNow);
+            var completeOrderResult = order.Complete(cmd.ActorId, utcNow);
 
             if (completeOrderResult.IsFailure)
                 return Result.Failure(completeOrderResult.Error);

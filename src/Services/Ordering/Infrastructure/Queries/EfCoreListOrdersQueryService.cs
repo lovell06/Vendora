@@ -11,7 +11,7 @@ public sealed class EfCoreListOrdersQueryService(ApplicationDbContext context) :
                 o.Id,
                 o.Status.ToString(),
                 o.Currency,
-                o.Items.Sum(i => i.Quantity * i.UnitPrice),
+                o.Total,
                 o.CreatedAt)).ToListAsync(ct);
 
         return new ListOrders.Response(
