@@ -302,6 +302,7 @@ public sealed class StockReservationTests(PostgresServer postgres) : IAsyncLifet
     private static object Cancellation(long orderId, long variantId, int quantity) => new
     {
         Id = Guid.NewGuid(), OccurredAt = DateTimeOffset.UnixEpoch, OrderId = orderId, UserId = Guid.NewGuid(),
+        Reason = "Đổi ý", CancelledBy = "Customer",
         CancelledOrderItems = new[] { new { ProductVariantId = variantId, Quantity = quantity } }
     };
 

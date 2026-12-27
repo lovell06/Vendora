@@ -7,9 +7,10 @@ public sealed class CancelOrderRequest
     public const string Pattern = "/cancel";
 
     public long OrderId { get; init; }
+    public string? Reason { get; init; }
 
     public CancelOrder.Command ToCommand(Guid userId)
     {
-        return new CancelOrder.Command(userId, OrderId);
+        return new CancelOrder.Command(userId, OrderId, Reason);
     }
 }

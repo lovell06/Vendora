@@ -118,8 +118,22 @@ public class Order
         return result;
     }
 
-    public Result Cancel(Guid actorId, DateTimeOffset cancelledAt) =>
-        ChangeStatus(OrderStatus.Cancelled, OrderErrors.CannotCancel, actorId, cancelledAt);
+    // Once staff prepare the order, only the store may still cancel it.
+    public Result CancelByCustomer(string? reason, DateTimeOffset cancelledAt)
+    {
+        if (Status is not (OrderStatus.AwaitingPayment or OrderStatus.Confirmed))
+            return Result.Failure(OrderErrors.CannotCancel);
+
+        reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+        if (reason?.Length > MaxCancelReasonLength)
+            return Result.Failure(OrderErrors.CancelReasonTooLong);
+
+        var result = ChangeStatus(OrderStatus.Cancelled, OrderErrors.CannotCancel, UserId, cancelledAt, reason);
+        if (result.IsSuccess)
+            CancelReason = reason;
+
+        return result;
+    }
 
     // The only place that changes the status, so that every change is checked and leaves one line in the history.
     private Result ChangeStatus(

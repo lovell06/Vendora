@@ -32,7 +32,7 @@ public sealed class OrderTests
         (OrderStatus.Preparing, "order.cannot_prepare", order => order.Prepare(Staff, Later), Staff),
         (OrderStatus.Delivering, "order.cannot_delivery", order => order.Deliver(Staff, Later), Staff),
         (OrderStatus.Completed, "order.cannot_complete", order => order.Complete(Staff, Later), Staff),
-        (OrderStatus.Cancelled, "order.cannot_cancel", order => order.Cancel(Customer, Later), Customer)
+        (OrderStatus.Cancelled, "order.cannot_cancel", order => order.CancelByCustomer("Đổi ý", Later), Customer)
     ];
 
     [Fact]
@@ -58,7 +58,8 @@ public sealed class OrderTests
 
             var result = change(order);
 
-            if (Arrows.Contains((from, to)))
+            // Only the store may cancel an order that is being prepared.
+            if (Arrows.Contains((from, to)) && (from, to) != (OrderStatus.Preparing, OrderStatus.Cancelled))
             {
                 Assert.True(result.IsSuccess, $"{from} to {to}");
                 Assert.Equal((to, Later), (order.Status, order.UpdatedAt));
@@ -147,6 +148,32 @@ public sealed class OrderTests
         Assert.Null(order.StatusHistory[0].Note);
         var rejection = order.StatusHistory[1];
         Assert.Equal((reason, Later, null), (rejection.Note, rejection.OccurredAt, rejection.ActorId));
+    }
+
+    [Theory]
+    [InlineData("  Đổi ý  ", "Đổi ý")]
+    [InlineData("   ", null)]
+    [InlineData(null, null)]
+    public void Cancelling_keeps_the_reason_when_the_customer_gives_one(string? reason, string? kept)
+    {
+        var order = OrderIn(OrderStatus.Confirmed);
+
+        Assert.True(order.CancelByCustomer(reason, Later).IsSuccess);
+
+        Assert.Equal((kept, kept), (order.CancelReason, order.StatusHistory[1].Note));
+    }
+
+    [Fact]
+    public void Reason_that_is_too_long_does_not_cancel_the_order()
+    {
+        var order = OrderIn(OrderStatus.Confirmed);
+
+        var result = order.CancelByCustomer(new string('a', Order.MaxCancelReasonLength + 1), Later);
+
+        Assert.Equal("order.cancel_reason_too_long", result.Error.Code);
+        Assert.Equal((OrderStatus.Confirmed, null), (order.Status, order.CancelReason));
+        Assert.Single(order.StatusHistory);
+        Assert.True(order.CancelByCustomer(new string('a', Order.MaxCancelReasonLength), Later).IsSuccess);
     }
 
     private static Order OrderIn(OrderStatus status)
