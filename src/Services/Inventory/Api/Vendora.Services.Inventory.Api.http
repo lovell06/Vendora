@@ -4,3 +4,11 @@ GET {{Vendora.Services.Inventory.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+POST {{Vendora.Services.Inventory.Api_HostAddress}}/internal/reservations
+Content-Type: application/json
+
+{
+  "orderId": 1,
+  "items": [{ "productVariantId": 10, "quantity": 2 }]
+}

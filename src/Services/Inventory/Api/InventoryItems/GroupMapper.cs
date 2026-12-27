@@ -1,3 +1,5 @@
+using Vendora.Services.Inventory.Api.InventoryItems.Reservations;
+
 namespace Vendora.Services.Inventory.Api.InventoryItems;
 
 public static class GroupMapper
@@ -21,5 +23,6 @@ public static class GroupMapper
         internalApi.WithTags("Internal");
 
         internalApi.MapListAvailabilityEndpoint();
+        internalApi.MapCreateReservationEndpoint();
     }
 }

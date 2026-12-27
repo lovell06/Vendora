@@ -23,6 +23,7 @@ public static class DependencyInjection
                     registry.Map(RoutingKeys.Catalog.ProductCreated, typeof(ProductCreatedEvent));
                     registry.Map(RoutingKeys.Catalog.ProductVariantAdded, typeof(ProductVariantAddedEvent));
                     registry.Map(RoutingKeys.Ordering.OrderCancelled, typeof(OrderCancelledEvent));
+                    registry.Map(RoutingKeys.Ordering.OrderRejected, typeof(OrderRejectedEvent));
                 });
             
             return services;
