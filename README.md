@@ -132,6 +132,8 @@ An order can only move along the arrows above; asking for a step it cannot take,
 
 Customers can cancel their own order while it is `AwaitingPayment` or `Confirmed`, with an optional `reason` of up to 512 characters. From `Preparing` on, the request returns 409 `order.cannot_cancel`. If staff change the order at the same moment, only the first change is saved and the other returns 409 `order.concurrency_conflict`. The order and its history keep the reason, and `ordering.order-cancelled` carries it with `CancelledBy` (`Customer`, `Store` or `System`).
 
+Customers read their own orders at `GET /api/orders/list?page&size&status` and `GET /api/orders/{orderId}`. The list starts with the newest order, takes a `size` of up to 100, returns `totalCount`, and accepts `status` more than once. The detail has the items, address, amounts, payment, shipping and status history, and `canCancel` says whether the customer can still cancel. The history leaves out who made each change.
+
 A quote returns the selected cart items at current prices with the subtotal, shipping fee and total. The fee is the same for every address and is waived when the subtotal reaches a threshold. Both amounts are samples until you set your own: `Shipping:FlatFee` (30,000 VND) and `Shipping:FreeThreshold` (500,000 VND) in Ordering's [`appsettings.json`](src/Services/Ordering/Api/appsettings.json), or `Shipping__FlatFee` and `Shipping__FreeThreshold` in the environment. Ordering reads them when it starts, and does not start if one is missing or negative. Quotes and orders include the same shipping fee and reject the selection if any item is no longer for sale.
 
 ## API

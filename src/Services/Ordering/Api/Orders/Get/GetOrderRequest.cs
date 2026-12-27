@@ -4,7 +4,7 @@ namespace Vendora.Services.Ordering.Api.Orders.Get;
 
 public sealed class GetOrderRequest
 {
-    public const string Pattern = "/{orderId}";
+    public const string Pattern = "/{orderId:long}";
 
     public long OrderId { get; init; }
 

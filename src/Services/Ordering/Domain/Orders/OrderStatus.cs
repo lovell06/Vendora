@@ -27,4 +27,8 @@ public static class OrderStatusTransitions
 
     public static bool CanChangeTo(this OrderStatus from, OrderStatus to) =>
         Allowed.TryGetValue(from, out var next) && next.Contains(to);
+
+    // Once staff prepare the order, only the store may still cancel it.
+    public static bool CanBeCancelledByCustomer(this OrderStatus status) =>
+        status is OrderStatus.AwaitingPayment or OrderStatus.Confirmed;
 }
