@@ -12,7 +12,7 @@ public static class DependencyInjection
 
             services.AddTransient<
                 IIntegrationEventHandler<OrderCancelledEvent>,
-                ReleaseStockOnOrderCancelledHandler>();
+                ReleaseReservationOnOrderCancelledHandler>();
 
             services.AddTransient<
                 IIntegrationEventHandler<OrderRejectedEvent>,

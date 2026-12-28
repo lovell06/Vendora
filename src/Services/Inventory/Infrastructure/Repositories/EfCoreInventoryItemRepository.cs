@@ -16,13 +16,6 @@ public sealed class EfCoreInventoryItemRepository(ApplicationDbContext context) 
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<InventoryItem>> ListAsync(IReadOnlyList<long> productVariantIds, CancellationToken cancellation)
-    {
-        return await context.InventoryItems
-            .Where(item => productVariantIds.Contains(item.ProductVariantId))
-            .ToListAsync(cancellation);
-    }
-
     public void Add(InventoryItem item)
     {
         context.InventoryItems.Add(item);

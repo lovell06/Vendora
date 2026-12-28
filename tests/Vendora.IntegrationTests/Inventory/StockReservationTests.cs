@@ -301,16 +301,26 @@ public sealed class StockReservationTests(PostgresServer postgres) : IAsyncLifet
     }
 
     [Fact]
-    public async Task Legacy_cancellation_uses_the_event_items_without_creating_a_reservation()
+    public async Task Cancellation_without_a_reservation_closes_only_the_cancelled_order()
     {
         await StockAsync(10, 5);
-        Assert.True((await SendAsync(new ReserveInventoryItems.Command([new(10, 3)]))).IsSuccess);
+        Assert.True((await ReserveAsync(2, [new(10, 3)])).IsSuccess);
+        var cancelled = Cancellation(1, 10, 2);
 
-        await DispatchAsync("ordering.order-cancelled", Cancellation(1, 10, 2));
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            await DispatchAsync("ordering.order-cancelled", cancelled);
 
-        await AssertReservedAsync(1);
-        await using var context = NewContext();
-        Assert.False(await context.StockReservations.AnyAsync(Ct));
+            await using var context = NewContext();
+            var released = await context.StockReservations.Include(r => r.Items).SingleAsync(r => r.OrderId == 1, Ct);
+            Assert.Equal(StockReservationStatus.Released, released.Status);
+            Assert.Empty(released.Items);
+            var other = await context.StockReservations.SingleAsync(r => r.OrderId == 2, Ct);
+            Assert.Equal(StockReservationStatus.Active, other.Status);
+
+            Assert.Equal("stock_reservation.closed", (await ReserveAsync(1, [new(10, 2)])).Error.Code);
+            await AssertReservedAsync(3);
+        }
     }
 
     private static object Cancellation(long orderId, long variantId, int quantity) => new
