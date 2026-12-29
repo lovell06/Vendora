@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -9,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using Vendora.BuildingBlocks.Http;
 using Vendora.IntegrationTests.Infrastructure;
@@ -25,6 +28,7 @@ namespace Vendora.IntegrationTests.Inventory;
 public sealed class ReservationApiTests(PostgresServer postgres) : IAsyncLifetime
 {
     private const string Url = "/internal/reservations";
+    private readonly RSA _key = RSA.Create(2048);
     private readonly string _publicKeyPath = Path.GetTempFileName();
     private WebApplication _app = null!;
 
@@ -32,8 +36,7 @@ public sealed class ReservationApiTests(PostgresServer postgres) : IAsyncLifetim
 
     public async ValueTask InitializeAsync()
     {
-        using var key = RSA.Create(2048);
-        await File.WriteAllTextAsync(_publicKeyPath, key.ExportSubjectPublicKeyInfoPem(), Ct);
+        await File.WriteAllTextAsync(_publicKeyPath, _key.ExportSubjectPublicKeyInfoPem(), Ct);
 
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
@@ -76,7 +79,30 @@ public sealed class ReservationApiTests(PostgresServer postgres) : IAsyncLifetim
     public async ValueTask DisposeAsync()
     {
         await _app.DisposeAsync();
+        _key.Dispose();
         File.Delete(_publicKeyPath);
+    }
+
+    [Fact]
+    public async Task A_signed_in_customer_cannot_reserve_stock_through_the_removed_endpoint()
+    {
+        using var client = _app.GetTestClient();
+        var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = "test-issuer",
+            Audience = "test-audience",
+            Claims = new Dictionary<string, object> { ["sub"] = Guid.NewGuid().ToString(), ["role"] = "Customer" },
+            SigningCredentials = new SigningCredentials(new RsaSecurityKey(_key), SecurityAlgorithms.RsaSha256)
+        });
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var request = new { items = new[] { new { productVariantId = 10, quantity = 2 } } };
+
+        using var response = await client.PostAsJsonAsync("/api/inventory-items/reserve", request, Ct);
+
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+        await using var scope = _app.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.Equal(0, await context.InventoryItems.Select(i => i.ReservedQuantity).SingleAsync(Ct));
     }
 
     [Fact]

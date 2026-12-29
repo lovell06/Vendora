@@ -71,7 +71,7 @@ Identity keeps sign-in data (email, password hash, role, status) in `accounts` a
 
 `Order`, `InventoryItem`, and `StockReservation` use PostgreSQL `xmin` for optimistic concurrency.
 
-Inventory accepts one reservation per order at `POST /internal/reservations`. Repeating the same request holds stock only once. The Worker releases it once on `ordering.order-cancelled` or `ordering.order-rejected`. For orders without a reservation record, cancellation still releases the items listed in the event.
+Inventory accepts one reservation per order at `POST /internal/reservations`. Repeating the same request holds stock only once. The Worker releases it once on `ordering.order-cancelled` or `ordering.order-rejected`. If a release arrives before the reservation request or the order never held stock, Inventory marks the order as closed and rejects any later reservation request for it.
 
 ### Product photos
 
@@ -152,7 +152,7 @@ All requests go through the Gateway at `http://localhost:8080`.
 | `/api/products` | Catalog | Browse products and variants; create, update, hide, show, discontinue, reactivate, delete, restore; add, change and remove variants; add, reorder and remove images; preview or save an image without its background, and choose which version the store shows | Reading is public, except `/manage`, which also returns hidden and deleted products; `/manage` and changes need Admin |
 | `/api/categories` | Catalog | Browse categories; create, update, delete, restore | Reading is public; changes need Admin |
 | `/api/carts` | Cart | List, add, update, and remove items | Customer |
-| `/api/inventory-items` | Inventory | Check availability, reserve; find items by SKU or low stock, adjust stock, and read the adjustment history | Availability is public; reserving needs a signed-in user; the rest needs Admin |
+| `/api/inventory-items` | Inventory | Check availability, find items by SKU or low stock, adjust stock, and read the adjustment history | Availability is public. The rest needs Admin |
 | `/api/orders` | Ordering | Quote, place a COD order, view, cancel, prepare, deliver, complete | Quoting and placing need a Customer, viewing and cancelling a signed-in user; lifecycle steps need staff |
 | `/media` | Azurite | Product images, in Development | Public |
 
@@ -212,12 +212,10 @@ CI builds and tests every pull request and every push to `main`.
 
 ## Known gaps
 
-Checked against the source on 2026-12-27.
+Checked against the source on 2026-12-28.
 
 | Area | Gap |
 | --- | --- |
-| Reservations | Any signed-in user can still call the old `/api/inventory-items/reserve` endpoint |
-| Pending orders | If Ordering stops between the two commits or the second save fails, the order can stay `Pending` with stock reserved. There is no automatic recovery yet |
 | Web cart | Checkout is temporarily disabled. Customers can still select items and change quantities |
 | Completing orders | Nothing calls `InventoryItem.Commit`, so completing an order does not reduce on-hand stock and its reservation is never cleared |
 | Payment | Only cash on delivery is supported. Staff mark the order paid by completing it |

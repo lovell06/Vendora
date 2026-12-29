@@ -30,7 +30,4 @@ public sealed class EfCoreStockReservationRepository(ApplicationDbContext contex
             .Include(reservation => reservation.Items)
             .SingleAsync(cancellationToken);
     }
-
-    public Task<bool> ExistsAsync(long orderId, CancellationToken cancellationToken) =>
-        context.StockReservations.AnyAsync(reservation => reservation.OrderId == orderId, cancellationToken);
 }
