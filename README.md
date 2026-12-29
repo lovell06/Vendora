@@ -8,7 +8,7 @@
 Vendora is an e-commerce project for developers building commerce services and a storefront. Customers browse the catalog, manage a cart, and sign in through a Blazor frontend; admins manage products and categories. The backend is split into five services that you reach through one API Gateway.
 
 > [!NOTE]
-> Vendora is under development. Orders work through the API but have no Web screens yet, and there is no payment step. See [Known gaps](#known-gaps).
+> Vendora is under development. Customers can place, follow and cancel cash-on-delivery orders in Web. Staff still handle orders through the API, and there is no online payment. See [Known gaps](#known-gaps).
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Events](#events-between-services) · [Order lifecycle](#order-lifecycle) · [API](#api) · [Project layout](#project-layout) · [Known gaps](#known-gaps) · [Guides](#guides)
 
@@ -190,7 +190,7 @@ src/
   Services/             Identity, Catalog, Cart, Inventory, Ordering, Imaging
   Web/                  Blazor storefront and admin
 tests/
-  Vendora.UnitTests/        Domain and handler tests, no infrastructure
+  Vendora.UnitTests/        Domain, handler and Web logic tests, no infrastructure
   Vendora.IntegrationTests/ Tests against a real PostgreSQL
   Vendora.TestSupport/      Shared test helpers
 ```
@@ -212,11 +212,11 @@ CI builds and tests every pull request and every push to `main`.
 
 ## Known gaps
 
-Checked against the source on 2026-12-28.
+Checked against the source on 2026-12-29.
 
 | Area | Gap |
 | --- | --- |
-| Web cart | Checkout is temporarily disabled. Customers can still select items and change quantities |
+| Orders in the admin area | Web has no screens for staff to see, prepare, deliver or complete orders. They use the API |
 | Completing orders | Nothing calls `InventoryItem.Commit`, so completing an order does not reduce on-hand stock and its reservation is never cleared |
 | Payment | Only cash on delivery is supported. Staff mark the order paid by completing it |
 | Sessions | Sign-in returns a refresh token, but no endpoint accepts it. Sessions end when the access token expires, after 60 minutes by default |
@@ -232,6 +232,7 @@ Checked against the source on 2026-12-28.
 | [Web](src/Web/README.md) | Run the frontend and learn its routes, themes, and languages |
 | [Admin](src/Web/Features/Admin/README.md) | Work on product, category, and stock management |
 | [Home](src/Web/Features/Home/README.md) and [Products](src/Web/Features/Products/README.md) | Work on catalog browsing and product details |
+| [Orders](src/Web/Features/Orders/README.md) and [Account](src/Web/Features/Account/README.md) | Work on checkout, a customer's orders, the profile and the address book |
 | [Authentication](src/Web/Features/Authentication/README.md) | Understand sign-in, registration, and sessions in Web |
 | [Shared UI](src/Web/Components/UI/README.md) | Reuse components and follow UI conventions |
 | [Brand guidelines](src/Web/docs/brand-guidelines.md) | Apply colors, type, and tone (in Vietnamese) |

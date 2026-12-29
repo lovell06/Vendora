@@ -14,7 +14,7 @@ Look for a suitable component below before creating another. Components used by 
 | Shapes | `ShapePhoto`, `ShapeKind`, `BrandTone`, `CategoryStyle` | A photo or icon on a brand shape, and the shape and colors that mark a category |
 | Buttons | `AppButton`, `ButtonVariant` | Actions and links, with disabled and busy states |
 | Forms | `AppTextField`, `QuantitySelector`, `SearchField`, `FieldRules` | Validated inputs, integer quantity selection, and a search box that waits until typing stops |
-| Feedback | `EmptyState`, `ErrorState`, `StatusPage`, `InlineFeedback`, `ConnectionAlert`, `SessionExpiryBanner` | Empty, error, and status screens, and messages |
+| Feedback | `EmptyState`, `ErrorState`, `StatusPage`, `InlineFeedback`, `ConnectionAlert`, `SessionExpiryBanner`, `ConfirmDialog` | Empty, error, and status screens, messages, and a question before an action |
 | Navigation | `StoreHeader`, `AccountMenu`, `StoreBottomNav`, `StoreFooter`, `SkipLink`, `BackToTop`, `Pager` | The store frame, and the pages of a table |
 | Navigation helpers | `ProductsLink`, `LoginLink` | Build links to a product list and to sign-in with a return address |
 | Typography | `PageHeading` | An h1 heading and optional eyebrow |
@@ -124,6 +124,7 @@ Tokens live in `wwwroot/app.css`. Each theme-dependent color is written once as 
 | Primary / surface | 5.17 | 10.93 |
 | Primary / surface container low | 4.81 | 10.12 |
 | On primary container / primary container | 13.25 | 7.20 |
+| On secondary container / secondary container | 10.23 | 7.27 |
 | On surface variant / surface | 9.37 | 10.92 |
 | On surface variant / surface container | 8.28 | 9.67 |
 | Error / surface | 6.54 | 10.93 |
@@ -144,9 +145,9 @@ Tokens live in `wwwroot/app.css`. Each theme-dependent color is written once as 
 | Class | Use |
 | --- | --- |
 | `.card`, `.card-header` | A panel, and its title row with actions |
-| `.tag` with `--primary/success/warning/error` | A short state, such as "Out of stock" |
+| `.tag` with `--primary/secondary/success/warning/error` | A short state, such as "Out of stock" |
 | `.filter-chip` in `.filter-chips` | Filters; the active one has `aria-pressed="true"` |
-| `.options`, `.option`, `.option--off` | Radio tiles or a list of actions; `--off` fades one that cannot be bought |
+| `.options`, `.options--list`, `.option`, `.option--radio`, `.option--off` | Radio tiles or a list of actions; `--list` puts them below each other, `--radio` shows the radio itself for tiles that hold text, `--off` fades one that cannot be bought |
 | `.data-table` | A table that turns into cards on phones |
 | `.form-columns` | A form with a narrow side column on wide screens |
 | `.side-panel` | A dialog that slides in from the right |
@@ -161,4 +162,5 @@ Product summaries supply `ImageUrl` and `ImageIsCutout`. In product details, cal
 | --- | --- |
 | `EmptyState` | Icon or picture on a shape, title, description, optional action as child content; `Page` makes it fill a page |
 | `ErrorState` | Error message and a "Try again" button when `OnRetry` is set; `Page` makes it fill a page |
+| `ConfirmDialog` | Opened with `await Dialogs.ConfirmAsync(title, text, confirmText)`, which returns true when the user agrees. Focus starts on Cancel and Esc closes it; `danger` makes the button red |
 | `SessionExpiryBanner` | Warns in the last 5 minutes of the session; at expiry signs out and goes to `/login?returnUrl=…` |

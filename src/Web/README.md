@@ -1,8 +1,8 @@
 # Vendora Web
 
-A Blazor Interactive Server storefront for developers working on Vendora's frontend. It uses .NET 10 and MudBlazor to provide a catalog, product details, a cart, login/registration, and the back office for products and stock, all backed by the API Gateway. The interface is in English and Vietnamese (see [Languages](#languages)).
+A Blazor Interactive Server storefront for developers working on Vendora's frontend. It uses .NET 10 and MudBlazor to provide a catalog, product details, a cart, checkout, a customer's orders and account, login/registration, and the back office for products and stock, all backed by the API Gateway. The interface is in English and Vietnamese (see [Languages](#languages)).
 
-> Web reads products, categories, availability and the cart from the backend through the API Gateway; there is no mock data. "Place order" in the cart sends the order, but orders have no screen of their own yet. The backend must be running (see the [backend guide](../../composes/README.md)).
+> Web reads everything from the backend through the API Gateway; there is no mock data. Orders are paid in cash on delivery, and staff have no order screens yet. The backend must be running (see the [backend guide](../../composes/README.md)).
 
 ## Run and explore
 
@@ -16,7 +16,7 @@ dotnet restore src/Web/Vendora.Web.csproj
 dotnet run --project src/Web/Vendora.Web.csproj --launch-profile http
 ```
 
-Start the backend first (the Gateway defaults to `http://127.0.0.1:8080/`, see `ApiGateway:BaseUrl` in [appsettings.json](appsettings.json)), then open [http://localhost:5111](http://localhost:5111). Register, sign in, browse products, open a product, choose a variant and add it to your cart.
+Start the backend first (the Gateway defaults to `http://127.0.0.1:8080/`, see `ApiGateway:BaseUrl` in [appsettings.json](appsettings.json)), then open [http://localhost:5111](http://localhost:5111). Register, sign in, browse products, open a product, choose a variant, add it to your cart and place an order.
 
 The `http` profile sets the environment to `Development`. The `https` profile in [launchSettings.json](Properties/launchSettings.json) uses `https://localhost:7265` and `http://localhost:5111`; configure a development certificate if you choose HTTPS.
 
@@ -28,6 +28,9 @@ The `http` profile sets the environment to `Development`. The `https` profile in
 | `/products?category=…&q=…` | Product list with category filter, search, and paging | [Products](Features/Products/README.md) |
 | `/products/{Id}` | Details, variants, image gallery, and quantity selection | [Products](Features/Products/README.md) |
 | `/cart` | The cart as a page; on other pages it opens as a panel on the right | [Cart](#cart) |
+| `/checkout?items=…` | Delivery address, note, and the button that places the order | [Orders](Features/Orders/README.md) |
+| `/orders`, `/orders/{id}`, `/orders/{id}/success` | A customer's orders, one order with its progress and cancelling, and the page after ordering | [Orders](Features/Orders/README.md) |
+| `/account`, `/account/addresses` | Name and phone number; the address book | [Account](Features/Account/README.md) |
 | `/admin/…` | Products, categories, and stock for `Admin` | [Admin](Features/Admin/README.md) |
 | `/login`, `/dang-nhap` | Login form; creates the session | [Authentication](Features/Authentication/README.md) |
 | `/register`, `/dang-ky` | Registration form (name, email, phone, password) | [Authentication](Features/Authentication/README.md) |
@@ -39,14 +42,14 @@ The `http` profile sets the environment to `Development`. The `https` profile in
 | Location | Responsibility |
 | --- | --- |
 | [Program.cs](Program.cs) | Registers Blazor, MudBlazor, themes, and the Gateway client/session/cart services |
-| `Gateway/` | `GatewayClient` and `Admin/AdminGatewayClient` (all backend HTTP calls), `UserSession` (tokens), `CartState`, response contracts, and the formatting of prices and dates |
+| `Gateway/` | `GatewayClient` and `Admin/AdminGatewayClient` (all backend HTTP calls), `UserSession` (tokens), `CartState`, `OrderPlacement`, response contracts, and the formatting of prices, dates and phone numbers |
 | `Features/` | Screens, state, validation, and interactions grouped by feature |
 | `Components/UI/` | Shared presentation components |
 | `Components/Theming/` | MudBlazor providers, palettes, and theme state |
 | `Components/Layout/` | `MainLayout` (header, footer, bottom navigation on phones) for the store, plus the layouts for status and account forms |
 | `wwwroot/` | CSS, JavaScript, fonts, and logos |
 
-All data comes from the API Gateway through `GatewayClient` (`/api/products`, `/api/categories`, `/api/auth/*`, `/api/carts/*`, `/api/products/batch`). Errors use the backend's `{ code, message, type }` body and the message is shown to the user.
+All data comes from the API Gateway through `GatewayClient` (`/api/products`, `/api/categories`, `/api/auth/*`, `/api/users/me*`, `/api/carts/*`, `/api/orders/*`, `/api/products/batch`). Errors use the backend's `{ code, message, type }` body and the message is shown to the user.
 
 Sign-in stores the access and refresh tokens in the browser's protected session storage (per tab) through `UserSession`; the access token is sent as a `Bearer` header on cart and admin calls. The backend has no refresh endpoint, so when a token expires (or the API answers 401) the user is signed out. Because the session lives in the browser, `App.razor` renders without prerendering (`InteractiveServerRenderMode(prerender: false)`). 
 
@@ -60,7 +63,8 @@ The cart is read from and written to the Cart service. `CartState` keeps it for 
 
 - An item that is no longer for sale or out of stock is faded, does not count in the subtotal, and can only be removed. Removing an item that is no longer for sale has no Undo, because the server refuses to add it again.
 - `CartAdder` adds an item from any page: it sends guests to sign in, plays the photo flying into the cart icon (`wwwroot/cart.js`), and shows the result with a "View cart" action.
-- Which lines to buy is chosen in the browser; the order API takes the chosen variant ids. The cart shows a subtotal only: shipping belongs to the checkout page, which does not exist yet.
+- Which lines to buy is chosen in the browser; the order API takes the chosen variant ids, and "Check out" passes them on in the address of the checkout page.
+- The subtotal follows every change at once. The shipping fee, the total and the amount missing for free shipping come from `POST /api/orders/quote` a moment after the last change. When that request fails, the fee shows as "Shown at checkout" and the cart still works.
 
 ## Themes and shared components
 
@@ -76,7 +80,9 @@ Build from the repository root:
 dotnet build src/Web/Vendora.Web.csproj
 ```
 
-Manually check compact/wide windows, light/dark/system themes, keyboard operation, navigation, empty results, and an unavailable Gateway. Feature READMEs list additional scenarios. There are no automated tests for Web.
+Manually check compact/wide windows, light/dark/system themes, keyboard operation, navigation, empty results, and an unavailable Gateway. Feature READMEs list additional scenarios.
+
+[Vendora.UnitTests](../../tests/Vendora.UnitTests/Web) covers the logic without a screen: sending an order again, the steps of an order, and phone numbers. The screens have no automated tests.
 
 [Back to the project overview](../../README.md).
 
@@ -86,7 +92,7 @@ The storefront footer reads business details from the `Store` section of [appset
 
 ## Who sees what
 
-Everyone has the account menu (language, theme, moving background); guests find Sign in and Register there. Customers also see the cart. `Admin` and `Employee` accounts do not shop: the cart button, add-to-cart buttons, and `/cart` are hidden for them, and the product page offers an admin link instead. Web has no HTTP authentication scheme, so route access is enforced by `AuthorizeRouteView` (see [Admin](Features/Admin/README.md)).
+Everyone has the account menu (language, theme, moving background); guests find Sign in and Register there. Customers also see the cart, their orders and the address book. `Admin` and `Employee` accounts do not shop: the cart button, add-to-cart buttons, `/cart`, `/checkout`, `/orders`, and `/account/addresses` are hidden for them, and the product page offers an admin link instead. Web has no HTTP authentication scheme, so route access is enforced by `AuthorizeRouteView` (see [Admin](Features/Admin/README.md)).
 
 ## Languages
 
