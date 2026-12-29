@@ -52,3 +52,22 @@ public sealed record CartResponse(IReadOnlyList<CartItemDto> Items);
 public sealed record RefreshTokenDto(Guid Id, string Value);
 
 public sealed record LoginResponse(Guid UserId, string AccessToken, RefreshTokenDto RefreshToken);
+
+public sealed record ProfileDto(string Email, string Role, string FullName, string PhoneNumber);
+
+// District is for addresses from before July 2025, when Vietnam still had districts.
+public sealed record AddressDto(
+    Guid Id, string RecipientName, string PhoneNumber, string Province, string? District, string Ward, string Street,
+    string? Note, bool IsDefault);
+
+/// <summary>The default address comes first.</summary>
+public sealed record AddressListDto(IReadOnlyList<AddressDto> Addresses)
+{
+    /// <summary>The server refuses to add more.</summary>
+    public const int MaxCount = 10;
+}
+
+public sealed record AddressInput(
+    string RecipientName, string PhoneNumber, string Province, string? District, string Ward, string Street, string? Note);
+
+public sealed record CreatedAddressDto(Guid Id);

@@ -1,0 +1,89 @@
+@page "/account"
+@page "/tai-khoan"
+@layout AccountLayout
+@attribute [Authorize]
+@inject GatewayClient Gateway
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["Your profile"] | Vendora</PageTitle>
+
+@if (_error is not null)
+{
+    <ErrorState Title="@L["We couldn’t load your profile"]" Message="@_error" OnRetry="LoadAsync" />
+}
+else if (_profile is null)
+{
+    <div class="profile__skeleton skeleton-shimmer" role="status" aria-label="@L["Loading…"]"></div>
+}
+else
+{
+    <div class="profile">
+        <div class="profile__who">
+            <ShapePhoto Class="profile__avatar" Shape="ShapeKind.Flower" Tone="BrandTone.Orange"><strong aria-hidden="true">@Initials(_profile.FullName)</strong></ShapePhoto>
+            <div>
+                <h2 class="text-title-large">@_profile.FullName</h2>
+                <p class="text-muted">@_profile.Email</p>
+            </div>
+        </div>
+        <MudForm @ref="_form" Class="dialog-form" SuppressImplicitSubmission="false" @onsubmit="SaveAsync">
+            <MudTextField @bind-Value="_fullName" Label="@L["Full name"]" Variant="Variant.Outlined" MaxLength="256" autocomplete="name"
+                          Validation="@FieldRules.Required(L["Enter your full name."])" OnlyValidateIfDirty="true" />
+            <MudTextField @bind-Value="_phoneNumber" Label="@L["Phone number"]" Variant="Variant.Outlined" InputType="InputType.Telephone" autocomplete="tel"
+                          Validation="@FieldRules.PhoneNumber" OnlyValidateIfDirty="true" />
+            <MudTextField Value="@_profile.Email" Label="@L["Email address"]" Variant="Variant.Outlined" ReadOnly="true"
+                          HelperText="@L["You sign in with this email, so it cannot be changed here."]" HelperTextOnFocus="false" />
+            @if (_message is not null) { <InlineFeedback Message="@_message" /> }
+            <div><AppButton Type="submit" Busy="_busy" BusyText="@L["Saving…"]">@L["Save changes"]</AppButton></div>
+        </MudForm>
+    </div>
+}
+
+@code {
+    private ProfileDto? _profile;
+    private string _fullName = "";
+    private string _phoneNumber = "";
+    private MudForm _form = default!;
+    private bool _busy;
+    private string? _error;
+    private string? _message;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        var result = await Gateway.GetProfileAsync();
+        if (result is { Ok: true, Value: { } profile }) Show(profile);
+        else _error = result.Error;
+    }
+
+    private void Show(ProfileDto profile)
+    {
+        _profile = profile;
+        _fullName = profile.FullName;
+        _phoneNumber = PhoneFormatter.Format(profile.PhoneNumber);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy) return;
+        _message = null;
+        await _form.ValidateAsync();
+        if (!_form.IsValid || PhoneFormatter.Parse(_phoneNumber) is not { } phoneNumber) return;
+
+        _busy = true;
+        try
+        {
+            var fullName = _fullName.Trim();
+            var result = await Gateway.UpdateProfileAsync(fullName, phoneNumber);
+            if (!result.Ok) { _message = result.Error; return; }
+            Show(_profile! with { FullName = fullName, PhoneNumber = phoneNumber });
+            Snackbar.Add(L["Your changes are saved"], Severity.Success);
+        }
+        finally { _busy = false; }
+    }
+
+    // Vietnamese names end with the given name: "Nguyễn Minh Anh" becomes "MA".
+    private static string Initials(string fullName) =>
+        string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(word => char.ToUpper(word[0])));
+}

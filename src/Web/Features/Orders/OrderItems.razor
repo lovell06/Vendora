@@ -1,0 +1,33 @@
+@* The products of an order or a quote, with their photos. *@
+@inject ProductLooks Looks
+
+<ul class="order-items">
+    @foreach (var item in Items)
+    {
+        var image = Looks.ImageOf(item.ProductId, item.ProductVariantId);
+        var style = Looks.StyleOf(item.ProductId);
+        <li @key="item.ProductVariantId">
+            <ShapePhoto Class="order-items__photo" ImageUrl="@image?.Url" Cutout="@(image?.IsCutout == true)" Shape="style.Shape" Tone="style.Tone" />
+            <div class="order-items__text">
+                <strong>@item.ProductName</strong>
+                <span class="text-muted text-small tabular">@item.VariantName × @item.Quantity</span>
+            </div>
+            <span class="tabular">@PriceFormatter.Format(item.LineTotal, Currency)</span>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<OrderItemDto> Items { get; set; } = [];
+    [Parameter, EditorRequired] public string Currency { get; set; } = "";
+
+    private IReadOnlyList<OrderItemDto>? _loadedFor;
+
+    // The list shows at once; the photos follow.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(_loadedFor, Items)) return;
+        _loadedFor = Items;
+        await Looks.LoadAsync(Items.Select(item => item.ProductId));
+    }
+}

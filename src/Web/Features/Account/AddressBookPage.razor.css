@@ -1,0 +1,8 @@
+.address-book { display: grid; gap: 16px; }
+.address-book ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.address-book__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.address-book__item ::deep .address-summary { flex: 1 1 260px; }
+.address-book__item ::deep .address-summary__place { color: var(--md-on-surface-variant); }
+.address-book__actions { display: flex; align-items: center; gap: 4px; }
+.address-book__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.address-book__skeleton { height: 98px; border-radius: var(--shape-large); }

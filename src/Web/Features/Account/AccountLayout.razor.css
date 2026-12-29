@@ -1,0 +1,31 @@
+.account { max-width: 1120px; padding-block: 12px 64px; }
+.account h1 { margin-bottom: 20px; }
+.account__columns { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(20px, 4vw, 54px); align-items: start; }
+
+.account__nav { display: grid; gap: 4px; }
+.account__nav ::deep a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
+  color: var(--md-on-surface);
+  font-weight: 560;
+}
+.account__nav ::deep a:hover { background: var(--md-surface-container); }
+.account__nav ::deep a.active { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+
+/* Phones: a row to swipe through */
+@media (max-width: 839px) {
+  .account__columns { grid-template-columns: minmax(0, 1fr); }
+  .account__nav {
+    display: flex;
+    margin-inline: calc(-1 * var(--layout-gutter));
+    padding-inline: var(--layout-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .account__nav ::deep a { flex: none; background: var(--md-surface-container); }
+  .account__nav ::deep a.active { background: var(--md-primary); color: var(--md-on-primary); }
+}

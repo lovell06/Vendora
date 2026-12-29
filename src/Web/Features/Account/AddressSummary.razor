@@ -1,0 +1,13 @@
+@* Who receives a parcel and where, the same in the address book and at checkout. *@
+<div class="address-summary">
+    <p><strong>@Address.RecipientName</strong> <span class="tabular">@PhoneFormatter.Format(Address.PhoneNumber)</span>@ChildContent</p>
+    <p class="address-summary__place">@AddressText.For(Address)</p>
+    @if (!string.IsNullOrWhiteSpace(Address.Note)) { <p class="address-summary__place text-small">@L["Note: {0}", Address.Note]</p> }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public AddressDto Address { get; set; } = default!;
+
+    /// <summary>Shown after the phone number, for example a tag.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

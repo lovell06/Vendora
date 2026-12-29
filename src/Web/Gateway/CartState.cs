@@ -228,6 +228,16 @@ public sealed class CartState(GatewayClient gateway, UserSession session)
         return removed;
     }
 
+    /// <summary>Takes out lines that have just been ordered. The server does the same a moment later, when it hears of the order.</summary>
+    public void Forget(IEnumerable<long> variantIds)
+    {
+        var ids = variantIds.ToHashSet();
+        Lines = Lines.Where(line => !ids.Contains(line.VariantId)).ToList();
+        _selected.ExceptWith(ids);
+        _known.ExceptWith(ids);
+        Changed?.Invoke();
+    }
+
     public void Clear()
     {
         foreach (var source in _pending.Values) source.Cancel();

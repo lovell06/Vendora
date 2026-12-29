@@ -14,6 +14,10 @@
             <span class="text-muted text-small">@RoleLabel</span>
         </div>
         <a class="menu-item" href="/account"><MudIcon Icon="@AppIcons.Person" aria-hidden="true" />@L["Account"]</a>
+        @if (Session.IsCustomer)
+        {
+            <a class="menu-item" href="/orders"><MudIcon Icon="@AppIcons.ReceiptLong" aria-hidden="true" />@L["Orders"]</a>
+        }
         @if (Session.IsStaff && !InAdmin)
         {
             <a class="menu-item" href="/admin"><MudIcon Icon="@AppIcons.Dashboard" aria-hidden="true" />@L["Admin area"]</a>

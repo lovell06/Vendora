@@ -1,0 +1,36 @@
+@* How far the selected items are from free shipping, as a wave that grows. *@
+@using System.Globalization
+
+<div class="free-shipping">
+    <p>
+        @if (Subtotal >= Threshold) { <strong>@L["This order ships for free"]</strong> }
+        else { @L["Add {0} more for free shipping", PriceFormatter.Format(Threshold - Subtotal, Currency)] }
+    </p>
+    <svg viewBox="0 0 304 14" preserveAspectRatio="none" aria-hidden="true">
+        @if (End + 8 < Width) { <path class="free-shipping__rest" d="M@(Number(End + 8)) 7H302" /> }
+        <path d="@Wave" />
+    </svg>
+</div>
+
+@code {
+    private const double Width = 300;
+
+    [Parameter, EditorRequired] public decimal Subtotal { get; set; }
+    [Parameter, EditorRequired] public decimal Threshold { get; set; }
+    [Parameter, EditorRequired] public string Currency { get; set; } = "";
+
+    private double End => Threshold <= 0 ? Width : Math.Clamp((double)(Subtotal / Threshold) * Width, 4, Width);
+
+    private string Wave
+    {
+        get
+        {
+            var path = new System.Text.StringBuilder("M2 7");
+            for (var x = 2.0; x <= End; x += 3) path.Append($" L{Number(x)} {Number(7 + 3.2 * Math.Sin(x / 7))}");
+            return path.ToString();
+        }
+    }
+
+    // SVG needs a decimal point, also when the page is in Vietnamese.
+    private static string Number(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+}

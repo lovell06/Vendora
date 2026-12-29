@@ -1,0 +1,92 @@
+@* Adds an address or changes one. Returns the ID of the saved address. *@
+@inject GatewayClient Gateway
+
+<MudDialog>
+    <TitleContent>@(Address is null ? L["Add address"] : L["Edit address"])</TitleContent>
+    <DialogContent>
+        <MudForm id="address-form" @ref="_form" Class="dialog-form" SuppressImplicitSubmission="false" @onsubmit="SaveAsync">
+            <div class="address-form__pair">
+                <MudTextField @bind-Value="_recipientName" Label="@L["Recipient"]" Variant="Variant.Outlined" MaxLength="256" AutoFocus="true" autocomplete="name"
+                              Validation="@FieldRules.Required(L["Enter the name of the recipient."])" OnlyValidateIfDirty="true" />
+                <MudTextField @bind-Value="_phoneNumber" Label="@L["Phone number"]" Variant="Variant.Outlined" InputType="InputType.Telephone" autocomplete="tel"
+                              Validation="@FieldRules.PhoneNumber" OnlyValidateIfDirty="true" />
+                <MudTextField @bind-Value="_province" Label="@L["Province or city"]" Variant="Variant.Outlined" MaxLength="128" autocomplete="address-level1"
+                              Validation="@FieldRules.Required(L["Enter the province or city."])" OnlyValidateIfDirty="true" />
+                <MudTextField @bind-Value="_ward" Label="@L["Ward or commune"]" Variant="Variant.Outlined" MaxLength="128" autocomplete="address-level3"
+                              Validation="@FieldRules.Required(L["Enter the ward or commune."])" OnlyValidateIfDirty="true" />
+            </div>
+            <MudTextField @bind-Value="_street" Label="@L["House number and street"]" Variant="Variant.Outlined" MaxLength="256" autocomplete="street-address"
+                          Validation="@FieldRules.Required(L["Enter the house number and street."])" OnlyValidateIfDirty="true" />
+            <MudTextField @bind-Value="_note" Label="@L["Note for the courier (optional)"]" Variant="Variant.Outlined" MaxLength="512" autocomplete="off" />
+            @if (_error is not null) { <InlineFeedback Message="@_error" /> }
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <AppButton Variant="ButtonVariant.Text" Disabled="_busy" OnClick="@(() => Dialog.Cancel())">@L["Close"]</AppButton>
+        <AppButton Type="submit" form="address-form" Busy="_busy" BusyText="@L["Saving…"]">@L["Save address"]</AppButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>Leave empty to add an address.</summary>
+    [Parameter] public AddressDto? Address { get; set; }
+
+    private string _recipientName = "";
+    private string _phoneNumber = "";
+    private string _province = "";
+    private string _ward = "";
+    private string _street = "";
+    private string? _note;
+    private MudForm _form = default!;
+    private bool _busy;
+    private string? _error;
+
+    /// <returns>The ID of the saved address, or null when nothing was saved.</returns>
+    public static async Task<Guid?> ShowAsync(IDialogService dialogs, AddressDto? address = null)
+    {
+        var parameters = new DialogParameters<AddressDialog> { { x => x.Address, address } };
+        var dialog = await dialogs.ShowAsync<AddressDialog>(null, parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        return await dialog.Result is { Canceled: false, Data: Guid id } ? id : null;
+    }
+
+    protected override void OnInitialized()
+    {
+        if (Address is null) return;
+        _recipientName = Address.RecipientName;
+        _phoneNumber = PhoneFormatter.Format(Address.PhoneNumber);
+        _province = Address.Province;
+        _ward = Address.Ward;
+        _street = Address.Street;
+        _note = Address.Note;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy) return;
+        _error = null;
+        await _form.ValidateAsync();
+        if (!_form.IsValid || PhoneFormatter.Parse(_phoneNumber) is not { } phoneNumber) return;
+
+        _busy = true;
+        try
+        {
+            // The form has no district, so an address that has one keeps it.
+            var input = new AddressInput(_recipientName, phoneNumber, _province, Address?.District, _ward, _street, _note);
+            if (Address is null)
+            {
+                var added = await Gateway.AddAddressAsync(input);
+                if (added is { Ok: true, Value.Id: var id }) Dialog.Close(DialogResult.Ok(id));
+                else _error = added.Error;
+            }
+            else
+            {
+                var updated = await Gateway.UpdateAddressAsync(Address.Id, input);
+                if (updated.Ok) Dialog.Close(DialogResult.Ok(Address.Id));
+                else _error = updated.Error;
+            }
+        }
+        finally { _busy = false; }
+    }
+}

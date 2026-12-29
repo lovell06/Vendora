@@ -1,0 +1,263 @@
+@page "/checkout"
+@implements IDisposable
+@attribute [Authorize(Roles = "Customer")]
+@inject GatewayClient Gateway
+@inject CartState Cart
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+@inject IOptions<StoreInfoOptions> StoreOptions
+
+<PageTitle>@L["Checkout"] | Vendora</PageTitle>
+
+<div class="page-container checkout">
+    <SessionExpiryBanner />
+    @if (_problem is not null)
+    {
+        <EmptyState Page="true" Alert="true" Icon="@AppIcons.ShoppingBag" Shape="ShapeKind.Clover" Tone="BrandTone.Yellow" Title="@_problem.Title" Description="@_problem.Text">
+            <div class="checkout__ways">
+                <AppButton Large="true" Href="/cart">@L["Back to cart"]</AppButton>
+                @if (_problem.MayBeOrdered) { <AppButton Large="true" Variant="ButtonVariant.Tonal" Href="@OrderLink.List()">@L["My orders"]</AppButton> }
+            </div>
+        </EmptyState>
+    }
+    else if (_error is not null)
+    {
+        <ErrorState Page="true" Title="@L["We couldn’t prepare your order"]" Message="@_error" OnRetry="LoadAsync" />
+    }
+    else
+    {
+        <h1 class="text-headline">@L["Checkout"]</h1>
+        @if (_quote is null || _addresses is null)
+        {
+            <div class="checkout__columns" role="status" aria-label="@L["Loading…"]">
+                <div class="checkout__skeleton skeleton-shimmer"></div>
+                <div class="checkout__skeleton skeleton-shimmer"></div>
+            </div>
+        }
+        else
+        {
+            <div class="checkout__columns">
+                <fieldset class="checkout__form" disabled="@Locked">
+                    <section>
+                        <div class="checkout__heading">
+                            <h2 class="text-title-large">@L["Deliver to"]</h2>
+                            <AppButton Variant="ButtonVariant.Text" StartIcon="@AppIcons.Add" Disabled="@(Locked || _addresses.Count >= AddressListDto.MaxCount)" OnClick="AddAddressAsync">@L["Add address"]</AppButton>
+                        </div>
+                        @if (_addresses.Count == 0)
+                        {
+                            <p class="card">@L["You have no address yet. Add one to place your order."]</p>
+                        }
+                        else
+                        {
+                            <div class="options options--list" role="radiogroup" aria-label="@L["Deliver to"]">
+                                @foreach (var address in _addresses)
+                                {
+                                    <label class="option option--radio" @key="address.Id">
+                                        <input type="radio" name="address" value="@address.Id" checked="@(address.Id == _addressId)" @onchange="@(() => _addressId = address.Id)" />
+                                        <AddressSummary Address="address" />
+                                        @if (address.IsDefault) { <span class="tag">@L["Default"]</span> }
+                                    </label>
+                                }
+                            </div>
+                            @if (_addresses.Count >= AddressListDto.MaxCount)
+                            {
+                                <p class="text-small text-muted">@L["Your address book is full ({0} addresses). Delete one to add another.", AddressListDto.MaxCount]</p>
+                            }
+                        }
+                    </section>
+                    <section>
+                        <h2 class="text-title-large">@L["How to pay"]</h2>
+                        <div class="options options--list" role="radiogroup" aria-label="@L["How to pay"]">
+                            <label class="option option--radio">
+                                <input type="radio" name="payment" value="Cod" checked />
+                                <span class="option__text"><strong>@L["Cash on delivery (COD)"]</strong><span>@L["Pay the courier in cash."]</span></span>
+                                <MudIcon Icon="@AppIcons.Payments" aria-hidden="true" />
+                            </label>
+                        </div>
+                    </section>
+                    <section>
+                        <h2 class="text-title-large">@L["Note"]</h2>
+                        <MudTextField @bind-Value="_note" Label="@L["Message for the store or the courier (optional)"]" Variant="Variant.Outlined" ShrinkLabel="true" Lines="3" MaxLength="300" Disabled="Locked" />
+                    </section>
+                </fieldset>
+                <aside class="card checkout__summary" aria-labelledby="summary-title">
+                    <h2 class="text-title-large" id="summary-title">@L["Your order"]</h2>
+                    <OrderItems Items="_quote.Items" Currency="@_quote.Currency" />
+                    <OrderTotals Subtotal="_quote.Subtotal" ShippingFee="_quote.ShippingFee" Total="_quote.Total" Currency="@_quote.Currency" />
+                    <div class="checkout__message" tabindex="-1" @ref="_messageArea">
+                        @if (_message is not null) { <InlineFeedback Message="@_message" /> }
+                    </div>
+                    <div class="checkout__button">@PlaceButton</div>
+                    <p class="text-small text-muted">
+                        @L["The store holds these items for you as soon as you order."]
+                        @if (StoreOptions.Value.ShowPolicyLinks) { <span>@L["By ordering you accept these terms:"] <a href="/terms">@L["Terms of use"]</a></span> }
+                    </p>
+                </aside>
+            </div>
+            <div class="page-bar">
+                <div class="checkout__bar-total">
+                    <span class="text-small text-muted">@L["Total"]</span>
+                    <strong class="tabular">@PriceFormatter.Format(_quote.Total, _quote.Currency)</strong>
+                </div>
+                @PlaceButton
+            </div>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Why these items cannot be ordered at all.</summary>
+    private sealed record Problem(string Title, string Text, bool MayBeOrdered = false);
+
+    [SupplyParameterFromQuery(Name = OrderLink.ItemsParameter)] private long[]? ItemIds { get; set; }
+
+    private OrderPlacement _placement = default!;
+    private IReadOnlyList<long> _variantIds = [];
+    private QuoteDto? _quote;
+    private IReadOnlyList<AddressDto>? _addresses;
+    private Guid? _addressId;
+    private string? _note;
+    private bool _placing;
+    private bool _left;
+    private Problem? _problem;
+    private string? _error;
+    private string? _message;
+    private ElementReference _messageArea;
+
+    // After a lost answer only the same order may be sent again.
+    private bool Locked => _placing || _placement.OutcomeUnknown;
+
+    private RenderFragment PlaceButton => @<AppButton Large="true" Busy="_placing" BusyText="@L["Placing your order…"]" Disabled="@(_addressId is null)" OnClick="PlaceAsync">@(_placement.OutcomeUnknown ? L["Try again"] : L["Place order"])</AppButton>;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _placement = new OrderPlacement(Gateway, TimeProvider.System);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        if (ItemIds is not { Length: > 0 })
+        {
+            Navigation.NavigateTo("/cart", replace: true); // The customer chooses what to buy there.
+            return;
+        }
+        _variantIds = ItemIds;
+        await Task.WhenAll(LoadQuoteAsync(), LoadAddressesAsync());
+    }
+
+    private async Task LoadQuoteAsync()
+    {
+        var result = await Gateway.QuoteOrderAsync(_variantIds);
+        if (result is { Ok: true, Value: { } quote }) _quote = quote;
+        else if (FindProblem(result.Code) is { } problem) _problem = problem;
+        else _error = result.Error;
+    }
+
+    private async Task LoadAddressesAsync(Guid? select = null)
+    {
+        var result = await Gateway.ListAddressesAsync();
+        if (result is not { Ok: true, Value: { } list })
+        {
+            _error = result.Error;
+            return;
+        }
+        _addresses = list.Addresses;
+        _addressId = select ?? _addressId;
+        if (_addresses.All(address => address.Id != _addressId)) _addressId = _addresses.FirstOrDefault()?.Id; // The default address comes first.
+    }
+
+    private async Task AddAddressAsync()
+    {
+        if (await AddressDialog.ShowAsync(Dialogs) is { } id) await LoadAddressesAsync(select: id);
+    }
+
+    private async Task PlaceAsync()
+    {
+        if (_placing || _quote is null || _addressId is null) return;
+        _placing = true;
+        _message = null;
+        try
+        {
+            ApiResult<PlacedOrderDto> result;
+            do
+            {
+                result = await _placement.PlaceAsync(new OrderInput(
+                    _variantIds, _addressId.Value, "Cod", _quote.Total, string.IsNullOrWhiteSpace(_note) ? null : _note.Trim()));
+            } while (result.Code == "placing_order.price_changed" && await AcceptNewPriceAsync());
+
+            if (result is { Ok: true, Value: { } order }) Finish(order);
+            else if (result.Code != "placing_order.price_changed") await ExplainAsync(result);
+        }
+        finally { _placing = false; }
+    }
+
+    private void Finish(PlacedOrderDto order)
+    {
+        if (order.Status != "Rejected") Cart.Forget(_variantIds);
+        if (!_left) { Navigation.NavigateTo(OrderLink.Placed(order.OrderId), replace: true); return; }
+
+        // The customer went to another page while the order was being placed.
+        Snackbar.Add(L["Order {0} is placed", OrderLink.Number(order.OrderId)], Severity.Success, options =>
+        {
+            options.Action = L["View order"];
+            options.OnClick = _ => { Navigation.NavigateTo(OrderLink.Details(order.OrderId)); return Task.CompletedTask; };
+        });
+    }
+
+    /// <returns>True when the customer wants to order at the new price.</returns>
+    private async Task<bool> AcceptNewPriceAsync()
+    {
+        var before = _quote!;
+        await LoadQuoteAsync();
+        if (_left || _problem is not null || _error is not null) return false;
+
+        var now = _quote!;
+        if (now.Total == before.Total) return true; // It changed back.
+        var changes = now.Items
+            .Join(before.Items, item => item.ProductVariantId, item => item.ProductVariantId, (item, old) => (item, old))
+            .Where(pair => pair.item.LineTotal != pair.old.LineTotal)
+            .Select(pair => L["{0}: was {1}, now {2}", $"{pair.item.ProductName} × {pair.item.Quantity}", Price(pair.old.LineTotal), Price(pair.item.LineTotal)].Value)
+            .ToList();
+        return await Dialogs.ConfirmAsync(L["The price has changed"],
+            L["The total was {0}. It is now {1}.", Price(before.Total), Price(now.Total)], L["Order at the new price"], extraLines: changes);
+
+        string Price(decimal amount) => PriceFormatter.Format(amount, now.Currency);
+    }
+
+    private async Task ExplainAsync(ApiResult result)
+    {
+        if (_left) return;
+        if (_placement.OutcomeUnknown)
+            _message = L["No answer from the server, so we don’t know yet whether your order was placed. Press Try again: you will not get a second order."];
+        else if (FindProblem(result.Code) is { } problem)
+        {
+            _problem = problem;
+            return;
+        }
+        else if (result.Code == "placing_order.shipping_address_not_found")
+        {
+            await LoadAddressesAsync();
+            _message = L["This address is no longer in your address book. Choose another one."];
+        }
+        else if (result.Code == "placing_order.service_unavailable")
+            _message = L["The store cannot take orders right now. Nothing was ordered; try again in a few minutes."];
+        else _message = result.Error;
+
+        StateHasChanged();
+        try { await _messageArea.FocusAsync(); } // On phones the message is below the fold.
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException) { }
+    }
+
+    private Problem? FindProblem(string? code) => code switch
+    {
+        "getting_selected_item.product_not_found_in_cart" or "getting_selected_item.user_not_found" => new(L["These items are not in your cart"], L["If you have just ordered them, the order is in My orders."], MayBeOrdered: true),
+        "placing_order.item_unavailable" or "placing_order.product_not_found" => new(L["An item is no longer for sale"], L["Your cart shows which one. Remove it to order the others."]),
+        "inventory_item.insufficient_available_stock" => new(L["Not enough stock"], L["An item has sold out, or there are fewer left than you want. Your cart shows which one."]),
+        _ => null
+    };
+
+    public void Dispose() => _left = true;
+}

@@ -1,20 +1,99 @@
+@* What the selected items cost. The subtotal follows every change at once; the server adds the shipping fee a moment later.
+   On the /cart page of a phone the total and the button also stay at the bottom of the window (Bar). *@
 @implements IDisposable
 @inject CartState Cart
+@inject GatewayClient Gateway
+@inject NavigationManager Navigation
 
 <div class="cart-summary">
-    <div class="cart-summary__total" aria-live="polite" aria-atomic="true">
-        <span>@(Cart.SelectedQuantity == 0 ? L["Subtotal"] : Cart.SelectedQuantity == 1 ? L["Subtotal (1 item)"] : L["Subtotal ({0} items)", Cart.SelectedQuantity])</span>
-        <strong class="tabular">@TotalText</strong>
-    </div>
     @if (Cart.HasMixedCurrency) { <p class="cart-summary__note" role="alert">@L["Selected items use different currencies. Select items with one currency to check out."]</p> }
     else if (Cart.SelectedCount == 0) { <p class="cart-summary__note text-muted">@L["Select at least one item to check out."]</p> }
-    <AppButton Large="true" Disabled="true">@L["Coming soon"]</AppButton>
+    else if (_quote is not null) { <FreeShippingProgress Subtotal="Cart.SelectedTotal" Threshold="_quote.FreeShippingThreshold" Currency="@_quote.Currency" /> }
+    @if (!Cart.HasMixedCurrency)
+    {
+        <div aria-live="polite" aria-atomic="true">
+            <OrderTotals SubtotalLabel="@SubtotalLabel" Subtotal="Cart.SelectedTotal" ShippingFee="_quote?.ShippingFee" Total="_quote?.Total" Currency="@Currency" Updating="_quotedFor != Selection" />
+        </div>
+    }
+    <div class="cart-summary__button">@CheckoutButton</div>
 </div>
+@if (Bar)
+{
+    <div class="page-bar">
+        <div class="cart-summary__bar-total">
+            <span class="text-small text-muted">@(_quote is null ? L["Subtotal"] : L["Total"])</span>
+            <strong class="tabular">@(Cart.HasMixedCurrency ? "–" : PriceFormatter.Format(_quote?.Total ?? Cart.SelectedTotal, Currency))</strong>
+        </div>
+        @CheckoutButton
+    </div>
+}
 
 @code {
-    protected override void OnInitialized() => Cart.Changed += OnCartChanged;
-    private void OnCartChanged() => _ = InvokeAsync(StateHasChanged);
-    public void Dispose() => Cart.Changed -= OnCartChanged;
+    private const int QuoteDebounceMs = 250;
 
-    private string TotalText => Cart.HasMixedCurrency ? "–" : PriceFormatter.Format(Cart.SelectedTotal, Cart.SelectedCurrency ?? "VND");
+    [Parameter] public bool Bar { get; set; }
+
+    private QuoteDto? _quote;
+    private string _quotedFor = "";
+    private string _requested = "";
+    private bool _opening;
+    private bool _disposed;
+
+    private RenderFragment CheckoutButton => @<AppButton Large="true" Busy="_opening" Disabled="@(Cart.SelectedCount == 0 || Cart.HasMixedCurrency)" OnClick="CheckOutAsync">@L["Check out"]</AppButton>;
+
+    private string Currency => Cart.SelectedCurrency ?? "VND";
+    private string SubtotalLabel => Cart.SelectedQuantity switch { 0 => L["Subtotal"], 1 => L["Subtotal (1 item)"], var count => L["Subtotal ({0} items)", count] };
+    private string Selection => string.Join(',', Cart.SelectedLines.Select(line => $"{line.VariantId}x{line.LineTotal}"));
+
+    protected override void OnInitialized()
+    {
+        Cart.Changed += OnCartChanged;
+        _ = QuoteAsync();
+    }
+
+    private void OnCartChanged() => _ = InvokeAsync(() =>
+    {
+        StateHasChanged();
+        return QuoteAsync();
+    });
+
+    private async Task QuoteAsync()
+    {
+        // The server prices the cart it has, so wait until it has the new quantities.
+        var selection = Selection;
+        if (selection == _requested || Cart.IsAnyBusy) return;
+        _requested = selection;
+        if (selection.Length == 0 || Cart.HasMixedCurrency)
+        {
+            Show(null);
+            return;
+        }
+
+        await Task.Delay(QuoteDebounceMs);
+        if (_disposed || selection != _requested) return;
+        var result = await Gateway.QuoteOrderAsync(Cart.SelectedLines.Select(line => line.VariantId));
+        // Without a quote the cart still works: the fee then shows at checkout.
+        if (!_disposed && selection == _requested) Show(result.Value);
+
+        void Show(QuoteDto? quote)
+        {
+            _quote = quote;
+            _quotedFor = selection;
+            StateHasChanged();
+        }
+    }
+
+    private async Task CheckOutAsync()
+    {
+        _opening = true;
+        while (Cart.IsAnyBusy) await Task.Delay(50); // A new quantity is on its way to the server.
+        _opening = false;
+        if (Cart.SelectedCount > 0) Navigation.NavigateTo(OrderLink.Checkout(Cart.SelectedLines.Select(line => line.VariantId)));
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Cart.Changed -= OnCartChanged;
+    }
 }

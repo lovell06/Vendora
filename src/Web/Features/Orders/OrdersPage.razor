@@ -1,0 +1,127 @@
+@page "/orders"
+@attribute [Authorize(Roles = "Customer")]
+@inject GatewayClient Gateway
+@inject ProductLooks Looks
+@inject NavigationManager Navigation
+
+<PageTitle>@L["My orders"] | Vendora</PageTitle>
+
+<div class="page-container orders" aria-busy="@(_loading ? "true" : "false")">
+    <SessionExpiryBanner />
+    <h1 class="text-headline" tabindex="-1" @ref="_heading">@L["My orders"]</h1>
+    <nav class="filter-chips" aria-label="@L["Filter orders"]">
+        <a class="filter-chip" href="@OrderLink.List()" aria-current="@(Filter is null ? "true" : null)">@L["All"]<span class="orders__count tabular">@(_counts.Count == OrderFilter.Groups.Length ? _counts.Values.Sum() : null)</span></a>
+        @foreach (var group in OrderFilter.Groups)
+        {
+            <a class="filter-chip" @key="group.Key" href="@OrderLink.List(group.Key)" aria-current="@(Filter == group ? "true" : null)">@group.Name<span class="orders__count tabular">@(_counts.TryGetValue(group.Key, out var count) ? count : null)</span></a>
+        }
+    </nav>
+
+    @if (_error is not null)
+    {
+        <ErrorState Title="@L["We couldn’t load your orders"]" Message="@_error" OnRetry="LoadAsync" />
+    }
+    else if (_orders is null)
+    {
+        <div role="status" aria-label="@L["Loading…"]" class="orders__list">
+            @for (var i = 0; i < 3; i++) { <div class="orders__skeleton skeleton-shimmer"></div> }
+        </div>
+    }
+    else if (_orders.Items.Count == 0)
+    {
+        <EmptyState Icon="@AppIcons.ReceiptLong" Shape="ShapeKind.Gem" Tone="BrandTone.Sky"
+                    Title="@L["No orders here yet"]" Description="@L["Your orders will show up here after you place them."]">
+            <AppButton Href="@ProductsLink.For()">@L["Browse products"]</AppButton>
+        </EmptyState>
+    }
+    else
+    {
+        <ul class="orders__list">
+            @foreach (var order in _orders.Items)
+            {
+                var status = OrderStatusView.For(order.Status);
+                var image = Looks.ImageOf(order.FirstItem.ProductId, order.FirstItem.ProductVariantId);
+                var style = Looks.StyleOf(order.FirstItem.ProductId);
+                <li class="card order-card" @key="order.Id">
+                    <ShapePhoto Class="order-card__photo" ImageUrl="@image?.Url" Cutout="@(image?.IsCutout == true)" Shape="style.Shape" Tone="style.Tone" />
+                    <div class="order-card__text">
+                        <div class="order-card__title">
+                            <h2 class="text-title">@OrderLink.Number(order.Id)</h2>
+                            <span class="tag @status.TagClass"><MudIcon Icon="@status.Icon" aria-hidden="true" />@status.Name</span>
+                        </div>
+                        <p>@Describe(order)</p>
+                        <p class="text-muted text-small tabular">@L["Placed at {0}", DateFormatter.Format(order.CreatedAt)]</p>
+                    </div>
+                    <div class="order-card__end">
+                        <strong class="text-title-large tabular">@PriceFormatter.Format(order.Total, order.Currency)</strong>
+                        <AppButton Variant="ButtonVariant.Tonal" Href="@OrderLink.Details(order.Id)" aria-label="@L["View order {0}", OrderLink.Number(order.Id)]">@L["View order"]</AppButton>
+                    </div>
+                </li>
+            }
+        </ul>
+        <Pager Page="_orders.Page" PageSize="_orders.Size" TotalCount="_orders.TotalCount" PageChanged="GoToPageAsync" />
+    }
+</div>
+
+@code {
+    private const int PageSize = 10;
+
+    [SupplyParameterFromQuery(Name = OrderLink.FilterParameter)] private string? FilterKey { get; set; }
+    [SupplyParameterFromQuery(Name = OrderLink.PageParameter)] private int? PageNumber { get; set; }
+
+    private OrderListDto? _orders;
+    private readonly Dictionary<string, int> _counts = [];
+    private bool _loading;
+    private string? _error;
+    private string? _requested;
+    private ElementReference _heading;
+
+    private OrderFilter? Filter => OrderFilter.Find(FilterKey);
+    private string Key => $"{Filter?.Key}/{PageNumber}";
+
+    protected override Task OnInitializedAsync() => CountAsync();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_requested == Key) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        // Pressing two filters quickly starts two loads; only the last one may fill the page.
+        var key = _requested = Key;
+        _loading = true;
+        var result = await Gateway.ListOrdersAsync(Filter?.Statuses ?? [], Math.Max(1, PageNumber ?? 1), PageSize);
+        if (key != _requested) return;
+        if (result.Value is { Items.Count: 0, TotalCount: > 0 } beyond)
+        {
+            // An old link: there are fewer orders in this filter now.
+            Navigation.NavigateTo(OrderLink.List(Filter?.Key, (beyond.TotalCount + PageSize - 1) / PageSize), replace: true);
+            return;
+        }
+
+        _error = result.Ok ? null : result.Error;
+        _orders = result.Value;
+        _loading = false;
+        StateHasChanged(); // The list shows at once; the photos follow.
+        if (_orders is not null) await Looks.LoadAsync(_orders.Items.Select(order => order.FirstItem.ProductId));
+    }
+
+    private async Task GoToPageAsync(int page)
+    {
+        Navigation.NavigateTo(OrderLink.List(Filter?.Key, page));
+        await _heading.FocusAsync(); // The pager is at the bottom; the new page is read from the top.
+    }
+
+    // The API counts only the orders it was asked for, so each filter asks for one order and reads the count.
+    private async Task CountAsync()
+    {
+        var results = await Task.WhenAll(OrderFilter.Groups.Select(async group => (group.Key, Result: await Gateway.ListOrdersAsync(group.Statuses, 1, 1))));
+        foreach (var (key, result) in results)
+            if (result is { Ok: true, Value: { } orders }) _counts[key] = orders.TotalCount;
+    }
+
+    private string Describe(OrderSummaryDto order) =>
+        order.ItemCount > 1 ? L["{0} and {1} more", order.FirstItem.ProductName, order.ItemCount - 1] : order.FirstItem.ProductName;
+}

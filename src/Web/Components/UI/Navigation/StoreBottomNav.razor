@@ -20,6 +20,7 @@
     [
         new("/", L["Home"], AppIcons.Home),
         new("/products", L["Products"], AppIcons.GridView),
+        .. Session.IsCustomer ? new[] { new Item("/orders", L["Orders"], AppIcons.ReceiptLong) } : [],
         Session.IsAuthenticated
             ? new Item("/account", L["Account"], AppIcons.Person)
             : new Item("/login", L["Sign in"], AppIcons.Login)
@@ -28,6 +29,7 @@
     private string CurrentPath => "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/').ToLowerInvariant();
 
     private bool IsCurrent(Item item) => CurrentPath == item.Href
+        || (item.Href is "/orders" or "/account" && CurrentPath.StartsWith(item.Href + "/"))
         || (item.Href == "/" && CurrentPath == "/home")
         || (item.Href == "/account" && CurrentPath == "/tai-khoan");
 

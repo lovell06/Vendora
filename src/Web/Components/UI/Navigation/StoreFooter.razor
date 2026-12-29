@@ -26,7 +26,11 @@
         <nav aria-label="@L["Shop"]">
             <h2 class="text-title">@L["Shop"]</h2>
             <a href="/products">@L["All products"]</a>
-            @if (Session.IsCustomer) { <a href="/cart">@L["Cart"]</a> }
+            @if (Session.IsCustomer)
+            {
+                <a href="/cart">@L["Cart"]</a>
+                <a href="/orders">@L["My orders"]</a>
+            }
         </nav>
 
         @if (Info.ShowPolicyLinks)

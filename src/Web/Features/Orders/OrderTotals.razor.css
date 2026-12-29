@@ -1,0 +1,7 @@
+.order-totals { display: grid; gap: 10px; margin: 0; }
+.order-totals > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.order-totals :is(dt, dd) { margin: 0; }
+.order-totals__total { padding-top: 14px; border-top: 1px solid var(--md-outline-variant); font-size: 1.375rem; font-stretch: 112%; font-weight: 740; }
+.order-totals__quoted { transition: opacity .2s; }
+/* The delay keeps quick answers from flickering */
+.order-totals--updating .order-totals__quoted { opacity: .45; transition-delay: .2s; }
