@@ -54,6 +54,29 @@ public sealed class GatewayClient(GatewayTransport transport, UserSession sessio
             new { refreshToken = current.RefreshTokenId }, auth: true, ct: ct);
     }
 
+    // ---- Profile and address book (requires a signed-in user) ----
+
+    public Task<ApiResult<ProfileDto>> GetProfileAsync(CancellationToken ct = default) =>
+        transport.SendAsync<ProfileDto>(HttpMethod.Get, "api/users/me", auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> UpdateProfileAsync(string fullName, string phoneNumber, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Put, "api/users/me", new { fullName, phoneNumber }, auth: true, ct: ct);
+
+    public Task<ApiResult<AddressListDto>> ListAddressesAsync(CancellationToken ct = default) =>
+        transport.SendAsync<AddressListDto>(HttpMethod.Get, "api/users/me/addresses", auth: true, ct: ct);
+
+    public Task<ApiResult<CreatedAddressDto>> AddAddressAsync(AddressInput address, CancellationToken ct = default) =>
+        transport.SendAsync<CreatedAddressDto>(HttpMethod.Post, "api/users/me/addresses", address, auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> UpdateAddressAsync(Guid id, AddressInput address, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Put, $"api/users/me/addresses/{id}", address, auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> SetDefaultAddressAsync(Guid id, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Put, $"api/users/me/addresses/{id}/default", auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> RemoveAddressAsync(Guid id, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Delete, $"api/users/me/addresses/{id}", auth: true, ct: ct);
+
     // ---- Cart (requires a signed-in user) ----
 
     public Task<ApiResult<CartResponse>> GetCartAsync(CancellationToken ct = default) =>
@@ -68,4 +91,25 @@ public sealed class GatewayClient(GatewayTransport transport, UserSession sessio
 
     public Task<ApiResult<NoContent>> RemoveFromCartAsync(long variantId, CancellationToken ct = default) =>
         transport.SendAsync<NoContent>(HttpMethod.Delete, $"api/carts/remove-item/{variantId}", auth: true, ct: ct);
+
+    // ---- Orders (requires a signed-in user) ----
+
+    public Task<ApiResult<QuoteDto>> QuoteOrderAsync(IEnumerable<long> variantIds, CancellationToken ct = default) =>
+        transport.SendAsync<QuoteDto>(HttpMethod.Post, "api/orders/quote",
+            new { productVariantIds = variantIds }, auth: true, ct: ct);
+
+    /// <summary>Use <see cref="OrderPlacement"/> instead, which chooses the key and repeats the request safely.</summary>
+    public Task<ApiResult<PlacedOrderDto>> PlaceOrderAsync(string idempotencyKey, OrderInput order, CancellationToken ct = default) =>
+        transport.SendAsync<PlacedOrderDto>(HttpMethod.Post, "api/orders/place", order, auth: true, idempotencyKey: idempotencyKey, ct: ct);
+
+    public Task<ApiResult<OrderListDto>> ListOrdersAsync(
+        IEnumerable<string> statuses, int page, int size, CancellationToken ct = default) =>
+        transport.SendAsync<OrderListDto>(HttpMethod.Get,
+            $"api/orders/list?page={page}&size={size}{string.Concat(statuses.Select(status => $"&status={status}"))}", auth: true, ct: ct);
+
+    public Task<ApiResult<OrderDetailResponse>> GetOrderAsync(long id, CancellationToken ct = default) =>
+        transport.SendAsync<OrderDetailResponse>(HttpMethod.Get, $"api/orders/{id}", auth: true, ct: ct);
+
+    public Task<ApiResult<NoContent>> CancelOrderAsync(long orderId, string? reason, CancellationToken ct = default) =>
+        transport.SendAsync<NoContent>(HttpMethod.Post, "api/orders/cancel", new { orderId, reason }, auth: true, ct: ct);
 }

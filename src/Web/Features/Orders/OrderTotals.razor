@@ -1,0 +1,20 @@
+@* Subtotal, shipping and total. Shipping and Total come from the server and may be unknown for a moment. *@
+<dl class="order-totals @(Updating ? "order-totals--updating" : null)">
+    <div><dt>@(SubtotalLabel ?? L["Subtotal"])</dt><dd class="tabular">@PriceFormatter.Format(Subtotal, Currency)</dd></div>
+    <div><dt>@L["Shipping fee"]</dt><dd class="tabular order-totals__quoted">@(ShippingFee switch { null => L["Shown at checkout"], 0 => L["Free"], { } fee => PriceFormatter.Format(fee, Currency) })</dd></div>
+    @if (Total is { } total)
+    {
+        <div class="order-totals__total"><dt>@L["Total"]</dt><dd class="tabular order-totals__quoted">@PriceFormatter.Format(total, Currency)</dd></div>
+    }
+</dl>
+
+@code {
+    [Parameter] public string? SubtotalLabel { get; set; }
+    [Parameter, EditorRequired] public decimal Subtotal { get; set; }
+    [Parameter, EditorRequired] public decimal? ShippingFee { get; set; }
+    [Parameter, EditorRequired] public decimal? Total { get; set; }
+    [Parameter, EditorRequired] public string Currency { get; set; } = "";
+
+    /// <summary>The shipping fee and the total belong to the previous selection; new ones are on their way.</summary>
+    [Parameter] public bool Updating { get; set; }
+}

@@ -11,15 +11,9 @@
 .cart-view--overlay .cart-view__body { flex: 1; min-height: 0; padding: 0 26px; overflow-y: auto; overscroll-behavior: contain; }
 .cart-view--overlay .cart-view__summary { padding: 18px 26px 24px; background: var(--md-surface-container); }
 
-/* Page: the summary stays beside the list; on phones it is the bar at the bottom. */
+/* Page: the summary stays beside the list; on phones it is below the list. */
 .cart-view--page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: start; }
 @media (min-width: 840px) {
   .cart-view--page:has(.cart-view__summary) { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }
-  .cart-view--page .cart-view__summary { display: block; position: sticky; top: calc(var(--layout-header-height) + 20px); }
-}
-@media (max-width: 839px) {
-  .cart-view--page .cart-view__summary { padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-radius: 0; background: var(--md-surface-container); }
-  .cart-view--page .cart-view__summary ::deep .cart-summary { flex: 1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .cart-view--page .cart-view__summary ::deep .cart-summary__total { display: grid; font-size: var(--type-supporting); }
-  .cart-view--page .cart-view__summary ::deep .cart-summary__note { display: none; }
+  .cart-view--page .cart-view__summary { position: sticky; top: calc(var(--layout-header-height) + 20px); }
 }

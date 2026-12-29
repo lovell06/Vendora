@@ -1,0 +1,27 @@
+@* The frame of the account pages: a title and, for customers, the links between the pages. *@
+@inherits LayoutComponentBase
+@layout Vendora.Web.Components.Layout.MainLayout
+@implements IDisposable
+@inject UserSession Session
+
+<div class="page-container account">
+    <SessionExpiryBanner />
+    <h1 class="text-headline">@L["Account"]</h1>
+    <div class="@(Session.IsCustomer ? "account__columns" : null)">
+        @if (Session.IsCustomer)
+        {
+            <nav class="account__nav" aria-label="@L["Account"]">
+                <NavLink href="/account" Match="NavLinkMatch.All"><MudIcon Icon="@AppIcons.Person" Size="Size.Small" aria-hidden="true" />@L["Profile"]</NavLink>
+                <NavLink href="/account/addresses"><MudIcon Icon="@AppIcons.HomePin" Size="Size.Small" aria-hidden="true" />@L["Address book"]</NavLink>
+                <NavLink href="/orders"><MudIcon Icon="@AppIcons.ReceiptLong" Size="Size.Small" aria-hidden="true" />@L["Orders"]</NavLink>
+            </nav>
+        }
+        <div>@Body</div>
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized() => Session.Changed += OnSessionChanged;
+    private void OnSessionChanged() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Session.Changed -= OnSessionChanged;
+}

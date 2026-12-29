@@ -1,0 +1,52 @@
+@* Asks why, then cancels the order. Closes with OK when the server has decided, also when it refused: read the order again to see. *@
+@inject GatewayClient Gateway
+
+<MudDialog>
+    <TitleContent>@L["Cancel order {0}?", OrderLink.Number(OrderId)]</TitleContent>
+    <DialogContent>
+        <p class="cancel-order__note">@L["A cancelled order cannot be brought back. You can place a new one."]</p>
+        <fieldset class="options options--list" disabled="@_busy">
+            <legend class="visually-hidden">@L["Reason"]</legend>
+            @foreach (var reason in _reasons)
+            {
+                <label class="option option--radio">
+                    <input type="radio" name="cancel-reason" value="@reason" checked="@(reason == _reason)" @onchange="@(() => _reason = reason)" />
+                    @reason
+                </label>
+            }
+        </fieldset>
+        @if (_error is not null) { <InlineFeedback Message="@_error" /> }
+    </DialogContent>
+    <DialogActions>
+        <AppButton Variant="ButtonVariant.Text" Disabled="_busy" OnClick="@(() => Dialog.Cancel())">@L["Keep order"]</AppButton>
+        <MudButton Class="app-button" Variant="Variant.Filled" Color="Color.Error" DropShadow="false" Disabled="_busy" OnClick="CancelAsync">@(_busy ? L["Cancelling…"] : L["Cancel order"])</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter, EditorRequired] public long OrderId { get; set; }
+
+    private string[] _reasons = [];
+    private string _reason = "";
+    private bool _busy;
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        // The store reads the reason as the customer saw it.
+        _reasons = [L["I want another delivery address"], L["I want other products"], L["I ordered by mistake"], L["Another reason"]];
+        _reason = _reasons[0];
+    }
+
+    private async Task CancelAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        _error = null;
+        var result = await Gateway.CancelOrderAsync(OrderId, _reason == _reasons[^1] ? null : _reason); // "Another reason" tells the store nothing.
+        _busy = false;
+        if (result.Ok || result.Conflict) Dialog.Close(DialogResult.Ok(true));
+        else _error = result.Error;
+    }
+}

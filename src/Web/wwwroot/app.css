@@ -49,6 +49,8 @@
   --md-on-primary: light-dark(#FFFFFF, #002A78);
   --md-primary-container: light-dark(#DBE1FF, #003EA8);
   --md-on-primary-container: light-dark(#00174B, #DBE1FF);
+  --md-secondary-container: light-dark(#FFDBD1, #862200);
+  --md-on-secondary-container: light-dark(#5F1500, #FFDBD1);
   --md-surface: light-dark(#FFFFFF, #121318);
   --md-surface-container-lowest: light-dark(#FFFFFF, #1A1B21);
   --md-surface-container-low: light-dark(#F7F6FB, #1A1B21);
@@ -459,6 +461,7 @@ h1 { margin-bottom: var(--space-5); }
   margin: -4px;
   padding: 4px;
   overflow-x: auto;
+  scroll-padding-inline: 4px;
   scrollbar-width: none;
 }
 .filter-chip {
@@ -501,8 +504,10 @@ h1 { margin-bottom: var(--space-5); }
   font-weight: 600;
   white-space: nowrap;
 }
+.tag .mud-icon-root { width: 16px; height: 16px; }
 
 .tag--primary { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.tag--secondary { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .tag--success { background: var(--md-success-container); color: var(--md-on-success-container); }
 .tag--warning { background: var(--md-warning-container); color: var(--md-on-warning-container); }
 .tag--error { background: var(--md-error-container); color: var(--md-on-error-container); }
@@ -626,6 +631,11 @@ button.option { min-height: 60px; padding-inline: 18px; }
 .option:has(input:checked) { background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: inset 0 0 0 2px var(--md-primary); }
 .option:has(input:focus-visible) { outline: 3px solid var(--md-primary); outline-offset: 3px; }
 .option input { position: absolute; opacity: 0; pointer-events: none; }
+/* Shows the radio itself, for tiles that hold text instead of a photo */
+.option--radio { align-items: flex-start; gap: 16px; min-height: 0; padding: 16px 18px; border-radius: 20px; transition: border-radius .35s var(--ease-spring), background .2s, box-shadow .2s; }
+.option--radio:has(input:checked) { border-radius: var(--shape-large); }
+.option--radio input { position: static; flex: none; width: 20px; height: 20px; margin: 2px 0 0; opacity: 1; accent-color: var(--md-primary); }
+.options:disabled .option, fieldset:disabled .option { cursor: default; }
 .option--off .shape-photo { opacity: .5; }
 .option--off .option__text { color: var(--md-on-surface-variant); }
 .option__text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }

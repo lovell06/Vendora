@@ -1,0 +1,22 @@
+.orders { max-width: 1000px; padding-block: 12px 56px; }
+.orders h1 { margin-bottom: 18px; outline: none; scroll-margin-top: calc(var(--layout-header-height) + 20px); }
+.orders .filter-chips { margin-bottom: 14px; }
+.orders__count { font-size: var(--type-caption); opacity: .8; }
+.orders__count:empty { display: none; }
+.orders__list { display: grid; gap: 16px; margin: 0 0 20px; padding: 0; list-style: none; transition: opacity .2s; }
+/* The delay keeps quick answers from flickering */
+.orders[aria-busy="true"] .orders__list { opacity: .6; transition-delay: .2s; }
+.orders__skeleton { height: 144px; border-radius: var(--shape-large); }
+
+.order-card { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 18px; }
+.order-card ::deep .order-card__photo { width: 96px; height: 96px; }
+.order-card__text { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.order-card__text p { margin: 0; }
+.order-card__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.order-card__end { display: grid; justify-items: end; gap: 8px; }
+
+@media (max-width: 839px) {
+  .order-card { grid-template-columns: 72px minmax(0, 1fr); }
+  .order-card ::deep .order-card__photo { width: 72px; height: 72px; }
+  .order-card__end { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; }
+}

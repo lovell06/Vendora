@@ -15,6 +15,7 @@
         </form>
         <nav class="store-header__links" aria-label="@L["Main navigation"]">
             <AppButton Variant="ButtonVariant.Text" Href="/products">@L["Products"]</AppButton>
+            @if (Session.IsCustomer) { <AppButton Variant="ButtonVariant.Text" Href="/orders">@L["Orders"]</AppButton> }
             @if (Session.IsLoaded && !Session.IsAuthenticated)
             {
                 <AppButton Variant="ButtonVariant.Text" Href="@LoginHref">@L["Sign in"]</AppButton>

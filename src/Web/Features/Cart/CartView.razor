@@ -54,8 +54,8 @@
     </div>
     @if (Cart.Lines.Count > 0)
     {
-        <div class="cart-view__summary @(Mode == CartViewMode.Page ? "card page-bar" : null)">
-            <CartSummary />
+        <div class="cart-view__summary @(Mode == CartViewMode.Page ? "card" : null)">
+            <CartSummary Bar="@(Mode == CartViewMode.Page)" />
         </div>
     }
 </div>

@@ -1,6 +1,6 @@
 using MudBlazor;
 
-namespace Vendora.Web.Features.Admin.Shared;
+namespace Vendora.Web.Components.UI.Feedback;
 
 public static class ConfirmExtensions
 {

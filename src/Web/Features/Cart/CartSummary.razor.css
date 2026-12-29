@@ -1,4 +1,7 @@
 .cart-summary { display: grid; gap: 14px; }
-.cart-summary__total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-.cart-summary__total strong { font-size: var(--type-title-large); font-stretch: 112%; font-weight: 740; }
 .cart-summary__note { margin: 0; font-size: var(--type-supporting); }
+.cart-summary__button { display: grid; }
+.cart-summary__bar-total { display: grid; flex: 1; }
+.cart-summary__bar-total strong { font-size: var(--type-title-large); font-stretch: 112%; font-weight: 740; line-height: 1.2; white-space: nowrap; }
+.page-bar ::deep .app-button { flex: none; }
+@media (max-width: 839px) { .cart-summary:has(+ .page-bar) .cart-summary__button { display: none; } }

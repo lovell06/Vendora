@@ -1,0 +1,120 @@
+@page "/account/addresses"
+@layout AccountLayout
+@attribute [Authorize(Roles = "Customer")]
+@inject GatewayClient Gateway
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["Address book"] | Vendora</PageTitle>
+<h2 class="visually-hidden">@L["Address book"]</h2>
+
+@if (_addresses is null && _error is not null)
+{
+    <ErrorState Title="@L["We couldn’t load your addresses"]" Message="@_error" OnRetry="LoadAsync" />
+}
+else if (_addresses is null)
+{
+    <div class="address-book" role="status" aria-label="@L["Loading…"]">
+        @for (var i = 0; i < 2; i++) { <div class="address-book__skeleton skeleton-shimmer"></div> }
+    </div>
+}
+else
+{
+    <div class="address-book">
+        @if (_addresses.Count == 0)
+        {
+            <EmptyState Icon="@AppIcons.HomePin" Shape="ShapeKind.Gem" Tone="BrandTone.Sky"
+                        Title="@L["You have no addresses yet"]" Description="@L["Add one, and you can choose it when you order."]">
+                <AppButton StartIcon="@AppIcons.Add" OnClick="@(() => EditAsync(null))">@L["Add address"]</AppButton>
+            </EmptyState>
+        }
+        else
+        {
+            <ul aria-busy="@(_busy ? "true" : "false")">
+                @foreach (var address in _addresses)
+                {
+                    <li class="card address-book__item" @key="address.Id">
+                        <AddressSummary Address="address">
+                            @if (address.IsDefault) { <span class="tag tag--primary">@L["Default"]</span> }
+                        </AddressSummary>
+                        <div class="address-book__actions">
+                            @if (!address.IsDefault)
+                            {
+                                <AppButton Variant="ButtonVariant.Text" Disabled="_busy" OnClick="@(() => SetDefaultAsync(address))">@L["Make default"]</AppButton>
+                            }
+                            <button type="button" class="icon-button" disabled="@_busy" aria-label="@L["Edit the address of {0}", address.RecipientName]" @onclick="@(() => EditAsync(address))"><MudIcon Icon="@AppIcons.Edit" Size="Size.Small" aria-hidden="true" /></button>
+                            <button type="button" class="icon-button" disabled="@_busy" aria-label="@L["Delete the address of {0}", address.RecipientName]" @onclick="@(() => DeleteAsync(address))"><MudIcon Icon="@AppIcons.Delete" Size="Size.Small" aria-hidden="true" /></button>
+                        </div>
+                    </li>
+                }
+            </ul>
+            <div class="address-book__footer">
+                <span class="text-muted tabular">@(IsFull ? L["Your address book is full ({0} addresses). Delete one to add another.", AddressListDto.MaxCount] : L["{0} of {1} addresses", _addresses.Count, AddressListDto.MaxCount])</span>
+                <AppButton StartIcon="@AppIcons.Add" Disabled="IsFull || _busy" OnClick="@(() => EditAsync(null))">@L["Add address"]</AppButton>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<AddressDto>? _addresses;
+    private bool _busy;
+    private string? _error;
+
+    private bool IsFull => _addresses?.Count >= AddressListDto.MaxCount;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        var result = await Gateway.ListAddressesAsync();
+        if (result is { Ok: true, Value: { } list }) _addresses = list.Addresses;
+        else if (_addresses is null) _error = result.Error;
+        else Snackbar.Add(result.Error ?? L["We couldn’t load your addresses"], Severity.Error);
+    }
+
+    private async Task EditAsync(AddressDto? address)
+    {
+        if (await AddressDialog.ShowAsync(Dialogs, address) is null) return;
+        await LoadAsync();
+        Snackbar.Add(address is null ? L["Address added"] : L["Address saved"], Severity.Success);
+    }
+
+    private Task SetDefaultAsync(AddressDto address) =>
+        ChangeAsync(async () => await Gateway.SetDefaultAddressAsync(address.Id), () => Snackbar.Add(L["Default address changed"], Severity.Success));
+
+    private Task DeleteAsync(AddressDto address) =>
+        ChangeAsync(async () => await Gateway.RemoveAddressAsync(address.Id), () => Snackbar.Add(L["Address deleted"], Severity.Normal, options =>
+        {
+            options.Action = L["Undo"];
+            options.VisibleStateDuration = 5000;
+            options.OnClick = _ => InvokeAsync(() => RestoreAsync(address));
+        }));
+
+    // The server has no "undelete", so the address comes back as a new one.
+    private Task RestoreAsync(AddressDto address) => ChangeAsync(async () =>
+    {
+        var added = await Gateway.AddAddressAsync(new AddressInput(
+            address.RecipientName, address.PhoneNumber, address.Province, address.District, address.Ward, address.Street, address.Note));
+        return added is { Ok: true, Value.Id: var id } && address.IsDefault ? await Gateway.SetDefaultAddressAsync(id) : added;
+    }, () => { });
+
+    private async Task ChangeAsync(Func<Task<ApiResult>> change, Action whenDone)
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            var result = await change();
+            if (result.Ok) whenDone();
+            else Snackbar.Add(result.Error ?? L["Please try again in a moment."], Severity.Error);
+            await LoadAsync(); // The server also chooses another default address, and an address may be gone already.
+        }
+        finally
+        {
+            _busy = false;
+            StateHasChanged();
+        }
+    }
+}

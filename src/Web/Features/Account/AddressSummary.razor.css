@@ -1,0 +1,4 @@
+.address-summary { min-width: 0; overflow-wrap: anywhere; }
+.address-summary p { margin: 0; }
+.address-summary__place { color: var(--md-on-surface-variant); }
+.address-summary ::deep .tag { margin-left: 4px; }

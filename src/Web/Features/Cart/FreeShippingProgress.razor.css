@@ -1,0 +1,4 @@
+.free-shipping p { margin: 0 0 6px; font-size: var(--type-supporting); }
+.free-shipping svg { display: block; width: 100%; height: 14px; overflow: visible; }
+.free-shipping path { fill: none; stroke: var(--md-primary); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.free-shipping .free-shipping__rest { stroke: var(--md-outline-variant); }

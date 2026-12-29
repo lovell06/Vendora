@@ -1,0 +1,6 @@
+.order-items { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.order-items li { display: flex; align-items: center; gap: 14px; }
+.order-items ::deep .order-items__photo { flex: none; width: 60px; height: 60px; }
+.order-items__text { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.order-items__text strong { font-weight: 640; }
+.order-items li > .tabular { white-space: nowrap; }

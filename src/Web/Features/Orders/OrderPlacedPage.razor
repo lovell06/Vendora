@@ -1,0 +1,126 @@
+@* What a customer sees right after ordering. The status always comes from the API: opening this address proves nothing. *@
+@page "/orders/{OrderId:long}/success"
+@implements IDisposable
+@attribute [Authorize(Roles = "Customer")]
+@inject GatewayClient Gateway
+@inject ProductLooks Looks
+@inject NavigationManager Navigation
+
+<PageTitle>@(_order is null ? L["Order {0}", OrderLink.Number(OrderId)] : Title) | Vendora</PageTitle>
+
+<div class="page-container order-placed">
+    @if (_missing)
+    {
+        <EmptyState Page="true" Icon="@AppIcons.ReceiptLong" Shape="ShapeKind.Gem" Tone="BrandTone.Sky"
+                    Title="@L["Order not found"]" Description="@L["Check the order number, or find it in your orders."]">
+            <AppButton Large="true" Href="@OrderLink.List()">@L["My orders"]</AppButton>
+        </EmptyState>
+    }
+    else if (_error is not null)
+    {
+        <ErrorState Page="true" Title="@L["We couldn’t load this order"]" Message="@_error" OnRetry="LoadAsync" />
+    }
+    else if (_order is null)
+    {
+        <div class="order-placed__skeleton skeleton-shimmer" role="status" aria-label="@L["Loading…"]"></div>
+    }
+    else if (_order.Status is "Pending" or "Rejected")
+    {
+        <EmptyState Page="true" Alert="@(_order.Status == "Rejected")" Icon="@(_order.Status == "Pending" ? AppIcons.Hourglass : AppIcons.ShoppingBag)"
+                    Shape="ShapeKind.Cookie" Tone="BrandTone.Yellow" Title="@Title" Description="@Explanation">
+            <div class="order-placed__ways">
+                @if (_order.Status == "Rejected") { <AppButton Large="true" Href="/cart">@L["Back to cart"]</AppButton> }
+                <AppButton Large="true" Variant="ButtonVariant.Tonal" Href="@OrderLink.Details(OrderId)">@L["View order"]</AppButton>
+            </div>
+        </EmptyState>
+    }
+    else
+    {
+        var item = _order.Items[0];
+        var image = Looks.ImageOf(item.ProductId, item.ProductVariantId);
+        <section class="placed aurora field-blue">
+            <ShapePhoto Class="placed__art" Shape="ShapeKind.Sunny" Tone="BrandTone.Orange" ImageUrl="@image?.Url" Cutout="@(image?.IsCutout == true)" Icon="@AppIcons.ShoppingBag" Eager="true" />
+            <div class="placed__text">
+                <h1 class="text-display">@Title</h1>
+                <p>@L["Order {0}, total", OrderLink.Number(OrderId)] <strong class="tabular">@PriceFormatter.Format(_order.Total, _order.Currency)</strong>. @(_order.PaymentStatus == "Paid" ? L["Your payment has arrived, thank you."] : L["You pay when you receive it."])</p>
+                <div class="placed__buttons">
+                    <AppButton Large="true" Variant="ButtonVariant.White" Href="@OrderLink.Details(OrderId)">@L["View the order"]</AppButton>
+                    <AppButton Large="true" Variant="ButtonVariant.Navy" Href="@ProductsLink.For()">@L["Continue shopping"]</AppButton>
+                </div>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    // The Ordering Worker closes an order that was never finished about two to three minutes after it was placed.
+    private static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(5);
+
+    [Parameter] public long OrderId { get; set; }
+
+    private readonly CancellationTokenSource _leaving = new();
+    private OrderDetailDto? _order;
+    private bool _missing;
+    private string? _error;
+
+    private string Title => _order!.Status switch
+    {
+        "Pending" => L["We are still confirming your order"],
+        "Rejected" => L["Your order was not placed"],
+        _ => L["Your order is in"]
+    };
+
+    private string? Explanation => _order switch
+    {
+        { Status: "Pending" } => L["This page updates by itself. You can also leave and look in My orders later."],
+        { History: [.., { Note: { Length: > 0 } reason }] } => OrderStatusView.ExplainReason(reason),
+        _ => null
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        _ = WaitWhilePendingAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        var result = await Gateway.GetOrderAsync(OrderId);
+        if (result is not { Ok: true, Value.Order: { } order })
+        {
+            _missing = result.NotFound;
+            if (!_missing) _error = result.Error;
+            return;
+        }
+        // An old link: the order has moved on since it was placed.
+        if (order.Status is not ("Pending" or "Rejected" or "Confirmed"))
+        {
+            Navigation.NavigateTo(OrderLink.Details(OrderId), replace: true);
+            return;
+        }
+        _order = order;
+        StateHasChanged(); // The page shows at once; the photo follows.
+        await Looks.LoadAsync(order.Items.Take(1).Select(item => item.ProductId));
+    }
+
+    private async Task WaitWhilePendingAsync()
+    {
+        try
+        {
+            while (_order?.Status == "Pending")
+            {
+                await Task.Delay(CheckEvery, _leaving.Token);
+                // A failed check says nothing about the order, so the page keeps waiting.
+                if (await Gateway.GetOrderAsync(OrderId, _leaving.Token) is not { Ok: true, Value.Order: { Status: not "Pending" } order }) continue;
+                _order = order;
+                await InvokeAsync(StateHasChanged);
+                await Looks.LoadAsync(order.Items.Take(1).Select(item => item.ProductId));
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    public void Dispose() => _leaving.Cancel();
+}

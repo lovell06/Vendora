@@ -8,8 +8,9 @@ namespace Vendora.Web.Gateway;
 public sealed class GatewayTransport(HttpClient http, UserSession session, ILogger<GatewayTransport> logger)
 {
     public Task<ApiResult<T>> SendAsync<T>(
-        HttpMethod method, string url, object? body = null, bool auth = false, CancellationToken ct = default) =>
-        SendCoreAsync<T>(method, url, body is null ? null : JsonContent.Create(body), auth, ct);
+        HttpMethod method, string url, object? body = null, bool auth = false, string? idempotencyKey = null,
+        CancellationToken ct = default) =>
+        SendCoreAsync<T>(method, url, body is null ? null : JsonContent.Create(body), auth, ct, idempotencyKey: idempotencyKey);
 
     public Task<ApiResult<T>> SendFormAsync<T>(
         HttpMethod method, string url, HttpContent form, bool auth = true, CancellationToken ct = default) =>
@@ -21,7 +22,7 @@ public sealed class GatewayTransport(HttpClient http, UserSession session, ILogg
 
     private async Task<ApiResult<T>> SendCoreAsync<T>(
         HttpMethod method, string url, HttpContent? content, bool auth, CancellationToken ct,
-        Func<HttpContent, CancellationToken, Task<T>>? read = null)
+        Func<HttpContent, CancellationToken, Task<T>>? read = null, string? idempotencyKey = null)
     {
         try
         {
@@ -33,6 +34,8 @@ public sealed class GatewayTransport(HttpClient http, UserSession session, ILogg
                     return ApiResult<T>.Fail(Vendora.Web.Localization.Text.Get("Please sign in to continue."), HttpStatusCode.Unauthorized);
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", session.Current!.AccessToken);
             }
+
+            if (idempotencyKey is not null) request.Headers.Add("Idempotency-Key", idempotencyKey);
 
             using var response = await http.SendAsync(request, ct);
 

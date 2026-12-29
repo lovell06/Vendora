@@ -40,7 +40,7 @@ Hide, show, discontinue, sell again, delete, and restore run at once and offer U
 
 ## Shared parts (`Shared/`)
 
-`AdminLayout` (menu on the left; below 840px it becomes a panel opened from the page header), `AdminPageHeader` (menu button, back link, title, actions), `ConfirmDialog` + `ConfirmAsync` (focus starts on Cancel, Esc closes), `TableSkeleton`, `UnsavedChangesGuard`.
+`AdminLayout` (menu on the left; below 840px it becomes a panel opened from the page header), `AdminPageHeader` (menu button, back link, title, actions), `TableSkeleton`, `UnsavedChangesGuard`.
 Tables use the class `.data-table` from `app.css`: on phones every row becomes a card, and `data-label` names the numbers.
 
 `@layout AdminLayout` is set in the `_Imports.razor` of each page folder (`Dashboard`, `Categories`, `Products`, `Inventory`), not in `Admin/_Imports.razor`: there it would also apply to `AdminLayout` itself, which then wraps itself forever.

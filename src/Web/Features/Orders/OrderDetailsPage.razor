@@ -1,0 +1,139 @@
+@page "/orders/{OrderId:long}"
+@attribute [Authorize(Roles = "Customer")]
+@inject GatewayClient Gateway
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IOptions<StoreInfoOptions> StoreOptions
+
+<PageTitle>@L["Order {0}", OrderLink.Number(OrderId)] | Vendora</PageTitle>
+
+<div class="page-container order-details">
+    <SessionExpiryBanner />
+    @if (_missing)
+    {
+        <EmptyState Page="true" Icon="@AppIcons.ReceiptLong" Shape="ShapeKind.Gem" Tone="BrandTone.Sky"
+                    Title="@L["Order not found"]" Description="@L["Check the order number, or find it in your orders."]">
+            <AppButton Large="true" Href="@OrderLink.List()">@L["My orders"]</AppButton>
+        </EmptyState>
+    }
+    else if (_error is not null)
+    {
+        <ErrorState Page="true" Title="@L["We couldn’t load this order"]" Message="@_error" OnRetry="LoadAsync" />
+    }
+    else if (_order is null)
+    {
+        <div class="order-details__skeleton skeleton-shimmer" role="status" aria-label="@L["Loading…"]"></div>
+    }
+    else
+    {
+        var status = OrderStatusView.For(_order.Status);
+        <AppButton Variant="ButtonVariant.Text" StartIcon="@AppIcons.ArrowBack" Href="@OrderLink.List()" Class="order-details__back">@L["My orders"]</AppButton>
+        <div class="order-details__title">
+            <h1 class="text-headline">@L["Order {0}", OrderLink.Number(_order.Id)]</h1>
+            <span class="tag @status.TagClass"><MudIcon Icon="@status.Icon" aria-hidden="true" />@status.Name</span>
+            @* A closed order that was never paid has nothing left to pay. *@
+            @if (!(_order is { Status: "Cancelled" or "Rejected", PaymentStatus: "Unpaid" }))
+            {
+                <span class="tag @OrderStatusView.PaymentTagClass(_order.PaymentStatus)">@OrderStatusView.Payment(_order.PaymentMethod, _order.PaymentStatus)</span>
+            }
+        </div>
+        <section class="card" aria-label="@L["Order progress"]"><OrderSteps Steps="OrderStep.Of(_order)" /></section>
+        @if (EndReason is { } reason)
+        {
+            <p class="card order-details__reason"><strong>@L["Reason:"]</strong> @reason</p>
+        }
+        <div class="order-details__columns">
+            <section>
+                <h2 class="text-title-large">@L["Items"]</h2>
+                <OrderItems Items="_order.Items" Currency="@_order.Currency" />
+            </section>
+            <div class="card order-details__side">
+                @if (_order.ShippingAddress is { } address)
+                {
+                    <section>
+                        <h2 class="text-title">@L["Deliver to"]</h2>
+                        <p>@address.RecipientName, <span class="tabular">@PhoneFormatter.Format(address.PhoneNumber)</span></p>
+                        <p class="text-muted">@AddressText.For(address)</p>
+                        @if (!string.IsNullOrWhiteSpace(address.Note)) { <p class="text-muted">@L["Note: {0}", address.Note]</p> }
+                    </section>
+                }
+                @if (!string.IsNullOrWhiteSpace(_order.Carrier))
+                {
+                    <section>
+                        <h2 class="text-title">@L["Shipping"]</h2>
+                        <p>@_order.Carrier</p>
+                        @if (!string.IsNullOrWhiteSpace(_order.TrackingCode)) { <p class="text-muted tabular">@L["Tracking code {0}", _order.TrackingCode]</p> }
+                    </section>
+                }
+                <OrderTotals Subtotal="_order.Subtotal" ShippingFee="_order.ShippingFee" Total="_order.Total" Currency="@_order.Currency" />
+                @if (_order.CanCancel)
+                {
+                    <AppButton Variant="ButtonVariant.Outlined" OnClick="CancelAsync">@L["Cancel order"]</AppButton>
+                }
+                else if (_order.Status == "Preparing")
+                {
+                    <p class="text-small text-muted">
+                        @L["The store is preparing your order, so you can no longer cancel it yourself."]
+                        @if (ContactHref is not null) { <text>&#32;<a href="@ContactHref">@L["Contact the store"]</a></text> }
+                    </p>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public long OrderId { get; set; }
+
+    private OrderDetailDto? _order;
+    private bool _missing;
+    private string? _error;
+    private long? _loadedId;
+
+    private StoreInfoOptions Store => StoreOptions.Value;
+    private string? ContactHref =>
+        Store.HotlineDigits.Length > 0 ? $"tel:{Store.HotlineDigits}"
+        : !string.IsNullOrWhiteSpace(Store.Email) ? $"mailto:{Store.Email}"
+        : null;
+
+    // The reason of a rejection is only in the history.
+    private string? EndReason => _order switch
+    {
+        { CancelReason: { Length: > 0 } reason } => OrderStatusView.ExplainReason(reason),
+        { Status: "Rejected", History: [.., { Note: { Length: > 0 } note }] } => OrderStatusView.ExplainReason(note),
+        _ => null
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId == OrderId) return;
+        _loadedId = OrderId;
+        _order = null;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var id = OrderId;
+        _error = null;
+        var result = await Gateway.GetOrderAsync(id);
+        if (id != OrderId) return;
+        _missing = result.NotFound;
+        if (result is { Ok: true, Value.Order: { } order }) _order = order;
+        else if (!_missing) _error = result.Error;
+    }
+
+    private async Task CancelAsync()
+    {
+        var parameters = new DialogParameters<CancelOrderDialog> { { x => x.OrderId, OrderId } };
+        var dialog = await Dialogs.ShowAsync<CancelOrderDialog>(null, parameters, new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
+        if (await dialog.Result is not { Canceled: false }) return;
+
+        // Read the order again after a refusal too: the store may have changed it, or an earlier try had worked and its answer was lost.
+        await LoadAsync();
+        if (_order is null) return;
+        if (_order.Status == "Cancelled") Snackbar.Add(L["Order {0} is cancelled", OrderLink.Number(OrderId)], Severity.Success);
+        else if (_order.CanCancel) Snackbar.Add(L["The order has just changed. Check it, then cancel again if you still want to."], Severity.Warning);
+        else Snackbar.Add(L["The store has started on this order, so it was not cancelled."], Severity.Warning);
+    }
+}

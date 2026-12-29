@@ -1,0 +1,16 @@
+@* The way of an order, from placed to delivered. *@
+<ol class="order-steps" style="--steps: @Steps.Count">
+    @foreach (var step in Steps)
+    {
+        <li class="order-steps__item order-steps__item--@step.State.ToString().ToLowerInvariant()" aria-current="@(step.State == OrderStepState.Current ? "step" : null)">
+            <div>
+                <strong>@step.Name</strong>
+                <span class="text-muted tabular">@(step.At is { } at ? DateFormatter.Format(at) : L["Not yet"])</span>
+            </div>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<OrderStep> Steps { get; set; } = [];
+}
